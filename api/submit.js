@@ -408,10 +408,15 @@ export default async function handler(req, res) {
     return res.status(403).json({ ok: false, message: "Origin not allowed." });
   }
 
-  const forwarded = String(req.headers?.["x-forwarded-for"] || "")
+  const realIp = String(
+    req.headers?.["x-real-ip"] ||
+      req.headers?.["x-vercel-forwarded-for"] ||
+      req.headers?.["x-forwarded-for"] ||
+      "",
+  )
     .split(",")[0]
     .trim();
-  const clientKey = forwarded || req.socket?.remoteAddress || "anonymous";
+  const clientKey = realIp || req.socket?.remoteAddress || "anonymous";
 
   try {
     const body = await readJsonBody(req);

@@ -7,6 +7,9 @@ const LIST_ID_RE = /^dt_[a-z0-9]{6,16}$/;
 const MAX_SITES_PER_LIST = 50;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_CREATES = 15;
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000;
+const GLOBAL_MAX_CREATES = 250;
+const LIST_TTL_SECONDS = 365 * 24 * 60 * 60;
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 
 export const sitesById = new Map(sites.map((s) => [s.id, s]));
@@ -115,15 +118,22 @@ async function checkCreateRate(
   if (redis) {
     try {
       const win = Math.floor(Date.now() / RATE_WINDOW_MS);
+      const gWin = Math.floor(Date.now() / GLOBAL_WINDOW_MS);
       const key = `designtaste:lists:rate:${safeKey}:${win}`;
-      const [count] = await redisPipeline(
+      const gKey = `designtaste:lists:global:${gWin}`;
+      const [count, , globalCount] = await redisPipeline(
         [
           ["INCR", key],
           ["EXPIRE", key, String(Math.ceil(RATE_WINDOW_MS / 1000) + 60)],
+          ["INCR", gKey],
+          ["EXPIRE", gKey, String(Math.ceil(GLOBAL_WINDOW_MS / 1000) + 60)],
         ],
         redis,
         fetchImpl,
       );
+      if (Number(globalCount) > GLOBAL_MAX_CREATES) {
+        return { allowed: false, retryAfter: 300 };
+      }
       if (Number(count) > RATE_MAX_CREATES) {
         return { allowed: false, retryAfter: 300 };
       }
@@ -226,7 +236,15 @@ export async function createSavedList(
   if (redis) {
     try {
       await redisPipeline(
-        [["SET", LIST_KEY_PREFIX + id, JSON.stringify(record)]],
+        [
+          [
+            "SET",
+            LIST_KEY_PREFIX + id,
+            JSON.stringify(record),
+            "EX",
+            String(LIST_TTL_SECONDS),
+          ],
+        ],
         redis,
         fetchImpl,
       );
@@ -372,10 +390,15 @@ export default async function handler(req, res) {
     return res.status(403).json({ ok: false, message: "Origin not allowed." });
   }
 
-  const forwarded = String(req.headers?.["x-forwarded-for"] || "")
+  const realIp = String(
+    req.headers?.["x-real-ip"] ||
+      req.headers?.["x-vercel-forwarded-for"] ||
+      req.headers?.["x-forwarded-for"] ||
+      "",
+  )
     .split(",")[0]
     .trim();
-  const clientKey = forwarded || req.socket?.remoteAddress || "anonymous";
+  const clientKey = realIp || req.socket?.remoteAddress || "anonymous";
 
   try {
     const body = await readJsonBody(req);

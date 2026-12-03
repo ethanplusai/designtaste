@@ -1,10 +1,12 @@
 import { createHmac } from "node:crypto";
+import sites from "../apps/gallery/sites.json" with { type: "json" };
 
 const FAVORITES_ZSET = "designtaste:favorites";
 const VOTERS_PREFIX = "designtaste:fav:voters:";
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_TOGGLES = 60;
 const SITE_ID_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
+const KNOWN_SITE_IDS = new Set(sites.map((s) => s.id));
 
 const memoryVoters = new Map();
 const rateBuckets = new Map();
@@ -154,7 +156,7 @@ export async function recordFavoriteToggle(
 
   const id = String(body.id || "").trim();
   const action = String(body.action || "").trim();
-  if (!SITE_ID_RE.test(id)) {
+  if (!SITE_ID_RE.test(id) || !KNOWN_SITE_IDS.has(id)) {
     return {
       status: 400,
       body: { ok: false, message: "Invalid site identifier." },
@@ -261,10 +263,15 @@ export default async function handler(req, res) {
     return res.status(403).json({ ok: false, message: "Origin not allowed." });
   }
 
-  const forwarded = String(req.headers?.["x-forwarded-for"] || "")
+  const realIp = String(
+    req.headers?.["x-real-ip"] ||
+      req.headers?.["x-vercel-forwarded-for"] ||
+      req.headers?.["x-forwarded-for"] ||
+      "",
+  )
     .split(",")[0]
     .trim();
-  const clientKey = forwarded || req.socket?.remoteAddress || "anonymous";
+  const clientKey = realIp || req.socket?.remoteAddress || "anonymous";
 
   try {
     const body = await readJsonBody(req);

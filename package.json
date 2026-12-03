@@ -1,0 +1,32 @@
+{
+  "name": "designtaste",
+  "version": "1.0.0",
+  "description": "Curated website design inspiration gallery, open zero-auth MCP server for AI agents, and shareable moodboard lists at designtaste.wtf.",
+  "license": "MIT",
+  "homepage": "https://designtaste.wtf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ethanplusai/designtaste.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "npm run build && npm run preview",
+    "build": "node scripts/build-gallery.mjs",
+    "test": "node --test tests/gallery*.test.mjs",
+    "verify": "npm test && npm run build && node scripts/check-gallery.mjs",
+    "preview": "node scripts/preview-directory.mjs",
+    "site:add": "node scripts/add-gallery-site.mjs",
+    "site:capture": "node scripts/capture-site.mjs",
+    "site:recapture": "node scripts/recapture-gallery.mjs",
+    "site:from-issue": "node scripts/add-from-issue.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.0",
+    "playwright-core": "^1.65.2",
+    "sharp": "0.35.5"
+  }
+}

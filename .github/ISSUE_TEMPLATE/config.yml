@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Submit a website (no GitHub account needed)
+    url: https://designtaste.wtf/submit/
+    about: Drop any public HTTPS URL directly on designtaste.wtf/submit/ or open a PR via CONTRIBUTING.md.
+  - name: Contribution guide
+    url: https://github.com/ethanplusai/designtaste/blob/main/CONTRIBUTING.md
+    about: How to submit websites via PR or contribute to the gallery and open MCP.
+  - name: Private security or rights request
+    url: mailto:e@ethanplus.ai
+    about: Do not post secrets or personal details in a public issue.

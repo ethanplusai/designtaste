@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+out/
+apps/gallery/out/
+.env
+.env.*
+!.env.example
+*.log
+.vercel/

@@ -1,0 +1,7 @@
+*.pdf binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.webp binary
+# Preserve pinned upstream bytes and hashes across operating systems.
+upstream/** -text

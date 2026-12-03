@@ -31,6 +31,21 @@ for (const name of [
 ])
   await cp(join(root, "fonts", name), join(out, "fonts", name));
 await cp(join(root, "favicon.svg"), join(out, "favicon.svg"));
+const faviconBuf = await readFile(join(root, "favicon.svg"));
+await Promise.all([
+  sharp(faviconBuf, { density: 384 })
+    .resize(180, 180)
+    .png({ compressionLevel: 9 })
+    .toFile(join(out, "apple-touch-icon.png")),
+  sharp(faviconBuf, { density: 384 })
+    .resize(192, 192)
+    .png({ compressionLevel: 9 })
+    .toFile(join(out, "icon-192.png")),
+  sharp(faviconBuf, { density: 512 })
+    .resize(512, 512)
+    .png({ compressionLevel: 9 })
+    .toFile(join(out, "icon-512.png")),
+]);
 await cp(join(root, "gallery.css"), join(out, "gallery.css"));
 await build({
   entryPoints: [join(root, "gallery.js")],

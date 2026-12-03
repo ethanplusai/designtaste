@@ -81,18 +81,27 @@ You do not need an account to curate a project brief for your agent or team:
 
 Your agent can call `get_saved_list` with `include_images: true` to inspect the editorial notes **and** receive the actual screenshot thumbnails inline as MCP image blocks — or call `create_saved_list` itself to assemble a shortlist and hand you back a link you can review in the browser.
 
-## Available MCP tools
+## Available MCP tools (with interactive in-chat UI)
+
+In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps)** (Claude Desktop, Claude.ai, Claude Code, ChatGPT, and Cursor), DesignTaste renders an interactive dark-studio gallery right inside the conversation: browse screenshots, switch category pills, search live, click into site details, heart sites into an in-chat moodboard tray, mint a `dt_...` share ID, or click **Use as direction** in one tap. Terminal and non-UI agents receive the exact same data cleanly as text (plus optional inline JPEG image blocks).
+
+<p align="center">
+  <img src="docs/images/mcp-app.png" alt="DesignTaste rendered inside a chat via MCP Apps: interactive dark-studio browser with search, category pills, website thumbnails, heart saving, and a sticky moodboard tray with Create share ID and Use as direction buttons." width="100%">
+</p>
 
 | Tool | What it does |
 | --- | --- |
+| `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
 | `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
-| `get_site` | Inspect editorial notes, URL, category, tags and metadata — pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
-| `list_categories` | List all 8 design categories with exact site counts and top visual tags. |
-| `get_saved_list` | Load any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
+| `get_site` | Inspect editorial notes, similar references, tags and URL — pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
+| `find_similar_sites` | Match visually similar websites from a reference site ID (e.g. `linear`) or style tags and category. |
+| `discover_random` | Pull a fresh random set of curated sites (optionally by category or tag) with a live **Shuffle** button. |
+| `list_categories` | Explore all 8 design categories with counts, preview thumbnails, and clickable top visual tags. |
+| `get_saved_list` | Render any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
 | `create_saved_list` | Create a shareable `dt_...` moodboard from valid catalog site IDs and return a clickable `designtaste.wtf/?list=...` URL. |
 | `submit_site` | Submit any public HTTPS website URL directly into the curated review queue. |
 
-The server also exposes MCP resources (`designtaste://catalog`, `designtaste://categories`) and a starter prompt (`design_brief_from_list`).
+The server also exposes the `ui://designtaste/app.html` MCP App resource, data resources (`designtaste://catalog/summary`, `designtaste://categories`), server icons (`icon-192.png` + `favicon.svg`), and the `apply_saved_list` prompt.
 
 ## The gallery
 

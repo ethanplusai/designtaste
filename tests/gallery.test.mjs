@@ -519,16 +519,25 @@ test("shared lists API validates catalog IDs, sanitizes titles, and loads saved 
   assert.equal((await getSavedList("../bad", { env: {} })).status, 400);
 });
 
-test("open MCP server handles initialize, tools/list, search_sites, saved lists, and resources", async () => {
+test("open MCP server handles initialize, icons, MCP Apps UI, tools, saved lists, and resources", async () => {
   resetListsState();
   const init = await handleMcpMessage({
     jsonrpc: "2.0",
     id: 1,
     method: "initialize",
-    params: { protocolVersion: "2025-03-26" },
+    params: { protocolVersion: "2025-11-25" },
   });
   assert.equal(init.result.serverInfo.name, "designtaste");
-  assert.equal(init.result.protocolVersion, "2025-03-26");
+  assert.equal(init.result.serverInfo.title, "DesignTaste");
+  assert.equal(init.result.protocolVersion, "2025-11-25");
+  assert.ok(
+    init.result.serverInfo.icons.some((i) => i.src === "https://designtaste.wtf/icon-192.png"),
+  );
+  assert.ok(
+    init.result.capabilities.extensions["io.modelcontextprotocol/ui"].mimeTypes.includes(
+      "text/html;profile=mcp-app",
+    ),
+  );
 
   const tools = await handleMcpMessage({
     jsonrpc: "2.0",
@@ -536,10 +545,70 @@ test("open MCP server handles initialize, tools/list, search_sites, saved lists,
     method: "tools/list",
   });
   const toolNames = tools.result.tools.map((t) => t.name);
-  assert.ok(toolNames.includes("search_sites"));
-  assert.ok(toolNames.includes("get_saved_list"));
-  assert.ok(toolNames.includes("create_saved_list"));
-  assert.ok(toolNames.includes("submit_site"));
+  for (const name of [
+    "browse_gallery",
+    "search_sites",
+    "get_site",
+    "find_similar_sites",
+    "discover_random",
+    "list_categories",
+    "get_saved_list",
+    "create_saved_list",
+    "submit_site",
+  ]) {
+    assert.ok(toolNames.includes(name), `missing tool ${name}`);
+  }
+  const browseTool = tools.result.tools.find((t) => t.name === "browse_gallery");
+  assert.equal(browseTool._meta.ui.resourceUri, "ui://designtaste/app.html");
+  assert.equal(browseTool._meta["openai/outputTemplate"], "ui://designtaste/app.html");
+
+  const uiRes = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 20,
+    method: "resources/read",
+    params: { uri: "ui://designtaste/app.html" },
+  });
+  const uiDoc = uiRes.result.contents[0];
+  assert.equal(uiDoc.mimeType, "text/html;profile=mcp-app");
+  assert.ok(uiDoc.text.includes("ui/initialize"));
+  assert.deepEqual(uiDoc._meta.ui.csp.resourceDomains, ["https://designtaste.wtf"]);
+
+  const browse = await handleMcpMessage(
+    {
+      jsonrpc: "2.0",
+      id: 21,
+      method: "tools/call",
+      params: { name: "browse_gallery", arguments: { category: "AI tools", limit: 6 } },
+    },
+    { env: {} },
+  );
+  assert.equal(browse.result.structuredContent.kind, "gallery");
+  assert.equal(browse.result.structuredContent.sites.length, 6);
+
+  const similar = await handleMcpMessage(
+    {
+      jsonrpc: "2.0",
+      id: 22,
+      method: "tools/call",
+      params: { name: "find_similar_sites", arguments: { id: "linear", limit: 4 } },
+    },
+    { env: {} },
+  );
+  assert.equal(similar.result.structuredContent.kind, "gallery");
+  assert.equal(similar.result.structuredContent.sites.length, 4);
+  assert.ok(!similar.result.structuredContent.sites.some((s) => s.id === "linear"));
+
+  const random = await handleMcpMessage(
+    {
+      jsonrpc: "2.0",
+      id: 23,
+      method: "tools/call",
+      params: { name: "discover_random", arguments: { count: 4 } },
+    },
+    { env: {} },
+  );
+  assert.equal(random.result.structuredContent.mode, "random");
+  assert.equal(random.result.structuredContent.sites.length, 4);
 
   const search = await handleMcpMessage(
     {
@@ -567,6 +636,7 @@ test("open MCP server handles initialize, tools/list, search_sites, saved lists,
   );
   const madeJson = JSON.parse(made.result.content[0].text);
   assert.match(madeJson.id, /^dt_[a-z0-9]{8}$/);
+  assert.equal(made.result.structuredContent.kind, "list");
 
   const fetched = await handleMcpMessage(
     {
@@ -579,6 +649,7 @@ test("open MCP server handles initialize, tools/list, search_sites, saved lists,
   );
   const fetchedJson = JSON.parse(fetched.result.content[0].text);
   assert.deepEqual(fetchedJson.ids, ["anywr", "linear"]);
+  assert.equal(fetched.result.structuredContent.kind, "list");
 
   const mcpPage = dom(info("mcp"));
   assert.match(mcpPage.window.document.body.textContent, /https:\/\/designtaste\.wtf\/api\/mcp\//);

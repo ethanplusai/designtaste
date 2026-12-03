@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, rm, cp, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -109,10 +110,15 @@ await Promise.all(
   Array.from({ length: Math.min(CONCURRENCY, sites.length || 1) }, processSiteWorker),
 );
 
-const cover = Buffer.from(
-  `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ga" cx="35%" cy="0%" r="65%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/></radialGradient><radialGradient id="gb" cx="75%" cy="10%" r="55%"><stop offset="0%" stop-color="#f472b6" stop-opacity="0.16"/><stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="#0b0b0b"/><rect width="1200" height="630" fill="url(#ga)"/><rect width="1200" height="630" fill="url(#gb)"/><rect x="64" y="60" width="52" height="52" rx="14" fill="#17171a" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/><text x="78" y="99" fill="#ffffff" font-family="Arial,sans-serif" font-size="36" font-weight="bold">d</text><circle cx="104" cy="72" r="4" fill="#ff4d6d"/><text x="134" y="96" fill="#f3f3f5" font-family="Arial,sans-serif" font-size="30" font-weight="bold">designtaste.wtf</text><text x="64" y="308" fill="#f3f3f5" font-family="Arial,sans-serif" font-size="92" font-weight="bold" letter-spacing="-4">Curated website</text><text x="64" y="408" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="92" font-weight="bold" letter-spacing="-4">design inspiration.</text><text x="66" y="546" fill="#71717a" font-family="Arial,sans-serif" font-size="24">Hover to scroll full pages · Save favorites · Submit any URL</text></svg>`,
-);
-await sharp(cover).jpeg({ quality: 90 }).toFile(join(out, "og.jpg"));
+const staticOg = join(root, "og.jpg");
+if (existsSync(staticOg)) {
+  await cp(staticOg, join(out, "og.jpg"));
+} else {
+  const cover = Buffer.from(
+    `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ga" cx="35%" cy="0%" r="65%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/></radialGradient><radialGradient id="gb" cx="75%" cy="10%" r="55%"><stop offset="0%" stop-color="#f472b6" stop-opacity="0.16"/><stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="#0b0b0b"/><rect width="1200" height="630" fill="url(#ga)"/><rect width="1200" height="630" fill="url(#gb)"/><rect x="64" y="60" width="52" height="52" rx="14" fill="#17171a" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/><text x="78" y="99" fill="#ffffff" font-family="Arial,sans-serif" font-size="36" font-weight="bold">d</text><circle cx="104" cy="72" r="4" fill="#ff4d6d"/><text x="134" y="96" fill="#f3f3f5" font-family="Arial,sans-serif" font-size="30" font-weight="bold">designtaste.wtf</text><text x="64" y="308" fill="#f3f3f5" font-family="Arial,sans-serif" font-size="92" font-weight="bold" letter-spacing="-4">Curated website</text><text x="64" y="408" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="92" font-weight="bold" letter-spacing="-4">design inspiration.</text><text x="66" y="546" fill="#71717a" font-family="Arial,sans-serif" font-size="24">Hover to scroll full pages · Save favorites · Submit any URL</text></svg>`,
+  );
+  await sharp(cover).jpeg({ quality: 90 }).toFile(join(out, "og.jpg"));
+}
 const paths = [
   "/",
   "/about/",

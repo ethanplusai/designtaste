@@ -21,7 +21,8 @@
     "site:add": "node scripts/add-gallery-site.mjs",
     "site:capture": "node scripts/capture-site.mjs",
     "site:recapture": "node scripts/recapture-gallery.mjs",
-    "site:from-issue": "node scripts/add-from-issue.mjs"
+    "site:from-issue": "node scripts/add-from-issue.mjs",
+    "og:render": "node scripts/render-og.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -4,6 +4,9 @@
  *   1. apps/gallery/og.jpg          (1200×630 static hero OG for social unfurls)
  *   2. docs/images/og-motion.mp4    (1200×630 60fps seamless 8s H.264 loop)
  *   3. docs/images/og-motion.gif    (720×378 16fps seamless 8s optimized GIF)
+ *   4. docs/images/social-preview.gif (640×320 10fps seamless 2.8s <1MB GIF for GitHub Social Preview)
+ *
+ * Pass --social-only to regenerate only docs/images/social-preview.gif.
  *
  * Uses local Chrome/Chromium via playwright-core + bundled Geist fonts + real
  * catalog thumbnails from apps/gallery/assets/ (zero network access).
@@ -349,16 +352,219 @@ async function runCmd(cmd, args) {
   });
 }
 
+async function renderSocialPreviewGif(browser, data) {
+  const W = 640;
+  const H = 320;
+  const SP_FRAMES = 26; // 2.6s @ 10fps (exact 100ms/frame GIF delay, seamless loop)
+  const SP_FPS = 10;
+  const SP_COLS = [
+    ["linear", "stripe-press", "raycast"],
+    ["cursor", "stripe", "playdate"],
+    ["recraft", "rive", "figma"],
+    ["krea-3", "mercury", "daylight"],
+  ];
+  const SP_PHASES = [0.18, 0.34, 0.22, 0.48];
+
+  const byId = new Map(data.columns.flat().map((c) => [c.id, c]));
+  const geistSans = fs
+    .readFileSync(path.join(GALLERY_DIR, "fonts/geist-variable.woff2"))
+    .toString("base64");
+  const geistMono = fs
+    .readFileSync(path.join(GALLERY_DIR, "fonts/geist-mono-variable.woff2"))
+    .toString("base64");
+
+  const CARD_W = 172;
+  const CARD_H = 107;
+  const GAP = 9;
+  const STRIDE = CARD_H + GAP;
+  const SET_H = 3 * STRIDE;
+
+  const colsHtml = SP_COLS.map((ids, ci) => {
+    const cards = ids.map((id) => byId.get(id));
+    const quad = [...cards, ...cards, ...cards, ...cards];
+    return `<div class="col"><div class="track" data-col="${ci}">${quad
+      .map((c) => `<div class="card"><img src="${c.dataUrl}" alt=""></div>`)
+      .join("")}</div></div>`;
+  }).join("");
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"Geist";src:url("data:font/woff2;base64,${geistSans}") format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Geist Mono";src:url("data:font/woff2;base64,${geistMono}") format("woff2");font-weight:100 900;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:${W}px;height:${H}px;overflow:hidden;background:#070709;font-family:"Geist",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#070709}
+.wall{position:absolute;top:50%;left:50%;width:725px;height:660px;display:grid;grid-template-columns:repeat(4,${CARD_W}px);gap:${GAP}px;transform:translate(-50%,-50%) rotate(-7deg);opacity:0.96}
+.col{position:relative;height:100%;overflow:visible}
+.track{display:flex;flex-direction:column;gap:${GAP}px;will-change:transform}
+.card{width:${CARD_W}px;height:${CARD_H}px;border-radius:8px;overflow:hidden;background:#141418;border:1px solid rgba(255,255,255,0.16);flex-shrink:0}
+.card img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,9,0.72) 0%,rgba(7,7,9,0.04) 22%,rgba(7,7,9,0.04) 78%,rgba(7,7,9,0.76) 100%),linear-gradient(90deg,rgba(7,7,9,0.4) 0%,rgba(7,7,9,0) 12%,rgba(7,7,9,0) 88%,rgba(7,7,9,0.4) 100%)}
+.hero-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+/* Solid obsidian center card stays pixel-identical across frames so GIF frame-diff compression stays well under 1MB */
+.hero-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:15px 26px 16px;border-radius:14px;background:#0c0c10;border:1px solid rgba(255,255,255,0.22);box-shadow:0 16px 40px -4px rgba(0,0,0,0.95)}
+.brand-row{display:inline-flex;align-items:center;gap:6px}
+.brand-name{font-size:11.5px;font-weight:620;letter-spacing:-0.02em;color:#f6f6f9}
+.brand-name .dot{color:#8b8b9b;font-weight:450}
+.mcp-pill{font-family:"Geist Mono",monospace;font-size:7px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:2.5px 6.5px;border-radius:999px;color:#d6deff;background:#1d2038;border:1px solid rgba(165,180,252,0.44)}
+.headline{font-size:25.5px;font-weight:680;letter-spacing:-0.04em;line-height:1.05;color:#f5f6fa}
+.sub{font-size:9.2px;font-weight:460;letter-spacing:-0.01em;color:#b8b9c8;display:flex;align-items:center;gap:5px}
+.sub .sep{color:#5b5c6e}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wall">${colsHtml}</div>
+  <div class="vignette"></div>
+  <div class="hero-wrap">
+    <div class="hero-card">
+      <div class="brand-row">
+        <svg width="18" height="18" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#17171f" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.8"/>
+          <path d="M13 11.5h6.2c5.4 0 8.8 3.3 8.8 8.5s-3.4 8.5-8.8 8.5H13V11.5Zm4.2 3.5v10h1.9c3 0 4.6-1.8 4.6-5s-1.6-5-4.6-5h-1.9Z" fill="#e4e8ff"/>
+          <circle cx="29.5" cy="11.5" r="2.8" fill="#ff4d6d"/>
+        </svg>
+        <span class="brand-name">designtaste<span class="dot">.wtf</span></span>
+        <span class="mcp-pill">Open MCP</span>
+      </div>
+      <h1 class="headline">Curated web design taste.</h1>
+      <p class="sub">
+        <span>${data.totalSites} standout websites</span>
+        <span class="sep">·</span>
+        <span>Zero-auth MCP</span>
+        <span class="sep">·</span>
+        <span>Shareable moodboards</span>
+      </p>
+    </div>
+  </div>
+</div>
+<script>
+const SET_H = ${SET_H};
+const PHASES = ${JSON.stringify(SP_PHASES)};
+const DIRS = ${JSON.stringify(DIRECTIONS)};
+const tracks = [...document.querySelectorAll(".track")];
+window.setProgress = function (t) {
+  for (let i = 0; i < tracks.length; i++) {
+    const r = DIRS[i] > 0 ? (PHASES[i] + t) % 1 : (PHASES[i] + (1 - (t % 1))) % 1;
+    const y = -(SET_H + r * SET_H);
+    tracks[i].style.transform = "translate3d(0," + y.toFixed(2) + "px,0)";
+  }
+};
+window.setProgress(0);
+</script>
+</body>
+</html>`;
+
+  const page = await browser.newPage({
+    viewport: { width: W, height: H },
+    deviceScaleFactor: 1,
+  });
+  await page.setContent(html, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+
+  const tmpMp4 = "/tmp/designtaste-sp.mp4";
+  const tmpPal = "/tmp/designtaste-sp-pal.png";
+  const tmpGif = "/tmp/designtaste-sp-raw.gif";
+  const outGif = path.join(DOCS_IMG_DIR, "social-preview.gif");
+
+  const ff = spawn(
+    "ffmpeg",
+    [
+      "-y",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "png",
+      "-r",
+      String(SP_FPS),
+      "-i",
+      "-",
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "12",
+      tmpMp4,
+    ],
+    { stdio: ["pipe", "ignore", "pipe"] },
+  );
+  let ffErr = "";
+  ff.stderr.on("data", (d) => (ffErr += d.toString()));
+  const ffDone = new Promise((resolve, reject) => {
+    ff.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg exited ${code}: ${ffErr.slice(-400)}`));
+    });
+  });
+
+  for (let frame = 0; frame < SP_FRAMES; frame++) {
+    await page.evaluate((p) => window.setProgress(p), frame / SP_FRAMES);
+    const png = await page.screenshot({ type: "png" });
+    if (!ff.stdin.write(png)) {
+      await new Promise((r) => ff.stdin.once("drain", r));
+    }
+  }
+  ff.stdin.end();
+  await ffDone;
+  await page.close();
+
+  await runCmd("ffmpeg", [
+    "-y",
+    "-i",
+    tmpMp4,
+    "-vf",
+    "palettegen=max_colors=48:stats_mode=full",
+    tmpPal,
+  ]);
+  await runCmd("ffmpeg", [
+    "-y",
+    "-i",
+    tmpMp4,
+    "-i",
+    tmpPal,
+    "-lavfi",
+    "paletteuse=dither=none:diff_mode=rectangle",
+    "-loop",
+    "0",
+    tmpGif,
+  ]);
+  await runCmd("gifsicle", ["-O3", "--lossy=95", tmpGif, "-o", outGif]);
+
+  fs.rmSync(tmpMp4, { force: true });
+  fs.rmSync(tmpPal, { force: true });
+  fs.rmSync(tmpGif, { force: true });
+
+  const bytes = fs.statSync(outGif).size;
+  if (bytes >= 980_000) {
+    throw new Error(`social-preview.gif exceeded 980KB decimal cap: ${bytes} bytes`);
+  }
+  console.log(
+    `Wrote <1MB GitHub social preview GIF: ${outGif} (${(bytes / 1024).toFixed(1)} KB / ${bytes} bytes)`,
+  );
+}
+
 async function main() {
+  const socialOnly = process.argv.includes("--social-only");
   fs.mkdirSync(DOCS_IMG_DIR, { recursive: true });
   const data = await loadCardDataUrls();
-  const html = buildSceneHtml(data);
 
   const browser = await chromium.launch({
     executablePath: findChrome(),
     headless: true,
     args: ["--disable-gpu-sandbox", "--font-render-hinting=none"],
   });
+
+  if (socialOnly) {
+    await renderSocialPreviewGif(browser, data);
+    await browser.close();
+    return;
+  }
+
+  const html = buildSceneHtml(data);
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 1,
@@ -428,7 +634,7 @@ async function main() {
   }
   ffmpeg.stdin.end();
   await ffDone;
-  await browser.close();
+  await page.close();
 
   console.log(
     `Wrote 60fps seamless MP4: ${mp4Path} (${(fs.statSync(mp4Path).size / 1024 / 1024).toFixed(2)} MB)`,
@@ -453,6 +659,10 @@ async function main() {
   console.log(
     `Wrote seamless GIF: ${gifPath} (${(fs.statSync(gifPath).size / 1024 / 1024).toFixed(2)} MB)`,
   );
+
+  // 4. Create <1MB 640x320 GitHub Social Preview GIF
+  await renderSocialPreviewGif(browser, data);
+  await browser.close();
 }
 
 main().catch((err) => {

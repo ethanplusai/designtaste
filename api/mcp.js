@@ -835,6 +835,7 @@ async function executeTool(name, args = {}, ctx = {}) {
         },
         {
           clientKey,
+          env,
           token: env.GITHUB_SUBMISSIONS_TOKEN || "",
           repo: env.GITHUB_SUBMISSIONS_REPO,
           fetchImpl,

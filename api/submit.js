@@ -1,4 +1,9 @@
+import { randomBytes } from "node:crypto";
+import sites from "../apps/gallery/sites.json" with { type: "json" };
+
 const DEFAULT_REPO = "ethanplusai/designtaste";
+const SITE_ORIGIN = "https://designtaste.wtf";
+export const PENDING_SUBMISSIONS_HASH = "designtaste:submissions:pending";
 
 export const CATEGORIES = [
   "AI tools",
@@ -41,6 +46,18 @@ function canonicalKeyFromUrl(u) {
   return u.hostname.replace(/^www\./, "").toLowerCase() +
     u.pathname.replace(/\/$/, "") +
     u.search;
+}
+
+const CATALOG_BY_CANONICAL_URL = new Map();
+for (const site of sites) {
+  try {
+    CATALOG_BY_CANONICAL_URL.set(
+      canonicalKeyFromUrl(safePublicWebsite(site.url)),
+      site,
+    );
+  } catch {
+    // Ignore malformed catalog entries if any.
+  }
 }
 
 export function extractStructuredIssueUrl(body) {
@@ -238,11 +255,121 @@ export function buildFallbackIssueUrl(sub, repo = DEFAULT_REPO) {
   return `https://github.com/${repo}/issues/new?${params.toString()}`;
 }
 
+async function queueSubmissionInRedis(sub, redis, { fetchImpl = fetch } = {}) {
+  const headers = {
+    Authorization: `Bearer ${redis.token}`,
+    "Content-Type": "application/json",
+  };
+  const checkRes = await fetchImpl(`${redis.url}/pipeline`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify([
+      ["HGET", PENDING_SUBMISSIONS_HASH, sub.normalizedUrl],
+      ["HLEN", PENDING_SUBMISSIONS_HASH],
+    ]),
+  });
+  if (!checkRes?.ok) return null;
+  const checkData = await checkRes.json().catch(() => null);
+  if (!Array.isArray(checkData)) return null;
+
+  const existingRaw = checkData[0]?.result;
+  const pendingCount = Number(checkData[1]?.result) || 0;
+
+  if (typeof existingRaw === "string" && existingRaw) {
+    let existing = {};
+    try {
+      existing = JSON.parse(existingRaw);
+    } catch {
+      existing = {};
+    }
+    const updated = {
+      id: existing.id || `sub_${randomBytes(6).toString("base64url")}`,
+      url: existing.url || sub.url,
+      normalizedUrl: sub.normalizedUrl,
+      host: existing.host || sub.host,
+      name: existing.name || sub.name,
+      category:
+        existing.category && existing.category !== "Uncategorized"
+          ? existing.category
+          : sub.category,
+      note: existing.note || sub.note,
+      votes: (Number(existing.votes) || 1) + 1,
+      submittedAt: existing.submittedAt || new Date().toISOString(),
+      lastVotedAt: new Date().toISOString(),
+    };
+    await fetchImpl(`${redis.url}/pipeline`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify([
+        ["HSET", PENDING_SUBMISSIONS_HASH, sub.normalizedUrl, JSON.stringify(updated)],
+      ]),
+    });
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        duplicate: true,
+        submissionId: updated.id,
+        votes: updated.votes,
+        message: "Already in the curation queue — thanks for the vote!",
+      },
+    };
+  }
+
+  if (pendingCount >= MAX_OPEN_QUEUE_ISSUES) {
+    return {
+      status: 429,
+      retryAfter: 600,
+      body: {
+        ok: false,
+        code: "queue_full",
+        message:
+          "The curation queue is full right now while we review pending sites. Please try again later.",
+      },
+    };
+  }
+
+  const submissionId = `sub_${randomBytes(6).toString("base64url")}`;
+  const record = {
+    id: submissionId,
+    url: sub.url,
+    normalizedUrl: sub.normalizedUrl,
+    host: sub.host,
+    name: sub.name,
+    category: sub.category,
+    note: sub.note,
+    votes: 1,
+    submittedAt: new Date().toISOString(),
+  };
+
+  const writeRes = await fetchImpl(`${redis.url}/pipeline`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify([
+      ["HSET", PENDING_SUBMISSIONS_HASH, sub.normalizedUrl, JSON.stringify(record)],
+    ]),
+  });
+  if (!writeRes?.ok) return null;
+  const writeData = await writeRes.json().catch(() => null);
+  if (!Array.isArray(writeData) || writeData[0]?.error) return null;
+
+  return {
+    status: 201,
+    body: {
+      ok: true,
+      queued: true,
+      submissionId,
+      message: "Submitted — added to the curation queue.",
+    },
+  };
+}
+
 export async function handleSubmission(
   body,
   {
-    token = process.env.GITHUB_SUBMISSIONS_TOKEN || "",
-    repo = process.env.GITHUB_SUBMISSIONS_REPO || DEFAULT_REPO,
+    env = process.env,
+    token = env.GITHUB_SUBMISSIONS_TOKEN || "",
+    repo = env.GITHUB_SUBMISSIONS_REPO || DEFAULT_REPO,
     fetchImpl = fetch,
     clientKey = "anonymous",
     skipRateLimit = false,
@@ -263,7 +390,7 @@ export async function handleSubmission(
   }
 
   if (!skipRateLimit) {
-    const rate = await checkPersistentRateLimit(clientKey, { fetchImpl });
+    const rate = await checkPersistentRateLimit(clientKey, { env, fetchImpl });
     if (!rate.allowed) {
       return {
         status: 429,
@@ -277,9 +404,43 @@ export async function handleSubmission(
     }
   }
 
+  const published = CATALOG_BY_CANONICAL_URL.get(sub.normalizedUrl);
+  if (published) {
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        alreadyListed: true,
+        siteId: published.id,
+        siteUrl: `${SITE_ORIGIN}/sites/${published.id}/`,
+        message: `${published.name} is already featured in DesignTaste!`,
+      },
+    };
+  }
+
   const fallbackUrl = buildFallbackIssueUrl(sub, repo);
 
   if (!token) {
+    const redis = getRedisConfig(env);
+    if (redis) {
+      try {
+        const queued = await queueSubmissionInRedis(sub, redis, { fetchImpl });
+        if (queued) return queued;
+      } catch {
+        // Fall through to upstream error with one-click fallback.
+      }
+      return {
+        status: 502,
+        body: {
+          ok: false,
+          code: "upstream_error",
+          message:
+            "Could not queue the submission right now. Try the one-click fallback below.",
+          fallbackUrl,
+        },
+      };
+    }
+
     return {
       status: 503,
       body: {

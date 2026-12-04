@@ -775,6 +775,12 @@ for (const form of document.querySelectorAll("[data-submit-form]")) {
           link.rel = "noopener noreferrer";
           link.textContent = "View submission →";
           status.append(link);
+        } else if (json.siteUrl) {
+          status.append(document.createTextNode(" "));
+          const link = document.createElement("a");
+          link.href = json.siteUrl;
+          link.textContent = "View in gallery →";
+          status.append(link);
         }
         form.reset();
       } else {

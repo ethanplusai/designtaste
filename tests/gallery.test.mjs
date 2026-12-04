@@ -281,18 +281,68 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
   assert.equal(spam.status, 202);
   assert.equal(spam.body.ok, true);
 
-  const unconfigured = await handleSubmission(
+  // Already-published catalog sites return a friendly gallery link immediately
+  const alreadyListed = await handleSubmission(
     { url: "https://linear.app", note: "Crisp dark craft" },
-    { token: "", clientKey: "198.51.100.1" },
+    { token: "", env: {}, clientKey: "198.51.100.1" },
+  );
+  assert.equal(alreadyListed.status, 200);
+  assert.equal(alreadyListed.body.ok, true);
+  assert.equal(alreadyListed.body.alreadyListed, true);
+  assert.equal(alreadyListed.body.siteUrl, "https://designtaste.wtf/sites/linear/");
+
+  const unconfigured = await handleSubmission(
+    { url: "https://new-studio.example", note: "Crisp dark craft" },
+    { token: "", env: {}, clientKey: "198.51.100.10" },
   );
   assert.equal(unconfigured.status, 503);
   assert.match(unconfigured.body.fallbackUrl, /github\.com\/.*\/issues\/new/);
 
+  // Queues directly into Upstash Redis when GITHUB_SUBMISSIONS_TOKEN is unset
+  const redisStore = new Map();
+  const redisEnv = {
+    KV_REST_API_URL: "https://redis.example",
+    KV_REST_API_TOKEN: "redis-secret",
+  };
+  const redisFetch = async (_url, init) => {
+    const cmds = JSON.parse(init.body);
+    const out = cmds.map(([op, _key, field, val]) => {
+      if (op === "INCR") return { result: 1 };
+      if (op === "EXPIRE") return { result: 1 };
+      if (op === "HGET") return { result: redisStore.get(field) ?? null };
+      if (op === "HLEN") return { result: redisStore.size };
+      if (op === "HSET") {
+        redisStore.set(field, val);
+        return { result: 1 };
+      }
+      return { result: null };
+    });
+    return { ok: true, status: 200, json: async () => out };
+  };
+  const queued = await handleSubmission(
+    { url: "https://fresh-craft.example", name: "Fresh Craft", category: "Portfolio", note: "Bold type" },
+    { token: "", env: redisEnv, fetchImpl: redisFetch, clientKey: "198.51.100.11" },
+  );
+  assert.equal(queued.status, 201);
+  assert.equal(queued.body.ok, true);
+  assert.equal(queued.body.queued, true);
+  assert.match(queued.body.submissionId, /^sub_/);
+
+  // Deduplicates in Redis and bumps vote count
+  const queuedDup = await handleSubmission(
+    { url: "https://www.fresh-craft.example/" },
+    { token: "", env: redisEnv, fetchImpl: redisFetch, clientKey: "198.51.100.12" },
+  );
+  assert.equal(queuedDup.status, 200);
+  assert.equal(queuedDup.body.duplicate, true);
+  assert.equal(queuedDup.body.votes, 2);
+
   let sent = null;
   const created = await handleSubmission(
-    { url: "https://rauno.me", name: "Rauno", category: "Portfolio", note: "Tactile motion" },
+    { url: "https://new-portfolio.example", name: "Studio Nova", category: "Portfolio", note: "Tactile motion" },
     {
       token: "test-token",
+      env: {},
       clientKey: "198.51.100.2",
       fetchImpl: async (url, init) => {
         if (init.method === "GET") {
@@ -312,14 +362,15 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
   );
   assert.equal(created.status, 201);
   assert.equal(created.body.issueNumber, 42);
-  assert.match(sent.body.title, /Rauno/);
-  assert.match(sent.body.body, /https:\/\/rauno\.me\//);
+  assert.match(sent.body.title, /Studio Nova/);
+  assert.match(sent.body.body, /https:\/\/new-portfolio\.example\//);
 
   // Deduplicates against open issues
   const dup = await handleSubmission(
-    { url: "https://rauno.me" },
+    { url: "https://new-portfolio.example" },
     {
       token: "test-token",
+      env: {},
       clientKey: "198.51.100.3",
       fetchImpl: async () => ({
         ok: true,
@@ -328,7 +379,7 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
           {
             number: 42,
             html_url: "https://github.com/ethanplusai/designtaste/issues/42",
-            body: "- **URL**: https://rauno.me/",
+            body: "- **URL**: https://new-portfolio.example/",
           },
         ],
       }),
@@ -339,9 +390,10 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
 
   // Free-text mentions of another URL inside a note do not suppress legitimate submissions
   const notDup = await handleSubmission(
-    { url: "https://anywr.ai" },
+    { url: "https://brand-new-craft.example" },
     {
       token: "test-token",
+      env: {},
       clientKey: "198.51.100.4",
       fetchImpl: async (_url, init) => {
         if (init.method === "GET") {
@@ -352,7 +404,7 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
               {
                 number: 43,
                 html_url: "https://github.com/ethanplusai/designtaste/issues/43",
-                body: "- **URL**: https://other.example/\n- **Why it stood out**: similar to https://anywr.ai/",
+                body: "- **URL**: https://other.example/\n- **Why it stood out**: similar to https://brand-new-craft.example/",
               },
             ],
           };
@@ -375,12 +427,12 @@ test("submission API validates URLs, ignores honeypot spam, deduplicates, rate-l
   for (let i = 0; i < 5; i++) {
     await handleSubmission(
       { url: `https://site${i}.example.com` },
-      { token: "", clientKey: "198.51.100.99" },
+      { token: "", env: {}, clientKey: "198.51.100.99" },
     );
   }
   const throttled = await handleSubmission(
     { url: "https://site6.example.com" },
-    { token: "", clientKey: "198.51.100.99" },
+    { token: "", env: {}, clientKey: "198.51.100.99" },
   );
   assert.equal(throttled.status, 429);
   assert.equal(throttled.body.code, "rate_limited");

@@ -26,6 +26,21 @@ export const slug = (text) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+export function outboundUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol === "https:" || u.protocol === "http:") {
+      if (!u.searchParams.has("ref")) {
+        u.searchParams.set("ref", "designtaste.wtf");
+      }
+      return u.toString();
+    }
+  } catch {
+    // fall through to original url
+  }
+  return url;
+}
+
 const brandMark = `<svg class="brand-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.5" fill="url(#dt-bg)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><path d="M9 8h4.5c3.9 0 6.3 2.3 6.3 6s-2.4 6-6.3 6H9V8Zm3 2.5v7h1.4c2.1 0 3.2-1.2 3.2-3.5s-1.1-3.5-3.2-3.5H12Z" fill="url(#dt-fg)"/><circle cx="20.6" cy="8.1" r="1.9" fill="#ff4d6d"/><defs><linearGradient id="dt-bg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#1e1e24"/><stop offset="1" stop-color="#0b0b0d"/></linearGradient><linearGradient id="dt-fg" x1="9" y1="8" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#b4c0ff"/></linearGradient></defs></svg>`;
 
 const searchIcon = `<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
@@ -52,10 +67,11 @@ export function card(site, index = 0) {
       return "";
     }
   })();
+  const visitUrl = outboundUrl(site.url);
 
   return `<article class="site-card" data-id="${e(site.id)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-search="${e([site.name, host, site.category, ...site.tags, site.description].join(" ").toLowerCase())}">
   <div class="preview-wrap">
-    <a class="preview" href="${e(site.url)}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${e(site.name)} (opens in a new tab)">
+    <a class="preview" href="${e(visitUrl)}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <picture>
         <source media="(hover: hover) and (min-width: 760px)" srcset="/images/${e(site.id)}-720.jpg">
         <img src="/images/${e(site.id)}-thumb.jpg" width="640" height="400" alt="${e(site.name)} website screenshot" ${imgPriority} decoding="async">
@@ -67,7 +83,7 @@ export function card(site, index = 0) {
   </div>
   <div class="card-caption">
     <div class="card-meta">
-      <a class="site-name" href="${e(site.url)}" target="_blank" rel="noopener noreferrer">${e(site.name)}<span class="sr-only"> (opens in a new tab)</span></a>
+      <a class="site-name" href="${e(visitUrl)}" target="_blank" rel="noopener">${e(site.name)}<span class="sr-only"> (opens in a new tab)</span></a>
       <span class="category">${e(site.category)}</span>
     </div>
     <a class="details" href="/sites/${e(site.id)}/" aria-label="About ${e(site.name)}">Details</a>
@@ -313,12 +329,12 @@ export function detail(site, sites) {
       </div>
       <div class="detail-actions">
         <button class="btn btn-ghost detail-save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false">${heartIcon}<span data-save-label>Save</span></button>
-        <a class="btn btn-primary" href="${e(site.url)}" target="_blank" rel="noopener noreferrer">Visit website ${arrowUpRight}<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="btn btn-primary" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener">Visit website ${arrowUpRight}<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </div>
   </div>
   <div class="detail-layout">
-    <a class="detail-image" href="${e(site.url)}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${e(site.name)} (opens in a new tab)">
+    <a class="detail-image" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <img src="/${e(site.image)}" width="${site.imageDimensions.width}" height="${site.imageDimensions.height}" alt="${e(site.name)} website captured on ${e(site.capturedAt)}" fetchpriority="high">
     </a>
     <aside class="detail-aside">
@@ -330,7 +346,7 @@ export function detail(site, sites) {
         <h2>Details</h2>
         <dl>
           <dt>Website</dt>
-          <dd><a href="${e(site.url)}" target="_blank" rel="noopener noreferrer">${e(new URL(site.url).hostname.replace(/^www\./, ""))}</a></dd>
+          <dd><a href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener">${e(new URL(site.url).hostname.replace(/^www\./, ""))}</a></dd>
           <dt>Category</dt>
           <dd><a href="/categories/${slug(site.category)}/">${e(site.category)}</a></dd>
           <dt>Captured</dt>

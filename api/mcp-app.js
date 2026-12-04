@@ -552,6 +552,20 @@ const SCRIPT = `
     return typeof url === "string" && /^https:\\/\\//i.test(url) ? url : "";
   }
 
+  function withRef(url) {
+    var href = safeHref(url);
+    if (!href) return "";
+    try {
+      var u = new URL(href);
+      if (u.hostname !== "designtaste.wtf" && !u.searchParams.has("ref")) {
+        u.searchParams.set("ref", "designtaste.wtf");
+      }
+      return u.toString();
+    } catch (_) {
+      return href;
+    }
+  }
+
   function openExternal(url) {
     var href = safeHref(url);
     if (!href) return;
@@ -559,7 +573,7 @@ const SCRIPT = `
       try { window.openai.openExternal({ href: href }); return; } catch (_) {}
     }
     rpc("ui/open-link", { url: href }).catch(function () {
-      try { window.open(href, "_blank", "noopener,noreferrer"); } catch (_) {}
+      try { window.open(href, "_blank", "noopener"); } catch (_) {}
     });
   }
 
@@ -739,12 +753,12 @@ const SCRIPT = `
     left.appendChild(el("span", "card-cat", site.category));
     foot.appendChild(left);
 
-    if (safeHref(site.url)) {
+    if (safeHref(site.visitUrl || site.url)) {
       var visit = el("button", "card-visit", "\\u2197");
       visit.type = "button";
       visit.title = "Visit " + site.name;
       visit.setAttribute("aria-label", "Visit " + site.name);
-      visit.onclick = function () { openExternal(site.url); };
+      visit.onclick = function () { openExternal(site.visitUrl || withRef(site.url)); };
       foot.appendChild(visit);
     }
     card.appendChild(foot);
@@ -978,10 +992,10 @@ const SCRIPT = `
     }
 
     var acts = el("div", "detail-acts");
-    if (safeHref(s.url)) {
+    if (safeHref(s.visitUrl || s.url)) {
       var visit = el("button", "btn btn-primary", "Visit live site \\u2197");
       visit.type = "button";
-      visit.onclick = function () { openExternal(s.url); };
+      visit.onclick = function () { openExternal(s.visitUrl || withRef(s.url)); };
       acts.appendChild(visit);
     }
 

@@ -707,3 +707,31 @@ test("open MCP server handles initialize, icons, MCP Apps UI, tools, saved lists
   assert.match(mcpPage.window.document.body.textContent, /https:\/\/designtaste\.wtf\/api\/mcp\//);
   mcpPage.window.close();
 });
+
+test("outbound links include ref=designtaste.wtf and preserve Referer while keeping canonical URLs clean", () => {
+  const sellbird = sites.find((s) => s.id === "sellbird");
+  assert.ok(sellbird, "sellbird should be in catalog");
+  assert.equal(sellbird.url, "https://sellbird.ai/");
+
+  const homeDom = dom(gallery(sites));
+  const card = homeDom.window.document.querySelector('[data-id="sellbird"]');
+  const previewLink = card.querySelector("a.preview");
+  const titleLink = card.querySelector("a.site-name");
+  assert.equal(previewLink.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
+  assert.equal(titleLink.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
+  assert.equal(previewLink.getAttribute("rel"), "noopener");
+  assert.equal(titleLink.getAttribute("rel"), "noopener");
+  homeDom.window.close();
+
+  const detailDom = dom(detail(sellbird, sites));
+  const visitBtn = detailDom.window.document.querySelector(".detail-actions a.btn-primary");
+  const heroLink = detailDom.window.document.querySelector("a.detail-image");
+  assert.equal(visitBtn.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
+  assert.equal(heroLink.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
+  assert.equal(visitBtn.getAttribute("rel"), "noopener");
+  const ldJson = JSON.parse(
+    detailDom.window.document.querySelector('script[type="application/ld+json"]').textContent,
+  );
+  assert.equal(ldJson.about.url, "https://sellbird.ai/");
+  detailDom.window.close();
+});

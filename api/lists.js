@@ -23,11 +23,27 @@ export function resetListsState() {
   memoryRate.clear();
 }
 
+export function outboundUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol === "https:" || u.protocol === "http:") {
+      if (!u.searchParams.has("ref")) {
+        u.searchParams.set("ref", "designtaste.wtf");
+      }
+      return u.toString();
+    }
+  } catch {
+    // fall through
+  }
+  return url;
+}
+
 export function formatPublicSite(site) {
   return {
     id: site.id,
     name: site.name,
     url: site.url,
+    visitUrl: outboundUrl(site.url),
     category: site.category,
     tags: site.tags,
     description: site.description,

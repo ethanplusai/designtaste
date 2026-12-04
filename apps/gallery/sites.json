@@ -7974,5 +7974,61 @@
     "captureSha256": "61463879a2d6f2978c12dd1cab9cafe8140db86de99337535f93ff4c954d8f04",
     "captureMethod": "Single-viewport capture at 1440×900.",
     "rank": 273
+  },
+  {
+    "id": "aside",
+    "name": "Aside",
+    "url": "https://aside.com/",
+    "category": "AI tools",
+    "tags": [
+      "Light",
+      "Editorial",
+      "Gradient",
+      "Playful"
+    ],
+    "description": "AI-native browser with a calm sky-lit hero, crisp macOS window framing, and clear benchmark storytelling.",
+    "observation": "Airy cloud atmosphere and soft pastel feature cards turn dense browser-agent capabilities into an inviting consumer product.",
+    "image": "assets/aside.jpg",
+    "capturedAt": "2026-12-04",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Aside",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "7d1c2844054694325b53db0344b4693eda4561b05147e3e9b6666055efb5c92b",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 274
+  },
+  {
+    "id": "sellbird",
+    "name": "Sellbird",
+    "url": "https://sellbird.ai/",
+    "category": "AI tools",
+    "tags": [
+      "Light",
+      "Dark",
+      "SaaS",
+      "Minimal"
+    ],
+    "description": "Open-source AI sales platform pairing an atmospheric cloud hero with a dark macOS workspace preview and clean pipeline diagrams.",
+    "observation": "High-contrast dark product chrome anchored inside a bright sky backdrop gives outbound, inbound, and pipeline workflows immediate clarity.",
+    "image": "assets/sellbird.jpg",
+    "capturedAt": "2026-12-04",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Sellbird",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "13b47c837bd5f03241c429265c9071b9f83ee91026b03c3f9157cffca91524e1",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 275
   }
 ]

@@ -49,12 +49,12 @@ await Promise.all([
 ]);
 await cp(join(root, "gallery.css"), join(out, "gallery.css"));
 await build({
-  entryPoints: [join(root, "gallery.js")],
+  entryPoints: [join(root, "gallery.js"), join(root, "share-studio.js")],
   bundle: true,
   minify: true,
   format: "esm",
   target: "es2022",
-  outfile: join(out, "gallery.js"),
+  outdir: out,
 });
 
 async function page(path, html) {

@@ -245,7 +245,10 @@ test("catalog text cannot inject markup or terminate structured data", () => {
     description: '<img onerror="alert(1)">',
   };
   const d = dom(detail(evil, sites));
-  assert.equal(d.window.document.querySelectorAll("script").length, 3);
+  assert.equal(d.window.document.querySelectorAll("script").length, 4);
+  assert.ok(
+    d.window.document.querySelector('script[src="/share-studio.js"]'),
+  );
   assert.ok(
     d.window.document.querySelector('script[src="/_vercel/insights/script.js"]'),
   );
@@ -725,7 +728,10 @@ test("outbound links include ref=designtaste.wtf and preserve Referer while keep
 
   const detailDom = dom(detail(sellbird, sites));
   const visitBtn = detailDom.window.document.querySelector(".detail-actions a.btn-primary");
+  const shareBtn = detailDom.window.document.querySelector(".detail-actions [data-share-site]");
   const heroLink = detailDom.window.document.querySelector("a.detail-image");
+  assert.ok(shareBtn, "detail page should expose Share card trigger");
+  assert.equal(shareBtn.getAttribute("data-site-id"), "sellbird");
   assert.equal(visitBtn.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
   assert.equal(heroLink.getAttribute("href"), "https://sellbird.ai/?ref=designtaste.wtf");
   assert.equal(visitBtn.getAttribute("rel"), "noopener");

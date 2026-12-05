@@ -1,6 +1,7 @@
-import { existsSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -626,5 +627,320 @@ export async function captureStitchedWebsite(
   } finally {
     clearTimeout(hardTimer);
     await context.close().catch(() => {});
+  }
+}
+
+export async function detectScrollMotion(page) {
+  return page
+    .evaluate(() => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let tallStickyCount = 0;
+      let fullCanvasCount = 0;
+
+      for (const el of document.querySelectorAll("*")) {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+
+        if (cs.position === "sticky") {
+          const tag = el.tagName;
+          const role = (el.getAttribute("role") || "").toLowerCase();
+          const isNav =
+            tag === "HEADER" ||
+            tag === "NAV" ||
+            role === "banner" ||
+            role === "navigation";
+          if (!isNav && r.height >= 260 && r.width >= vw * 0.28) {
+            tallStickyCount++;
+          }
+        }
+        if (
+          el.tagName === "CANVAS" &&
+          r.width >= vw * 0.7 &&
+          r.height >= vh * 0.6
+        ) {
+          fullCanvasCount++;
+        }
+      }
+
+      const scrollHeight = Math.max(
+        document.body?.scrollHeight || 0,
+        document.documentElement?.scrollHeight || 0,
+      );
+      const isScrollJacked = scrollHeight <= vh + 120 && fullCanvasCount > 0;
+      return {
+        isScrollMotion: tallStickyCount > 0 || isScrollJacked,
+        tallStickyCount,
+        fullCanvasCount,
+        isScrollJacked,
+      };
+    })
+    .catch(() => ({
+      isScrollMotion: false,
+      tallStickyCount: 0,
+      fullCanvasCount: 0,
+      isScrollJacked: false,
+    }));
+}
+
+export async function captureScrollVideo(
+  browser,
+  url,
+  {
+    viewportWidth = 1440,
+    viewportHeight = 900,
+    outputWidth = 1280,
+    outputHeight = 800,
+    videoWidth = 960,
+    videoHeight = 600,
+    maxScrollY = 3800,
+    scrollDurationMs = 7400,
+    holdStartMs = 650,
+    holdEndMs = 850,
+    timeoutMs = 30000,
+  } = {},
+) {
+  await assertPublicTargetUrl(url);
+
+  const tmpDir = mkdtempSync(join(tmpdir(), "dt-scroll-vid-"));
+  const context = await browser.newContext({
+    viewport: { width: viewportWidth, height: viewportHeight },
+    deviceScaleFactor: 1,
+    recordVideo: {
+      dir: tmpDir,
+      size: { width: outputWidth, height: outputHeight },
+    },
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    locale: "en-US",
+  });
+
+  const recordStart = Date.now();
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  page.setDefaultNavigationTimeout(timeoutMs);
+  await page.route("**/*", async (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.startsWith("data:") || reqUrl.startsWith("blob:")) {
+      return route.continue().catch(() => {});
+    }
+    try {
+      await assertPublicTargetUrl(reqUrl);
+      return route.continue().catch(() => {});
+    } catch {
+      return route.abort("blockedbyclient").catch(() => {});
+    }
+  });
+
+  let hardTimer;
+  const hardTimeout = new Promise((_, reject) => {
+    hardTimer = setTimeout(() => {
+      context.close().catch(() => {});
+      reject(new Error("Hard video capture timeout (90s)"));
+    }, 90000);
+  });
+
+  const runVideoCapture = async () => {
+    let response = null;
+    try {
+      response = await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: timeoutMs,
+      });
+    } catch {
+      response = null;
+    }
+    await page.waitForLoadState("load", { timeout: 10000 }).catch(() => {});
+    await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+
+    const status = response?.status() ?? 0;
+    if (status >= 400 && !/404/.test(url)) {
+      throw new Error(`HTTP ${status}`);
+    }
+    await assertPublicTargetUrl(page.url());
+
+    await page.waitForTimeout(1000);
+    await page
+      .evaluate(() => document.fonts?.ready?.catch?.(() => {}))
+      .catch(() => {});
+    await waitOutPreloader(page);
+
+    const title = (await page.title().catch(() => "")).trim();
+    if (BLOCKED_TITLE_RE.test(title) && !/404/.test(url)) {
+      throw new Error(`Blocked or error page ("${title}")`);
+    }
+
+    await dismissBanners(page);
+    await waitForVisibleImages(page, 2000);
+    await primeVisibleVideos(page);
+    await waitForSettle(page, 450);
+
+    // Pixel-matched hero poster right at y = 0 before scrolling begins.
+    const heroPng = await page.screenshot({
+      type: "png",
+      timeout: 12000,
+      animations: "allow",
+    });
+    const heroJpg = await sharp(heroPng)
+      .resize(outputWidth, outputHeight, { fit: "cover", position: "top" })
+      .jpeg({ quality: 85, mozjpeg: true })
+      .toBuffer();
+
+    const heroMeta = await sharp(heroJpg).metadata();
+    const heroStats = await sharp(heroJpg).stats();
+    const avgStdDev =
+      heroStats.channels.reduce((sum, c) => sum + c.stdev, 0) /
+      heroStats.channels.length;
+    if (avgStdDev < 4.5) {
+      throw new Error(`Blank or uniform hero frame (stdev=${avgStdDev.toFixed(1)})`);
+    }
+
+    const trimStartSec = Math.max(0, (Date.now() - recordStart) / 1000);
+    await page.waitForTimeout(holdStartMs);
+
+    const totalHeight = await page.evaluate(() =>
+      Math.max(
+        document.body?.scrollHeight || 0,
+        document.documentElement?.scrollHeight || 0,
+        window.innerHeight,
+      ),
+    );
+    const maxScroll = Math.min(maxScrollY, Math.max(0, totalHeight - viewportHeight));
+
+    if (maxScroll > 120) {
+      // Silky 60fps eased native scroll through sticky/scroll-choreographed sections.
+      await page.evaluate(
+        async ({ targetY, duration }) => {
+          const start = performance.now();
+          const ease = (t) =>
+            t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          await new Promise((resolve) => {
+            function frame(now) {
+              const p = Math.min(1, (now - start) / duration);
+              window.scrollTo({
+                top: Math.round(targetY * ease(p)),
+                behavior: "instant",
+              });
+              if (p < 1) requestAnimationFrame(frame);
+              else resolve();
+            }
+            requestAnimationFrame(frame);
+          });
+        },
+        { targetY: maxScroll, duration: scrollDurationMs },
+      );
+    } else {
+      // Scroll-jacked / WebGL virtual-scroll site: drive with smooth wheel events.
+      await page.mouse.move(viewportWidth / 2, viewportHeight / 2);
+      const ticks = 90;
+      const tickMs = Math.round(Math.min(6200, scrollDurationMs) / ticks);
+      for (let i = 0; i < ticks; i++) {
+        await page.mouse.wheel(0, 68);
+        await page.waitForTimeout(tickMs);
+      }
+    }
+
+    await page.waitForTimeout(holdEndMs);
+
+    const videoObj = page.video();
+    await page.close();
+    const rawWebmPath = await videoObj.path();
+    await context.close();
+
+    const outMp4Path = join(tmpDir, "out.mp4");
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y",
+        "-ss",
+        trimStartSec.toFixed(2),
+        "-i",
+        rawWebmPath,
+        "-vf",
+        `scale=${videoWidth}:${videoHeight}:flags=lanczos,fps=30`,
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-profile:v",
+        "main",
+        "-level",
+        "3.1",
+        "-crf",
+        "24",
+        "-preset",
+        "medium",
+        "-movflags",
+        "+faststart",
+        "-an",
+        outMp4Path,
+      ],
+      { stdio: "pipe" },
+    );
+
+    const videoBuffer = readFileSync(outMp4Path);
+    if (videoBuffer.length < 16 * 1024) {
+      throw new Error(`Recorded video too small (${videoBuffer.length} bytes)`);
+    }
+    if (videoBuffer.length > 5 * 1024 * 1024) {
+      // Re-encode with slightly higher CRF if a dense video exceeded 5MB cap.
+      execFileSync(
+        "ffmpeg",
+        [
+          "-y",
+          "-ss",
+          trimStartSec.toFixed(2),
+          "-i",
+          rawWebmPath,
+          "-vf",
+          `scale=${videoWidth}:${videoHeight}:flags=lanczos,fps=24`,
+          "-c:v",
+          "libx264",
+          "-pix_fmt",
+          "yuv420p",
+          "-profile:v",
+          "main",
+          "-level",
+          "3.1",
+          "-crf",
+          "28",
+          "-preset",
+          "medium",
+          "-movflags",
+          "+faststart",
+          "-an",
+          outMp4Path,
+        ],
+        { stdio: "pipe" },
+      );
+    }
+
+    const finalVideoBuffer = readFileSync(outMp4Path);
+    if (finalVideoBuffer.length > 5 * 1024 * 1024) {
+      throw new Error(`Recorded video exceeds 5MB cap (${finalVideoBuffer.length} bytes)`);
+    }
+
+    return {
+      buffer: heroJpg,
+      width: heroMeta.width,
+      height: heroMeta.height,
+      sha256: createHash("sha256").update(heroJpg).digest("hex"),
+      videoBuffer: finalVideoBuffer,
+      videoSha256: createHash("sha256").update(finalVideoBuffer).digest("hex"),
+      videoBytes: finalVideoBuffer.length,
+      title,
+      captureMethod: `Recorded smooth-scroll video preview at ${viewportWidth}×${viewportHeight} with ${outputWidth}×${outputHeight} hero poster.`,
+    };
+  };
+
+  try {
+    return await Promise.race([runVideoCapture(), hardTimeout]);
+  } finally {
+    clearTimeout(hardTimer);
+    await context.close().catch(() => {});
+    try {
+      rmSync(tmpDir, { recursive: true, force: true });
+    } catch {}
   }
 }

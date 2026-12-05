@@ -53,6 +53,8 @@ const plusIcon = `<svg class="plus-svg" viewBox="0 0 16 16" fill="none" aria-hid
 
 const shareIcon = `<svg class="share-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10.5V2.75M5.25 5.25 8 2.5l2.75 2.75M3.25 9.25v2.5A1.5 1.5 0 0 0 4.75 13.25h6.5a1.5 1.5 0 0 0 1.5-1.5v-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+const playIcon = `<svg class="play-svg" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 2.15v7.7a.65.65 0 0 0 .99.55l6.1-3.85a.65.65 0 0 0 0-1.1L3.99 1.6A.65.65 0 0 0 3 2.15Z"/></svg>`;
+
 const githubIcon = `<svg class="gh-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
 
 export function card(site, index = 0) {
@@ -70,14 +72,16 @@ export function card(site, index = 0) {
     }
   })();
   const visitUrl = outboundUrl(site.url);
+  const hasVideo = Boolean(site.video);
 
   return `<article class="site-card" data-id="${e(site.id)}" data-name="${e(site.name)}" data-url="${e(site.url)}" data-image="/${e(site.image)}" data-note="${e(site.observation || site.description)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-search="${e([site.name, host, site.category, ...site.tags, site.description].join(" ").toLowerCase())}">
   <div class="preview-wrap">
-    <a class="preview" href="${e(visitUrl)}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
+    <a class="preview${hasVideo ? " has-video" : ""}"${hasVideo ? ` data-video="/${e(site.video)}"` : ""} href="${e(visitUrl)}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <picture>
         <source media="(hover: hover) and (min-width: 760px)" srcset="/images/${e(site.id)}-720.jpg">
         <img src="/images/${e(site.id)}-thumb.jpg" width="640" height="400" alt="${e(site.name)} website screenshot" ${imgPriority} decoding="async">
       </picture>
+      ${hasVideo ? `<span class="preview-motion-badge" aria-hidden="true">${playIcon}<span>Scroll</span></span>` : ""}
       <span class="preview-visit" aria-hidden="true">Visit ${arrowUpRight}</span>
       <span class="scroll-progress" aria-hidden="true"></span>
     </a>
@@ -343,9 +347,19 @@ export function detail(site, sites) {
     </div>
   </div>
   <div class="detail-layout">
-    <a class="detail-image" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
+    ${
+      site.video
+        ? `<div class="detail-media" data-detail-media>
+      <a class="detail-video-link" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
+        <video class="detail-video" src="/${e(site.video)}" poster="/${e(site.image)}" width="${site.imageDimensions.width}" height="${site.imageDimensions.height}" muted loop playsinline preload="metadata" aria-label="${e(site.name)} recorded scroll preview"></video>
+      </a>
+      <button class="detail-video-toggle" type="button" data-detail-video-toggle aria-pressed="false" aria-label="Pause scroll preview">Pause</button>
+      <span class="detail-video-progress" aria-hidden="true"></span>
+    </div>`
+        : `<a class="detail-image" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <img src="/${e(site.image)}" width="${site.imageDimensions.width}" height="${site.imageDimensions.height}" alt="${e(site.name)} website captured on ${e(site.capturedAt)}" fetchpriority="high">
-    </a>
+    </a>`
+    }
     <aside class="detail-aside">
       <section class="aside-card">
         <h2>What caught our eye</h2>
@@ -366,7 +380,7 @@ export function detail(site, sites) {
         </dl>
         <div class="tags">${site.tags.map((t) => `<span>${e(t)}</span>`).join("")}</div>
       </section>
-      <p class="capture-note">Captured snapshot, not a live embed. Designs and trademarks belong to their creators.${site.captureMethod ? " " + e(site.captureMethod) : ""}</p>
+      <p class="capture-note">${site.video ? "Recorded scroll preview, not a live embed." : "Captured snapshot, not a live embed."} Designs and trademarks belong to their creators.${site.captureMethod ? " " + e(site.captureMethod) : ""}</p>
       <a class="text-link" href="${REPO}/edit/${sourceRef}/apps/gallery/sites.json">Suggest a correction</a>
     </aside>
   </div>

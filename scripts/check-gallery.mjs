@@ -18,25 +18,30 @@ async function walk(dir) {
       assert.ok(doc.querySelector('meta[property="og:image"]'), p);
       assert.ok(doc.querySelector('link[rel="canonical"]'), p);
       for (const el of doc.querySelectorAll(
-        "a[href],img[src],source[srcset],script[src],link[href]",
+        "a[href],img[src],source[srcset],source[src],video[src],video[poster],[data-video],script[src],link[href]",
       )) {
-        const url =
-          el.getAttribute("href") ||
-          el.getAttribute("src") ||
-          el.getAttribute("srcset")?.split(/[\s,]+/)[0];
-        if (
-          !url?.startsWith("/") ||
-          url.startsWith("//") ||
-          url.startsWith("/_vercel/")
-        )
-          continue;
-        const dest = join(root, url.split(/[?#]/)[0]);
-        await stat(url.endsWith("/") ? join(dest, "index.html") : dest).catch(
-          () => {
-            throw Error(`Broken link in ${p}: ${url}`);
-          },
-        );
-        links++;
+        const urls = [
+          el.getAttribute("href"),
+          el.getAttribute("src"),
+          el.getAttribute("poster"),
+          el.getAttribute("data-video"),
+          el.getAttribute("srcset")?.split(/[\s,]+/)[0],
+        ].filter(Boolean);
+        for (const url of urls) {
+          if (
+            !url.startsWith("/") ||
+            url.startsWith("//") ||
+            url.startsWith("/_vercel/")
+          )
+            continue;
+          const dest = join(root, url.split(/[?#]/)[0]);
+          await stat(url.endsWith("/") ? join(dest, "index.html") : dest).catch(
+            () => {
+              throw Error(`Broken link in ${p}: ${url}`);
+            },
+          );
+          links++;
+        }
       }
       for (const s of doc.querySelectorAll(
         'script[type="application/ld+json"]',

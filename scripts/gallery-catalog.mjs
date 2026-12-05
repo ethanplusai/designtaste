@@ -117,6 +117,22 @@ export async function validateSites(sites, root) {
       throw Error(`${s.id}: screenshot dimensions do not match`);
     if (createHash("sha256").update(data).digest("hex") !== s.captureSha256)
       throw Error(`${s.id}: screenshot hash does not match`);
+    if (s.video !== undefined) {
+      if (
+        typeof s.video !== "string" ||
+        !/^assets\/[a-z0-9-]+\.mp4$/.test(s.video)
+      )
+        throw Error(`${s.id}: use a local mp4 scroll preview`);
+      const vp = resolve(root, s.video);
+      if (
+        !realpathSync(vp).startsWith(assets + sep) ||
+        statSync(vp).size > 5 * 1024 * 1024
+      )
+        throw Error(`${s.id}: video preview exceeds bounds`);
+      const vdata = readFileSync(vp);
+      if (createHash("sha256").update(vdata).digest("hex") !== s.videoSha256)
+        throw Error(`${s.id}: video hash does not match`);
+    }
   }
   return sites;
 }

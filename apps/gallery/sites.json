@@ -88,15 +88,17 @@
     "credit": "Microsoft AI",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Minimal Gallery",
       "url": "https://minimal.gallery/microsoft-ai/"
     },
-    "captureSha256": "1b2f2d264713eaeb388bd513ee3d6d22c737b97ecc6cd9e7056cb8a70f13ca4e",
+    "captureSha256": "02033d5dbd31b888c4d711d55463235587c91c60eb8f2868e6e81b95f497855f",
     "rank": 2,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/microsoft-ai.mp4",
+    "videoSha256": "63f3576f6134182fca07171014be4fb887c1ad34dbfc110786f1ff3679de3143"
   },
   {
     "id": "linear",
@@ -648,15 +650,17 @@
     "credit": "Pitch",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "DesignTaste selection",
       "url": "https://pitch.com/"
     },
-    "captureSha256": "37796dac9c78d7f501da3161cf530e6e121e85016b5abaf805af29f7116148e2",
+    "captureSha256": "dc223ef775db50f1121b806f969e2d1a01a658820238fd2bd7354b5ef347e12b",
     "rank": 19,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/pitch.mp4",
+    "videoSha256": "20a3171218b9636b7b827fd02133b3333b47fe5093694f535ab619ef8acaf9ae"
   },
   {
     "id": "kyoso",
@@ -780,15 +784,17 @@
     "credit": "The Content Architecture",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Minimal Gallery",
       "url": "https://minimal.gallery/the-content-architecture/"
     },
-    "captureSha256": "e6a65b29a97bbf40b2931098e4e440073a4f46f5828ff21d16e10edd8aa2829d",
+    "captureSha256": "a1401f9e999ae36910f5da00ee0c4f006738e143f87f006deb65b9eedbff15d5",
     "rank": 23,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/the-content-architecture.mp4",
+    "videoSha256": "cbce7d548bb5db73feaf56f21c2fb8127107b53491d8b7c1f0ccaf935d72d8a6"
   },
   {
     "id": "osmo",
@@ -1076,15 +1082,17 @@
     "credit": "Inflight",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Curated",
       "url": "https://curated.design/sites/s/140630/"
     },
-    "captureSha256": "b371134fdecc40905cbf336d00497dbd3846eb705dd8df9226d2692ffc144a03",
+    "captureSha256": "d78b4fc768223c56275b051f623a9cbd5c0a627f50f28e67d3b4874d51c0cae3",
     "rank": 32,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/inflight.mp4",
+    "videoSha256": "eeef91f3a0fc959c8dfae42ee014030503f977a0d565617c3abca4c4f4c62c75"
   },
   {
     "id": "ux-folio",
@@ -1109,15 +1117,17 @@
     "credit": "UX Folio",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Curated",
       "url": "https://curated.design/sites/s/140629/"
     },
-    "captureSha256": "212dd3d96989ccbaf183140b46462057da96bd5af5528301d850babcb4e0fa40",
+    "captureSha256": "941ebeff9ce7aae8f06ea1aee9079c6a4791bf13bdc952e9f8c07d6e862006c3",
     "rank": 33,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/ux-folio.mp4",
+    "videoSha256": "527e7c964c5c2e00e7f8bada9646f0237b9b63a3401b7efe38d9ee1f642505f3"
   },
   {
     "id": "askairank",
@@ -2000,15 +2010,17 @@
     "credit": "Isidor",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Minimal Gallery",
       "url": "https://minimal.gallery/isidor/"
     },
-    "captureSha256": "4237003d95374e57202f98cdc9b1043a3a6457af26c1a3228e1aa6e1dd51c324",
+    "captureSha256": "5ebc7444415f6ada1d89f5c0491f82e2bb25d73318ca2d124f3e692cca00dc8f",
     "rank": 60,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/isidor.mp4",
+    "videoSha256": "c98340d566741262581fe41b709bdd6c25aa034934cb423b6c523ce8188e71f2"
   },
   {
     "id": "letta",
@@ -2066,15 +2078,17 @@
     "credit": "Sunday",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Minimal Gallery",
       "url": "https://minimal.gallery/sunday/"
     },
-    "captureSha256": "093de82c801d0255240eedf5053d5cf4b6092f26b1eb2ea30a36ac2076adf02d",
+    "captureSha256": "dc88c17b4bf18d2ad99ffcc2f7731658c16a1f6d5b4536bfee9805bf5c863928",
     "rank": 62,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/sunday.mp4",
+    "videoSha256": "a661d70e2760bf4d57b09ad21065b62203b4f9be2e3a540e1c87306c170279ee"
   },
   {
     "id": "layer9",
@@ -2132,15 +2146,17 @@
     "credit": "Waabi",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
     "discoveredVia": {
       "name": "Minimal Gallery",
       "url": "https://minimal.gallery/waabi/"
     },
-    "captureSha256": "75f1c0126d810c564b361746690e0696596235f84f8815b9fc3d92f6f0a2fc34",
+    "captureSha256": "c83282893177ffc4d9701ab4a405e52bb6947f9c2bdf184887518eeed73d974b",
     "rank": 64,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "video": "assets/waabi.mp4",
+    "videoSha256": "2b90026c773f0fdbe51ad92b74d2a91d63d7b48f6b477945e81f851fb357f68a"
   },
   {
     "id": "dropshot",
@@ -3541,11 +3557,13 @@
     "credit": "Basement Studio",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
-    "captureSha256": "26c1cd1daf4c52906a51b83804a79dc9bdbbf157b334ef85ccc1c2944e244878",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 109
+    "captureSha256": "8f96c4023b6d899ff5e206ccf265091eb2275015e8cd4ea7c6d459fde2b4b933",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 109,
+    "video": "assets/basement-studio.mp4",
+    "videoSha256": "9125ece6ac10e140cac25b79799b395571e4c2bc49e038e15cda6dfe963e8ce3"
   },
   {
     "id": "shopify-design",
@@ -4189,11 +4207,13 @@
     "credit": "Anywhere",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
-    "captureSha256": "a32519d63a220d7b541ee606dd2a428e823252beade5ba2a3c17af74bbccb47c",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 133
+    "captureSha256": "eed35ad216f42f39d47e3829c35f21b1fe6fc5f18f714529eb0a12f600406e63",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 133,
+    "video": "assets/anywr.mp4",
+    "videoSha256": "3e637ebfa3a94e7be2e48c2f031f371c55d7e7819cc15897d1bd72398a6bed7a"
   },
   {
     "id": "webflow",
@@ -5485,11 +5505,13 @@
     "credit": "Graphite",
     "imageDimensions": {
       "width": 1280,
-      "height": 3733
+      "height": 800
     },
-    "captureSha256": "8ffb85b0260eb71abf1e602295a6c7854812fd4e009ce12204252720fa447390",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 181
+    "captureSha256": "735054e4dd7a1c6593dbfead1ce5e238ba06a95354a5038a884d08fac59b7f73",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 181,
+    "video": "assets/graphite.mp4",
+    "videoSha256": "3a4998802ecfe5400a1f91ce3fa1e3925ee29190f2ca69ba9a0ec4a53c1e7cab"
   },
   {
     "id": "scalar",
@@ -7431,9 +7453,11 @@
       "width": 1280,
       "height": 800
     },
-    "captureSha256": "fd27256c33fb056b37369dd920ac0e2baed50c4709267422c77c888abe2c99a9",
-    "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 253
+    "captureSha256": "9833229baa2f8c750e5442e7f9807014b91e5d86bb2484618a2d474ef8471c68",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 253,
+    "video": "assets/obys.mp4",
+    "videoSha256": "1f37e3d557e6a06b0a39a13707ea664554e642091c33a58db7695769422ac188"
   },
   {
     "id": "locomotive",
@@ -7620,9 +7644,11 @@
       "width": 1280,
       "height": 800
     },
-    "captureSha256": "9d60760c8a71734f0a542f7e29d2d65b6855199d096c4b98aa5b609476624fde",
-    "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 260
+    "captureSha256": "171bf37660a63c79be8583ddda8268a89d46a386a807e3d9e8689b766c7f6bc2",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 260,
+    "video": "assets/lusion.mp4",
+    "videoSha256": "55be8af354fc14c5ee7a415ffda9b82417048cb5b9873e36012dbb777e52262c"
   },
   {
     "id": "bruno-simon",

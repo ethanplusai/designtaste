@@ -28,6 +28,19 @@ function syncMotion() {
     document
       .querySelectorAll(".scrolling")
       .forEach((el) => el.classList.remove("scrolling"));
+    document.querySelectorAll(".preview-video").forEach((v) => {
+      try {
+        v.pause();
+        v.currentTime = 0;
+      } catch {}
+      v.closest(".preview")?.classList.remove("video-playing", "video-ready");
+    });
+    const detailVid = document.querySelector(".detail-video");
+    if (detailVid && !detailVid.paused) {
+      try {
+        detailVid.pause();
+      } catch {}
+    }
   }
 }
 syncMotion();
@@ -149,11 +162,15 @@ addEventListener("storage", (e) => {
 
 syncSavedUI();
 
-/* ---------- Hover-to-scroll previews ---------- */
+/* ---------- Hover-to-scroll & real-video previews ---------- */
 const cards = [...document.querySelectorAll(".site-card")];
 const previews = [...document.querySelectorAll(".preview")];
 
 function measure(a) {
+  if (a.dataset.video) {
+    a.classList.remove("can-scroll");
+    return 0;
+  }
   const img = a.querySelector("img");
   if (!img?.naturalWidth) return 0;
   const imgHeight = img.getBoundingClientRect().height;
@@ -171,6 +188,75 @@ function measure(a) {
 
 for (const a of previews) {
   const img = a.querySelector("img");
+  const videoSrc = a.dataset.video;
+
+  if (videoSrc) {
+    let vid = null;
+    let rafId = 0;
+    let active = false;
+
+    const tickProgress = () => {
+      if (!active || !vid) return;
+      const pct =
+        vid.duration && Number.isFinite(vid.duration)
+          ? Math.min(1, Math.max(0, vid.currentTime / vid.duration))
+          : 0;
+      a.style.setProperty("--video-progress", pct.toFixed(4));
+      rafId = requestAnimationFrame(tickProgress);
+    };
+
+    const enterVideo = () => {
+      if (paused || reduced.matches) return;
+      active = true;
+      if (!vid) {
+        vid = document.createElement("video");
+        vid.className = "preview-video";
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.preload = "auto";
+        vid.setAttribute("aria-hidden", "true");
+        vid.src = videoSrc;
+        vid.addEventListener("playing", () => {
+          if (active) a.classList.add("video-ready");
+        });
+        a.insertBefore(vid, a.querySelector(".scroll-progress"));
+      }
+      a.classList.add("video-playing");
+      try {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch {}
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tickProgress);
+    };
+
+    const leaveVideo = () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+      a.classList.remove("video-playing", "video-ready");
+      a.style.setProperty("--video-progress", "0");
+      if (vid) {
+        try {
+          vid.pause();
+          vid.currentTime = 0;
+        } catch {}
+      }
+    };
+
+    a.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch") enterVideo();
+    });
+    a.addEventListener("pointerleave", leaveVideo);
+    a.addEventListener("focus", enterVideo);
+    a.addEventListener("blur", leaveVideo);
+    img.addEventListener("error", () => {
+      a.classList.add("image-unavailable");
+      img.alt = "Preview unavailable — visit the website";
+    });
+    continue;
+  }
+
   img.addEventListener("load", () => measure(a));
   if (img.complete) measure(a);
 
@@ -191,6 +277,65 @@ for (const a of previews) {
     a.classList.add("image-unavailable");
     img.alt = "Preview unavailable — visit the website";
   });
+}
+
+/* ---------- Detail page recorded scroll video player ---------- */
+const detailMedia = document.querySelector("[data-detail-media]");
+if (detailMedia) {
+  const detailVideo = detailMedia.querySelector(".detail-video");
+  const detailToggle = detailMedia.querySelector("[data-detail-video-toggle]");
+  const detailProgress = detailMedia.querySelector(".detail-video-progress");
+  if (detailVideo && detailToggle) {
+    let detailRaf = 0;
+    const syncDetailBtn = () => {
+      const playing = !detailVideo.paused && !detailVideo.ended;
+      detailToggle.textContent = playing ? "Pause" : "Play scroll";
+      detailToggle.setAttribute("aria-pressed", String(!playing));
+      detailToggle.setAttribute(
+        "aria-label",
+        playing ? "Pause scroll preview" : "Play scroll preview",
+      );
+      detailMedia.classList.toggle("is-playing", playing);
+    };
+    const tickDetail = () => {
+      if (detailProgress && detailVideo.duration) {
+        const pct = Math.min(
+          1,
+          Math.max(0, detailVideo.currentTime / detailVideo.duration),
+        );
+        detailProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
+      if (!detailVideo.paused && !detailVideo.ended) {
+        detailRaf = requestAnimationFrame(tickDetail);
+      }
+    };
+    detailVideo.addEventListener("play", () => {
+      syncDetailBtn();
+      cancelAnimationFrame(detailRaf);
+      detailRaf = requestAnimationFrame(tickDetail);
+    });
+    detailVideo.addEventListener("pause", () => {
+      syncDetailBtn();
+      cancelAnimationFrame(detailRaf);
+    });
+    detailToggle.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (detailVideo.paused) {
+        const p = detailVideo.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } else {
+        detailVideo.pause();
+      }
+    });
+    if (!paused && !reduced.matches) {
+      try {
+        const p = detailVideo.play();
+        if (p && typeof p.catch === "function") p.catch(() => syncDetailBtn());
+      } catch {}
+    }
+    syncDetailBtn();
+  }
 }
 
 let resizeFrame;

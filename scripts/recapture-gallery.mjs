@@ -1,14 +1,17 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { validateSites } from "./gallery-catalog.mjs";
 import {
   launchCaptureBrowser,
   captureStitchedWebsite,
+  captureScrollVideo,
 } from "./capture-lib.mjs";
 
 const args = process.argv.slice(2);
 const forceAll = args.includes("--all");
+const videoMode = args.includes("--video");
+const staticMode = args.includes("--static");
 const idsIdx = args.indexOf("--ids");
 const onlyIds =
   idsIdx > -1 && args[idsIdx + 1]
@@ -21,7 +24,7 @@ const onlyIds =
     : null;
 const concurrencyIdx = args.indexOf("--concurrency");
 const concurrency = Number(
-  (concurrencyIdx > -1 && args[concurrencyIdx + 1]) || 6,
+  (concurrencyIdx > -1 && args[concurrencyIdx + 1]) || (videoMode ? 1 : 6),
 );
 const limitIdx = args.indexOf("--limit");
 const limit = limitIdx > -1 ? Number(args[limitIdx + 1]) : Infinity;
@@ -40,7 +43,7 @@ const targets = sites
   .slice(0, limit);
 
 console.log(
-  `Re-capturing ${targets.length} sites (concurrency=${concurrency})...`,
+  `Re-capturing ${targets.length} sites (mode=${videoMode ? "video" : "stitched"}, concurrency=${concurrency})...`,
 );
 
 const today = new Date().toISOString().slice(0, 10);
@@ -56,6 +59,27 @@ async function worker() {
     const site = targets[cursor++];
     const prevRatio = site.imageDimensions.height / site.imageDimensions.width;
     try {
+      if (videoMode) {
+        const result = await captureScrollVideo(browser, site.url, {
+          timeoutMs: 25000,
+        });
+        const videoRel = `assets/${site.id}.mp4`;
+        await writeFile(join(root, site.image), result.buffer);
+        await writeFile(join(root, videoRel), result.videoBuffer);
+        site.imageDimensions = { width: result.width, height: result.height };
+        site.captureSha256 = result.sha256;
+        site.video = videoRel;
+        site.videoSha256 = result.videoSha256;
+        site.capturedAt = today;
+        site.viewport = { width: 1440, height: 900 };
+        site.captureMethod = result.captureMethod;
+        updated++;
+        console.log(
+          `  [ok:video] ${site.id}: poster ${result.width}×${result.height} + ${(result.videoBytes / 1024).toFixed(0)}KB mp4`,
+        );
+        continue;
+      }
+
       const result = await captureStitchedWebsite(browser, site.url, {
         maxHeight: 4200,
         timeoutMs: 25000,
@@ -66,6 +90,11 @@ async function worker() {
         await writeFile(join(root, site.image), result.buffer);
         site.imageDimensions = { width: result.width, height: result.height };
         site.captureSha256 = result.sha256;
+        if (staticMode && site.video) {
+          await rm(join(root, site.video), { force: true }).catch(() => {});
+          delete site.video;
+          delete site.videoSha256;
+        }
         site.capturedAt = today;
         site.viewport = { width: 1440, height: 900 };
         site.captureMethod = result.captureMethod;

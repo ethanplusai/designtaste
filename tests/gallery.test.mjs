@@ -741,3 +741,36 @@ test("outbound links include ref=designtaste.wtf and preserve Referer while keep
   assert.equal(ldJson.about.url, "https://sellbird.ai/");
   detailDom.window.close();
 });
+
+test("scroll-motion sites expose lazy hover video previews, detail video players, and validated video hashes", async () => {
+  const anywr = sites.find((s) => s.id === "anywr");
+  assert.ok(anywr?.video, "anywr should have a recorded scroll video");
+  assert.equal(anywr.video, "assets/anywr.mp4");
+  assert.equal(anywr.imageDimensions.width, 1280);
+  assert.equal(anywr.imageDimensions.height, 800);
+
+  const homeDom = dom(gallery(sites));
+  const card = homeDom.window.document.querySelector('[data-id="anywr"]');
+  const preview = card.querySelector("a.preview");
+  assert.equal(preview.getAttribute("data-video"), "/assets/anywr.mp4");
+  assert.ok(preview.classList.contains("has-video"));
+  assert.equal(preview.querySelector("video"), null, "video should load lazily on hover/focus");
+  assert.ok(preview.querySelector(".preview-motion-badge"));
+  homeDom.window.close();
+
+  const detailDom = dom(detail(anywr, sites));
+  const vid = detailDom.window.document.querySelector("video.detail-video");
+  assert.ok(vid, "detail page should render recorded scroll video");
+  assert.equal(vid.getAttribute("src"), "/assets/anywr.mp4");
+  assert.equal(vid.getAttribute("poster"), "/assets/anywr.jpg");
+  assert.ok(detailDom.window.document.querySelector("[data-detail-video-toggle]"));
+  detailDom.window.close();
+
+  await assert.rejects(
+    validateSites(
+      sites.map((s) => (s.id === "anywr" ? { ...s, videoSha256: "0".repeat(64) } : s)),
+      root,
+    ),
+    /video hash does not match/,
+  );
+});

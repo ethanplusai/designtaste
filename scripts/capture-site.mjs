@@ -5,11 +5,13 @@ import { CATEGORIES, safeWebsite, validateSites } from "./gallery-catalog.mjs";
 import {
   launchCaptureBrowser,
   captureStitchedWebsite,
+  captureScrollVideo,
+  detectScrollMotion,
 } from "./capture-lib.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || !args.length) {
-  console.log(`Capture a live website into a tall scrollable screenshot and add it to the gallery.
+  console.log(`Capture a live website into a tall scrollable screenshot (or smooth-scroll video for scroll-motion sites) and add it to the gallery.
 
 Usage:
   npm run site:capture -- \\
@@ -21,6 +23,7 @@ Usage:
     [--observation "What stood out visually."] \\
     [--tags "Dark,Minimal,Editorial"] \\
     [--credit "Creator or brand"] \\
+    [--mode auto|video|stitched] \\
     [--max-height 4200]
 
 Categories: ${CATEGORIES.join(", ")}`);
@@ -72,15 +75,47 @@ if (
 
 const browser = await launchCaptureBrowser();
 try {
-  console.log(`Capturing ${parsed.toString()} ...`);
-  const result = await captureStitchedWebsite(browser, parsed.toString(), {
-    maxHeight: Number(opt["max-height"] || 4200),
-  });
+  const mode = (opt.mode || "auto").toLowerCase();
+  let useVideo = mode === "video";
+  if (mode === "auto") {
+    const probeCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const probePage = await probeCtx.newPage();
+    try {
+      await probePage.goto(parsed.toString(), { waitUntil: "domcontentloaded", timeout: 20000 });
+      await probePage.waitForLoadState("load", { timeout: 8000 }).catch(() => {});
+      await probePage.waitForTimeout(800);
+      const motion = await detectScrollMotion(probePage);
+      useVideo = motion.isScrollMotion;
+      if (useVideo) {
+        console.log(
+          `Detected scroll-motion layout (sticky=${motion.tallStickyCount}, canvas=${motion.fullCanvasCount}) — recording smooth-scroll video.`,
+        );
+      }
+    } catch {
+      useVideo = false;
+    } finally {
+      await probeCtx.close().catch(() => {});
+    }
+  }
+
+  console.log(`Capturing ${parsed.toString()} (${useVideo ? "video" : "stitched"}) ...`);
+  const result = useVideo
+    ? await captureScrollVideo(browser, parsed.toString())
+    : await captureStitchedWebsite(browser, parsed.toString(), {
+        maxHeight: Number(opt["max-height"] || 4200),
+      });
 
   const today = new Date().toISOString().slice(0, 10);
   const imageRel = `assets/${id}.jpg`;
   await mkdir(join(root, "assets"), { recursive: true });
   await writeFile(join(root, imageRel), result.buffer);
+
+  let videoFields = {};
+  if (useVideo && result.videoBuffer) {
+    const videoRel = `assets/${id}.mp4`;
+    await writeFile(join(root, videoRel), result.videoBuffer);
+    videoFields = { video: videoRel, videoSha256: result.videoSha256 };
+  }
 
   const description = (
     opt.description ||
@@ -101,6 +136,7 @@ try {
     description,
     observation,
     image: imageRel,
+    ...videoFields,
     capturedAt: today,
     viewport: { width: 1440, height: 900 },
     credit: (opt.credit || opt.name).trim(),
@@ -114,7 +150,9 @@ try {
   await validateSites(sites, root);
   await writeFile(catalogPath, JSON.stringify(sites, null, 2) + "\n");
   console.log(
-    `Added ${entry.name} (${entry.id}) — ${result.width}×${result.height} (${result.slices} slices). Run npm run verify to rebuild.`,
+    useVideo
+      ? `Added ${entry.name} (${entry.id}) — poster ${result.width}×${result.height} + ${(result.videoBytes / 1024).toFixed(0)}KB scroll video. Run npm run verify to rebuild.`
+      : `Added ${entry.name} (${entry.id}) — ${result.width}×${result.height} (${result.slices} slices). Run npm run verify to rebuild.`,
   );
 } finally {
   await browser.close();

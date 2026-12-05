@@ -79,7 +79,7 @@ async function processSiteWorker() {
   while (cursor < sites.length) {
     const site = sites[cursor++];
     const image = join(root, site.image);
-    await Promise.all([
+    const tasks = [
       cp(image, join(out, site.image)),
       page("sites/" + site.id, detail(site, sites)),
       // Lightweight 16:10 card thumbnail for mobile/touch (prevents iOS Safari Jetsam OOM).
@@ -103,7 +103,11 @@ async function processSiteWorker() {
         .resize(1200, 630, { fit: "cover", position: "top" })
         .jpeg({ quality: 85 })
         .toFile(join(out, "images", `${site.id}-og.jpg`)),
-    ]);
+    ];
+    if (site.video) {
+      tasks.push(cp(join(root, site.video), join(out, site.video)));
+    }
+    await Promise.all(tasks);
   }
 }
 await Promise.all(

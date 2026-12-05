@@ -8056,5 +8056,34 @@
     "captureSha256": "13b47c837bd5f03241c429265c9071b9f83ee91026b03c3f9157cffca91524e1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 275
+  },
+  {
+    "id": "supabird",
+    "name": "SupaBird",
+    "url": "https://supabird.io/",
+    "category": "SaaS",
+    "tags": [
+      "Light",
+      "SaaS",
+      "Product-led",
+      "Clean",
+      "Editorial"
+    ],
+    "description": "AI-assisted X growth tool that analyzes top creators to draft and rewrite high-performing posts in your voice.",
+    "observation": "Airy cloud-washed hero pairing editorial serif typography and terracotta italic emphasis with a tilted creator card, alternating micro-UI feature vignettes, and a contrasting dark social-proof band.",
+    "image": "assets/supabird.jpg",
+    "capturedAt": "2026-12-05",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "SupaBird",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "26e667ad8d14721dfa772d03dc23871062c0a9a58058c375ffaf6ccdf1f3086c",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 276
   }
 ]

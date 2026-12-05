@@ -9,8 +9,19 @@ import {
 
 const args = process.argv.slice(2);
 const forceAll = args.includes("--all");
+const idsIdx = args.indexOf("--ids");
+const onlyIds =
+  idsIdx > -1 && args[idsIdx + 1]
+    ? new Set(
+        args[idsIdx + 1]
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+    : null;
+const concurrencyIdx = args.indexOf("--concurrency");
 const concurrency = Number(
-  args[args.indexOf("--concurrency") + 1] || 6,
+  (concurrencyIdx > -1 && args[concurrencyIdx + 1]) || 6,
 );
 const limitIdx = args.indexOf("--limit");
 const limit = limitIdx > -1 ? Number(args[limitIdx + 1]) : Infinity;
@@ -21,6 +32,7 @@ const sites = JSON.parse(await readFile(catalogPath, "utf8"));
 
 const targets = sites
   .filter((s) => {
+    if (onlyIds) return onlyIds.has(s.id);
     if (forceAll) return true;
     const ratio = s.imageDimensions.height / s.imageDimensions.width;
     return ratio < 1.15;
@@ -49,8 +61,8 @@ async function worker() {
         timeoutMs: 25000,
       });
       const newRatio = result.height / result.width;
-      // Only replace if we actually got a taller scrollable capture (or --all was passed).
-      if (forceAll || newRatio >= Math.max(1.05, prevRatio + 0.2)) {
+      // Always replace when explicit --ids or --all was passed; otherwise only when taller.
+      if (onlyIds || forceAll || newRatio >= Math.max(1.05, prevRatio + 0.2)) {
         await writeFile(join(root, site.image), result.buffer);
         site.imageDimensions = { width: result.width, height: result.height };
         site.captureSha256 = result.sha256;

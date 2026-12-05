@@ -139,25 +139,263 @@ async function dismissBanners(page) {
     'button:has-text("Accept all")',
     'button:has-text("Accept All")',
     'button:has-text("Accept cookies")',
+    'button:has-text("Accept Cookies")',
+    'button:has-text("Reject all")',
     'button:has-text("Accept")',
     'button:has-text("Allow all")',
     'button:has-text("Got it")',
     'button:has-text("I agree")',
     '[id*="cookie" i] button:has-text("Accept")',
     '[class*="cookie" i] button:has-text("Accept")',
+    '[id*="onetrust" i] button#onetrust-accept-btn-handler',
     '[aria-label="Close cookie banner" i]',
     '[aria-label="Dismiss" i]',
+    '[role="dialog"] button[aria-label*="close" i]',
+    '[aria-modal="true"] button[aria-label*="close" i]',
+    '[class*="modal" i] button[aria-label*="close" i]',
+    '[class*="popup" i] button[aria-label*="close" i]',
   ];
   for (const sel of selectors) {
     try {
       const el = page.locator(sel).first();
       if (await el.isVisible({ timeout: 220 })) {
         await el.click({ timeout: 600 }).catch(() => {});
-        await page.waitForTimeout(200);
-        break;
+        await page.waitForTimeout(250);
       }
     } catch {}
   }
+
+  // If a fullscreen promo/newsletter modal is still locking scroll, try Escape.
+  const hasBlockingModal = await page
+    .evaluate(() => {
+      const bodyOv = getComputedStyle(document.body).overflow;
+      const htmlOv = getComputedStyle(document.documentElement).overflow;
+      const locked = bodyOv === "hidden" || htmlOv === "hidden";
+      const modal = document.querySelector(
+        '[role="dialog"], [aria-modal="true"], [class*="modal" i][style*="display: block"]',
+      );
+      if (!modal) return false;
+      const r = modal.getBoundingClientRect();
+      return (locked || r.width >= window.innerWidth * 0.5) && r.height >= window.innerHeight * 0.4;
+    })
+    .catch(() => false);
+  if (hasBlockingModal) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForTimeout(300);
+  }
+}
+
+async function markVisibleStickyBars(page) {
+  await page
+    .evaluate(() => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (const el of document.querySelectorAll("*")) {
+        const style = getComputedStyle(el);
+        if (style.position !== "sticky") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        if (rect.height > 145) continue;
+        if (rect.width < vw * 0.25) continue;
+        if (rect.bottom > 0 && rect.top < vh) {
+          el.dataset.dtSeenSticky = "1";
+        }
+      }
+    })
+    .catch(() => {});
+}
+
+async function hideFloatingChrome(page) {
+  await page
+    .evaluate(() => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (const el of document.querySelectorAll("*")) {
+        if (el.dataset.dtHidden !== undefined) continue;
+        const style = getComputedStyle(el);
+        const pos = style.position;
+        if (pos !== "fixed" && pos !== "sticky") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+
+        const tag = el.tagName;
+        const role = (el.getAttribute("role") || "").toLowerCase();
+        const idCls = `${el.id || ""} ${typeof el.className === "string" ? el.className : ""}`.toLowerCase();
+        const isCookieOrConsent = /cookie|consent|onetrust|transcend|airgap|cookiebot|didomi|usercentrics|gdpr|intercom|crisp|hubspot-messages/.test(
+          idCls,
+        );
+        if (pos === "fixed" && isCookieOrConsent) {
+          el.dataset.dtHidden = el.style.visibility || "";
+          el.style.setProperty("visibility", "hidden", "important");
+          continue;
+        }
+
+        // Never hide full-viewport canvases, WebGL backdrops, or scroll-linked scene stages.
+        const isFullViewportStage =
+          rect.height >= vh * 0.72 && rect.width >= vw * 0.72;
+        if (isFullViewportStage) continue;
+
+        const isNavSemantic =
+          tag === "HEADER" ||
+          tag === "NAV" ||
+          role === "banner" ||
+          role === "navigation";
+
+        if (pos === "sticky") {
+          // NEVER hide large sticky content / storytelling panels (e.g. side-by-side graphic stages).
+          // Only hide thin sticky navbars or sticky section subheaders AFTER they've appeared once.
+          if (rect.height > 145) continue;
+          const isThinStickyNav =
+            isNavSemantic ||
+            (el.dataset.dtSeenSticky === "1" &&
+              rect.width >= vw * 0.25 &&
+              rect.top >= -10 &&
+              rect.top <= 140) ||
+            (rect.height <= 115 &&
+              rect.width >= vw * 0.45 &&
+              rect.top >= -10 &&
+              rect.top <= 48);
+          if (!isThinStickyNav) continue;
+        } else {
+          // position: fixed — only hide overlays currently pinned on-screen as chrome/widgets.
+          const isOnScreen = rect.bottom > 0 && rect.top < vh;
+          if (!isOnScreen) continue;
+          const isThinBar =
+            rect.height <= 180 && (rect.top <= 60 || rect.bottom >= vh - 60);
+          const isCornerWidget =
+            rect.width <= 480 &&
+            rect.height <= 340 &&
+            (rect.bottom >= vh - 160 || rect.top <= 120);
+          if (!isThinBar && !isCornerWidget && !isNavSemantic && !isCookieOrConsent) continue;
+        }
+
+        el.dataset.dtHidden = el.style.visibility || "";
+        el.style.setProperty("visibility", "hidden", "important");
+      }
+    })
+    .catch(() => {});
+}
+
+async function waitForVisibleImages(page, maxWaitMs = 1800) {
+  await page
+    .evaluate(
+      (limit) =>
+        Promise.race([
+          Promise.all(
+            [...document.images]
+              .filter((img) => {
+                if (img.complete && img.naturalWidth > 0) return false;
+                const r = img.getBoundingClientRect();
+                return r.bottom > -200 && r.top < window.innerHeight + 300;
+              })
+              .slice(0, 24)
+              .map(
+                (img) =>
+                  new Promise((resolve) => {
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                  }),
+              ),
+          ),
+          new Promise((resolve) => setTimeout(resolve, limit)),
+        ]),
+      maxWaitMs,
+    )
+    .catch(() => {});
+}
+
+async function waitForSettle(page, ms = 650) {
+  await page.waitForTimeout(ms);
+  await page
+    .evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
+    .catch(() => {});
+}
+
+async function smoothScrollTo(page, targetY) {
+  const startY = await page.evaluate(() => Math.round(window.scrollY));
+  const delta = targetY - startY;
+  if (Math.abs(delta) <= 40) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), targetY);
+    return;
+  }
+  const steps = Math.min(5, Math.max(2, Math.ceil(Math.abs(delta) / 300)));
+  for (let i = 1; i <= steps; i++) {
+    const nextY = Math.round(startY + (delta * i) / steps);
+    await page.evaluate((top) => {
+      window.scrollTo({ top, behavior: "instant" });
+      window.dispatchEvent(new Event("scroll"));
+    }, nextY);
+    await page.waitForTimeout(110);
+  }
+}
+
+async function waitOutPreloader(page) {
+  for (let attempt = 0; attempt < 7; attempt++) {
+    const hasPreloader = await page
+      .evaluate(() => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const els = document.querySelectorAll(
+          '[class*="preload" i], [id*="preload" i], [class*="loader" i], [id*="loader" i], [class*="splash" i], [class*="loading" i], [id*="loading" i]',
+        );
+        for (const el of els) {
+          const cs = getComputedStyle(el);
+          if (
+            cs.display === "none" ||
+            cs.visibility === "hidden" ||
+            Number(cs.opacity) < 0.1
+          ) {
+            continue;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width >= vw * 0.65 && r.height >= vh * 0.65) {
+            return true;
+          }
+        }
+        // Also detect sparse numeric percentage preloaders (e.g. "052%" / "48" alone on screen).
+        const bodyText = (document.body?.innerText || "").trim();
+        if (bodyText.length > 0 && bodyText.length <= 24 && /^\d{1,3}\s*%?$/.test(bodyText)) {
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false);
+    if (!hasPreloader) break;
+    await page.waitForTimeout(900);
+  }
+}
+
+async function primeVisibleVideos(page) {
+  await page
+    .evaluate(async () => {
+      const vids = [...document.querySelectorAll("video")].filter((v) => {
+        const r = v.getBoundingClientRect();
+        return r.bottom > -200 && r.top < window.innerHeight + 300;
+      });
+      await Promise.race([
+        Promise.all(
+          vids.slice(0, 6).map(async (v) => {
+            try {
+              if (v.readyState < 2) {
+                v.muted = true;
+                v.play?.().catch(() => {});
+                await new Promise((resolve) => {
+                  v.addEventListener("loadeddata", resolve, { once: true });
+                  v.addEventListener("error", resolve, { once: true });
+                });
+              }
+            } catch {}
+          }),
+        ),
+        new Promise((resolve) => setTimeout(resolve, 900)),
+      ]);
+    })
+    .catch(() => {});
 }
 
 export async function captureStitchedWebsite(
@@ -202,22 +440,22 @@ export async function captureStitchedWebsite(
   const hardTimeout = new Promise((_, reject) => {
     hardTimer = setTimeout(() => {
       context.close().catch(() => {});
-      reject(new Error("Hard capture timeout (45s)"));
-    }, 45000);
+      reject(new Error("Hard capture timeout (75s)"));
+    }, 75000);
   });
 
   const runCapture = async () => {
     let response = null;
     try {
       response = await page.goto(url, {
-        waitUntil: "networkidle",
+        waitUntil: "domcontentloaded",
         timeout: timeoutMs,
       });
     } catch {
-      response = await page
-        .goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs })
-        .catch(() => null);
+      response = null;
     }
+    await page.waitForLoadState("load", { timeout: 10000 }).catch(() => {});
+    await page.waitForLoadState("networkidle", { timeout: 9000 }).catch(() => {});
 
     const status = response?.status() ?? 0;
     if (status >= 400 && !/404/.test(url)) {
@@ -226,10 +464,11 @@ export async function captureStitchedWebsite(
     // Re-validate final URL after any HTTP/JS redirects so private targets are never captured.
     await assertPublicTargetUrl(page.url());
 
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(1200);
     await page
       .evaluate(() => document.fonts?.ready?.catch?.(() => {}))
       .catch(() => {});
+    await waitOutPreloader(page);
 
     const title = (await page.title().catch(() => "")).trim();
     if (BLOCKED_TITLE_RE.test(title) && !/404/.test(url)) {
@@ -237,43 +476,9 @@ export async function captureStitchedWebsite(
     }
 
     await dismissBanners(page);
-
-    // Warm-up scroll so scroll-triggered animations and lazy images load.
-    const initialScrollHeight = await page.evaluate(() =>
-      Math.max(
-        document.body?.scrollHeight || 0,
-        document.documentElement?.scrollHeight || 0,
-      ),
-    );
-    const warmLimit = Math.min(maxHeight, Math.max(viewportHeight, initialScrollHeight));
-    for (let y = 500; y < warmLimit; y += 600) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-      await page.waitForTimeout(260);
-    }
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForTimeout(550);
-
-    // Wait briefly for visible images to settle.
-    await page
-      .evaluate(
-        () =>
-          Promise.race([
-            Promise.all(
-              [...document.images]
-                .filter((img) => !img.complete && img.offsetParent !== null)
-                .slice(0, 20)
-                .map(
-                  (img) =>
-                    new Promise((resolve) => {
-                      img.addEventListener("load", resolve, { once: true });
-                      img.addEventListener("error", resolve, { once: true });
-                    }),
-                ),
-            ),
-            new Promise((resolve) => setTimeout(resolve, 2500)),
-          ]),
-      )
-      .catch(() => {});
+    await waitForVisibleImages(page, 2000);
+    await primeVisibleVideos(page);
+    await waitForSettle(page, 450);
 
     const totalHeight = await page.evaluate(() =>
       Math.max(
@@ -293,45 +498,33 @@ export async function captureStitchedWebsite(
       animations: "allow",
     });
     slices.push({ buf: firstBuf, top: 0, height: viewportHeight, cropTop: 0 });
+    await markVisibleStickyBars(page);
 
     if (targetHeight > viewportHeight + 120) {
-      // Hide sticky/fixed navs and floating chat widgets for subsequent slices so they don't repeat.
-      await page
-        .evaluate(() => {
-          const hidden = [];
-          for (const el of document.querySelectorAll("*")) {
-            const style = getComputedStyle(el);
-            if (style.position !== "fixed" && style.position !== "sticky") continue;
-            const rect = el.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) continue;
-            const isFullViewportBg =
-              rect.height >= window.innerHeight * 0.78 &&
-              rect.width >= window.innerWidth * 0.78;
-            if (isFullViewportBg) continue;
-            if (
-              rect.height <= 260 ||
-              rect.top <= 160 ||
-              rect.bottom >= window.innerHeight - 160
-            ) {
-              el.dataset.dtHidden = el.style.visibility || "";
-              el.style.setProperty("visibility", "hidden", "important");
-              hidden.push(el);
-            }
-          }
-          window.__dtHiddenCount = hidden.length;
-        })
-        .catch(() => {});
+      // Hide only thin fixed/sticky nav chrome & floating corner widgets (never sticky graphic stages).
+      await hideFloatingChrome(page);
 
       let y = viewportHeight;
       let lastActualY = 0;
       while (y < targetHeight) {
-        const remaining = targetHeight - y;
-        const desiredScroll = Math.min(y, totalHeight - viewportHeight);
-        await page.evaluate(
-          (top) => window.scrollTo({ top, behavior: "instant" }),
-          desiredScroll,
+        const currentTotal = await page.evaluate(() =>
+          Math.max(
+            document.body?.scrollHeight || 0,
+            document.documentElement?.scrollHeight || 0,
+            window.innerHeight,
+          ),
         );
-        await page.waitForTimeout(320);
+        const effectiveTarget = Math.min(maxHeight, Math.max(viewportHeight, currentTotal));
+        const remaining = effectiveTarget - y;
+        if (remaining < 40) break;
+
+        const desiredScroll = Math.min(y, Math.max(0, currentTotal - viewportHeight));
+        await smoothScrollTo(page, desiredScroll);
+        // Re-check in case a navbar switches to position:fixed or a seen sticky subheader pins at top.
+        await hideFloatingChrome(page);
+        await waitForVisibleImages(page, 1400);
+        await primeVisibleVideos(page);
+        await waitForSettle(page, 620);
 
         const actualY = await page.evaluate(() => Math.round(window.scrollY));
         if (actualY <= lastActualY + 20) break;
@@ -341,6 +534,7 @@ export async function captureStitchedWebsite(
           timeout: 10000,
           animations: "allow",
         });
+        await markVisibleStickyBars(page);
         const expectedTop = slices[slices.length - 1].top + slices[slices.length - 1].height;
         const overlap = Math.max(0, expectedTop - actualY);
         const usableHeight = Math.min(viewportHeight - overlap, remaining);

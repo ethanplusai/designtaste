@@ -8085,5 +8085,96 @@
     "captureSha256": "26e667ad8d14721dfa772d03dc23871062c0a9a58058c375ffaf6ccdf1f3086c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 276
+  },
+  {
+    "id": "dddzzz",
+    "name": "Dmitry Zelinsky",
+    "url": "https://dddzzz.ru/",
+    "category": "Portfolio",
+    "tags": [
+      "Minimal",
+      "Typography",
+      "Motion",
+      "Editorial",
+      "Portfolio"
+    ],
+    "description": "Independent designer and director portfolio showcasing AI visuals, interactive storytelling, motion, and branding.",
+    "observation": "Minimalist Swiss-leaning portfolio combining sharp typographic restraint, sticky scroll-choreographed project reveals, and playful motion.",
+    "image": "assets/dddzzz.jpg",
+    "video": "assets/dddzzz.mp4",
+    "videoSha256": "216bffb1db3e9ce8359d75c1c168c2a66f3ae9cf7b18c1364be8e3f4408bf929",
+    "capturedAt": "2026-12-05",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Dmitry Zelinsky",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "1ab4a37f2b750c52f2de127e11b74b50fbabb395760d22efc1278f737bebe3eb",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 277
+  },
+  {
+    "id": "kairos-artifex",
+    "name": "Kairos Artifex",
+    "url": "https://www.kairosartifex.site/",
+    "category": "Portfolio",
+    "tags": [
+      "Dark",
+      "Interactive",
+      "Motion",
+      "Studio",
+      "Typography"
+    ],
+    "description": "Mumbai creative design and development studio crafting brand identities, digital products, and interactive web experiences.",
+    "observation": "Tactile studio experience featuring a live telemetry HUD with cursor coordinates, Mumbai IST clock, theme and sound toggles, and canvas-backed motion.",
+    "image": "assets/kairos-artifex.jpg",
+    "video": "assets/kairos-artifex.mp4",
+    "videoSha256": "60087411523e28193ef771290abf366261da8a01e765f990d4e93d9048da8506",
+    "capturedAt": "2026-12-05",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Kairos Artifex",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "d8418f5a1612176927153e3658279bff2c6f055061567b39cd30a71e2c4ce5ea",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 278
+  },
+  {
+    "id": "linger",
+    "name": "Linger",
+    "url": "https://withlinger.com/",
+    "category": "Design tools",
+    "tags": [
+      "Light",
+      "Minimal",
+      "Product-led",
+      "Clean",
+      "Editorial"
+    ],
+    "description": "Local-first Mac image organizer for design references with color filtering, typography search, and an interactive canvas.",
+    "observation": "Calm, craft-focused product page opening directly into an interactive visual reference library with color and typography filters.",
+    "image": "assets/linger.jpg",
+    "capturedAt": "2026-12-05",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Linger",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "f1fb5cbc9ee9ef5f7d3e8046b14773fdeaa941cb41516cc5ad8bbb072ad56fc6",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 279
   }
 ]

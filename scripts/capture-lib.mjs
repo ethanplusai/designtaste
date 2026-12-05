@@ -144,6 +144,7 @@ async function dismissBanners(page) {
     'button:has-text("Reject all")',
     'button:has-text("Accept")',
     'button:has-text("Allow all")',
+    'button:has-text("No thanks")',
     'button:has-text("Got it")',
     'button:has-text("I agree")',
     '[id*="cookie" i] button:has-text("Accept")',

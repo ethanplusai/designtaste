@@ -1,7 +1,12 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { CATEGORIES, safeWebsite, validateSites } from "./gallery-catalog.mjs";
+import {
+  CATEGORIES,
+  safeWebsite,
+  validateSites,
+  classifyTheme,
+} from "./gallery-catalog.mjs";
 import {
   launchCaptureBrowser,
   captureStitchedWebsite,
@@ -136,6 +141,7 @@ try {
     description,
     observation,
     image: imageRel,
+    theme: await classifyTheme(result.buffer),
     ...videoFields,
     capturedAt: today,
     viewport: { width: 1440, height: 900 },

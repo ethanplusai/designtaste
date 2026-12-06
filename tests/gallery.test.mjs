@@ -69,6 +69,7 @@ test("catalog rejects duplicates, traversal and tampered screenshot hashes", asy
     (s) => (s[0].image = "../secret.jpg"),
     (s) => (s[0].captureSha256 = "bad"),
     (s) => (s[0].imageDimensions.width = 1),
+    (s) => (s[0].theme = "blue"),
   ]) {
     const input = structuredClone(sites);
     mutation(input);
@@ -147,6 +148,34 @@ test("search, categories, saved filter, empty state, URL restore, and sorting op
   assert.deepEqual(
     names,
     [...names].sort((a, b) => a.localeCompare(b)),
+  );
+  d.window.close();
+});
+
+test("appearance filter comes from the screenshot and combines with category", () => {
+  const dark = sites.filter((s) => s.theme === "dark");
+  assert.ok(dark.length > 40, "dark appearance should cover a real share of the catalog");
+  const d = interactive("https://designtaste.wtf/?theme=dark");
+  const doc = d.window.document;
+  assert.equal(doc.querySelector("#result-count").textContent, String(dark.length));
+  assert.equal(
+    doc.querySelector('[data-theme-filter="dark"]').getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    doc.querySelectorAll(".site-card:not([hidden])").length,
+    Math.min(36, dark.length),
+  );
+  doc.querySelector('[data-filter="AI tools"]').click();
+  const both = dark.filter((s) => s.category === "AI tools").length;
+  assert.equal(doc.querySelector("#result-count").textContent, String(both));
+  assert.equal(d.window.location.pathname, "/categories/ai-tools/");
+  assert.equal(d.window.location.search, "?theme=dark");
+  doc.querySelector('[data-theme-filter=""]').click();
+  assert.equal(d.window.location.search, "");
+  assert.equal(
+    doc.querySelector("#result-count").textContent,
+    String(sites.filter((s) => s.category === "AI tools").length),
   );
   d.window.close();
 });

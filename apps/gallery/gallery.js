@@ -401,6 +401,7 @@ const sharedListMetaEl = document.querySelector("#shared-list-meta");
 const sharedListSaveAll = document.querySelector("#shared-list-save-all");
 const sharedListCopyPrompt = document.querySelector("#shared-list-copy-prompt");
 const sharedListExit = document.querySelector("#shared-list-exit");
+const themeButtons = [...document.querySelectorAll("[data-theme-filter]")];
 const filters = [...document.querySelectorAll("[data-filter]")];
 const savedFilterLinks = [
   ...document.querySelectorAll("[data-saved-filter], [data-nav-saved]"),
@@ -413,6 +414,7 @@ if (searchInputs.length && sort) {
   let totalMatched = cards.length;
   let category =
     filters.find((x) => x.hasAttribute("aria-current"))?.dataset.filter || "";
+  let theme = "";
   let savedOnly = false;
   let activeList = null; // { id, title, ids: string[], set: Set, order: Map }
   let activeListError = "";
@@ -440,11 +442,13 @@ if (searchInputs.length && sort) {
         !activeList && savedOnly && !savedSet.has(c.dataset.id);
       const hiddenByCat =
         !activeList && !savedOnly && category && c.dataset.category !== category;
+      const hiddenByTheme = theme && c.dataset.theme !== theme;
       const hiddenByQuery = !words.every((w) => c.dataset.search.includes(w));
       const matches = !(
         hiddenByList ||
         hiddenBySaved ||
         hiddenByCat ||
+        hiddenByTheme ||
         hiddenByQuery
       );
       if (matches) {
@@ -515,7 +519,7 @@ if (searchInputs.length && sort) {
         } else {
           emptyTitle.textContent = "No matching websites.";
           emptyCopy.textContent =
-            "Try a different keyword, style, or category.";
+            "Try a different keyword, style, appearance, or category.";
         }
       }
     }
@@ -538,6 +542,10 @@ if (searchInputs.length && sort) {
       }
     }
 
+    for (const btn of themeButtons) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.themeFilter === theme));
+    }
+
     if (updateURL) {
       const path =
         savedOnly || activeList
@@ -549,6 +557,7 @@ if (searchInputs.length && sort) {
       if (activeList) url.searchParams.set("list", activeList.id);
       else if (savedOnly) url.searchParams.set("saved", "1");
       if (query.trim()) url.searchParams.set("q", query.trim());
+      if (theme) url.searchParams.set("theme", theme);
       if (sort.value !== "popular") url.searchParams.set("sort", sort.value);
       history.replaceState(null, "", url.pathname + url.search);
     }
@@ -625,6 +634,9 @@ if (searchInputs.length && sort) {
     activeList = null;
     activeListError = "";
     savedOnly = !listParam && params.get("saved") === "1";
+    theme = ["light", "dark"].includes(params.get("theme"))
+      ? params.get("theme")
+      : "";
     category =
       savedOnly || listParam
         ? ""
@@ -771,6 +783,13 @@ if (searchInputs.length && sort) {
     });
   }
 
+  for (const btn of themeButtons) {
+    btn.addEventListener("click", () => {
+      theme = btn.dataset.themeFilter;
+      apply(true, true);
+    });
+  }
+
   for (const link of savedFilterLinks) {
     link.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -789,6 +808,7 @@ if (searchInputs.length && sort) {
     activeListError = "";
     savedOnly = false;
     category = "";
+    theme = "";
     syncSearchValues("");
     sort.value = "popular";
     order();

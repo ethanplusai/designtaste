@@ -3,7 +3,12 @@ import { fileURLToPath } from "node:url";
 import { resolve, join } from "node:path";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import { safeWebsite, CATEGORIES, validateSites } from "./gallery-catalog.mjs";
+import {
+  safeWebsite,
+  CATEGORIES,
+  validateSites,
+  classifyTheme,
+} from "./gallery-catalog.mjs";
 const args = process.argv.slice(2);
 if (args.includes("--help") || !args.length) {
   console.log(
@@ -76,6 +81,7 @@ const entry = {
   description: a.description,
   observation: a.observation,
   image: `assets/${a.id}.jpg`,
+  theme: await classifyTheme(data),
   capturedAt: a.date,
   credit: a.credit,
   imageDimensions: { width: m.width, height: m.height },

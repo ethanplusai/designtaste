@@ -74,7 +74,7 @@ export function card(site, index = 0) {
   const visitUrl = outboundUrl(site.url);
   const hasVideo = Boolean(site.video);
 
-  return `<article class="site-card" data-id="${e(site.id)}" data-name="${e(site.name)}" data-url="${e(site.url)}" data-image="/${e(site.image)}" data-note="${e(site.observation || site.description)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-search="${e([site.name, host, site.category, ...site.tags, site.description].join(" ").toLowerCase())}">
+  return `<article class="site-card" data-id="${e(site.id)}" data-name="${e(site.name)}" data-url="${e(site.url)}" data-image="/${e(site.image)}" data-note="${e(site.observation || site.description)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-theme="${e(site.theme || "")}" data-search="${e([site.name, host, site.category, site.theme, ...site.tags, site.description].join(" ").toLowerCase())}">
   <div class="preview-wrap">
     <a class="preview${hasVideo ? " has-video" : ""}"${hasVideo ? ` data-video="/${e(site.video)}"` : ""} href="${e(visitUrl)}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <picture>
@@ -205,6 +205,10 @@ function shell(content, options) {
 export function gallery(sites, { category = null } = {}) {
   const categories = [...new Set(sites.map((x) => x.category))];
   const list = category ? sites.filter((x) => x.category === category) : sites;
+  const themeCounts = {
+    light: list.filter((s) => s.theme === "light").length,
+    dark: list.filter((s) => s.theme === "dark").length,
+  };
   const path = category ? `/categories/${slug(category)}/` : "/";
 
   return shell(
@@ -239,6 +243,14 @@ export function gallery(sites, { category = null } = {}) {
         ${searchIcon}
         <input id="search-mobile" name="q" type="search" placeholder="Search websites…" autocomplete="off" maxlength="120">
       </form>
+    </div>
+    <div class="theme-row">
+      <span class="theme-label" id="theme-label">Appearance</span>
+      <div class="theme-filters" role="group" aria-labelledby="theme-label">
+        <button class="theme-pill" type="button" data-theme-filter="" aria-pressed="true">All</button>
+        <button class="theme-pill" type="button" data-theme-filter="light" aria-pressed="false">Light <span class="pill-count">${themeCounts.light}</span></button>
+        <button class="theme-pill" type="button" data-theme-filter="dark" aria-pressed="false">Dark <span class="pill-count">${themeCounts.dark}</span></button>
+      </div>
     </div>
   </div>
 
@@ -285,7 +297,7 @@ export function gallery(sites, { category = null } = {}) {
 
   <div id="empty" class="empty" hidden>
     <h2 id="empty-title">No matching websites.</h2>
-    <p id="empty-copy">Try a different keyword, style, or category.</p>
+    <p id="empty-copy">Try a different keyword, style, appearance, or category.</p>
     <a id="empty-reset" class="btn btn-ghost btn-sm" href="/">Show all websites</a>
   </div>
 
@@ -372,6 +384,8 @@ export function detail(site, sites) {
           <dd><a href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener">${e(new URL(site.url).hostname.replace(/^www\./, ""))}</a></dd>
           <dt>Category</dt>
           <dd><a href="/categories/${slug(site.category)}/">${e(site.category)}</a></dd>
+          <dt>Appearance</dt>
+          <dd>${site.theme === "dark" ? "Dark" : "Light"}</dd>
           <dt>Captured</dt>
           <dd><time datetime="${e(site.capturedAt)}">${e(site.capturedAt)}</time></dd>
           <dt>Credit</dt>

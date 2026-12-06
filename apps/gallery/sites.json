@@ -30,7 +30,8 @@
     },
     "captureSha256": "39f13bb039773a004821facdc710082c87a7edcebd3c6d8b3ade65bcbeca7b7f",
     "rank": 0,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "cursor",
@@ -63,7 +64,8 @@
     },
     "captureSha256": "8132610d351f3ff56af825939f3915bf8021357dd673b32780a060d34bb0e863",
     "rank": 1,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "dark"
   },
   {
     "id": "microsoft-ai",
@@ -98,7 +100,8 @@
     "rank": 2,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/microsoft-ai.mp4",
-    "videoSha256": "63f3576f6134182fca07171014be4fb887c1ad34dbfc110786f1ff3679de3143"
+    "videoSha256": "63f3576f6134182fca07171014be4fb887c1ad34dbfc110786f1ff3679de3143",
+    "theme": "light"
   },
   {
     "id": "linear",
@@ -131,7 +134,8 @@
     },
     "captureSha256": "0328de6fa371652c895d0806f6f0f2c34ee8ea487556242e182ff5c648bccee6",
     "rank": 3,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "dark"
   },
   {
     "id": "krea-3",
@@ -163,7 +167,8 @@
       "url": "https://curated.design/sites/s/179100/"
     },
     "captureSha256": "685f34f5a833f096417c9b02e1095a381a392f233b5fff86f9ab84977948410f",
-    "rank": 4
+    "rank": 4,
+    "theme": "dark"
   },
   {
     "id": "modeinspect",
@@ -196,7 +201,8 @@
     },
     "captureSha256": "ebf977d16eadf2850a96c2d37fad0a823f007dca1dad897a991db31494447d7d",
     "rank": 5,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "resend",
@@ -229,7 +235,8 @@
     },
     "captureSha256": "058f1acc8479ea014c47a2abd62dfaad15ed7baa7a8c09e53aabb734f40e88ee",
     "rank": 6,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "dark"
   },
   {
     "id": "comet",
@@ -262,7 +269,8 @@
     },
     "captureSha256": "1a9f5569cefaec3a249604d794018fa6e9656bf22323a1cded1ab5a25fe83102",
     "rank": 7,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "wist",
@@ -295,7 +303,8 @@
     },
     "captureSha256": "f33c97211e6da2f46cc0d9b3fe2e82dd693c5c7a90fec6ba55e5860529329f3c",
     "rank": 8,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "factory",
@@ -328,7 +337,8 @@
     },
     "captureSha256": "4f98cfa0fc74561b845cdd95836c8d7bb2652ee295d7b2f5e968a5441accfdf0",
     "rank": 9,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "ponder-ai",
@@ -361,7 +371,8 @@
     },
     "captureSha256": "4ce4b31cd7d251c7bfd57cd8dab9c6d9fee0484182434a3a88fde57bb8b8337f",
     "rank": 10,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "ploy",
@@ -394,7 +405,8 @@
     },
     "captureSha256": "f71edc887cd72f64d097c312b5518420ba8b8e3493ee0d39cd28fcb0c492392a",
     "rank": 11,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "anthropic",
@@ -427,7 +439,8 @@
     },
     "captureSha256": "862729e504dc4d2af3868b32425aef5ecff6013129cfcc8a06bf18dc0bac08bb",
     "rank": 12,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "notion",
@@ -460,7 +473,8 @@
     },
     "captureSha256": "7ea6c6418d089eaeccdef37caca77ff193d43c29fc6505f163f04ca11609dcb4",
     "rank": 13,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "light"
   },
   {
     "id": "raycast",
@@ -493,7 +507,8 @@
     },
     "captureSha256": "02d0badf3c6ddf863e1544117d2e380ac32b89aeb2100863a96e1617246a0695",
     "rank": 14,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "adaline",
@@ -526,7 +541,8 @@
     },
     "captureSha256": "bf8bbb31ee1c00d77e79692839b793b589069af3cba0f064dd558fa2c783ed89",
     "rank": 15,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "composio",
@@ -559,7 +575,8 @@
     },
     "captureSha256": "ed4b4e4e9cacfcfd351a59c18e695995fa7a0f4b70f6f14b75b4515017e31ebe",
     "rank": 16,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "lovable",
@@ -592,7 +609,8 @@
     },
     "captureSha256": "820ffb3b520ecb63a322b76ef462fdb8029b27e5a4af1b34e48639ebd7289fc9",
     "rank": 17,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "antimetal",
@@ -625,7 +643,8 @@
     },
     "captureSha256": "0a59df4e5cb7348eda8208d71203971668222e8ec6e22fd78f36ba0128cf8b0f",
     "rank": 18,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "pitch",
@@ -660,7 +679,8 @@
     "rank": 19,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/pitch.mp4",
-    "videoSha256": "20a3171218b9636b7b827fd02133b3333b47fe5093694f535ab619ef8acaf9ae"
+    "videoSha256": "20a3171218b9636b7b827fd02133b3333b47fe5093694f535ab619ef8acaf9ae",
+    "theme": "dark"
   },
   {
     "id": "kyoso",
@@ -693,7 +713,8 @@
     },
     "captureSha256": "6cc3b7a5cf37d6fb9cfb6bc5c5ceb3a302a67b434612b7c3d510b4db9229df72",
     "rank": 20,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "workos",
@@ -726,7 +747,8 @@
     },
     "captureSha256": "e9501c3df789567922cea9d01f6305a4933cc1147247597c7d4322dcaa7167a0",
     "rank": 21,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "light"
   },
   {
     "id": "behaviorai",
@@ -759,7 +781,8 @@
     },
     "captureSha256": "bb6df827b4abb22da18cd4b3b77786760b755c3704826ba3903ae341ffa8d04f",
     "rank": 22,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "the-content-architecture",
@@ -794,7 +817,8 @@
     "rank": 23,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/the-content-architecture.mp4",
-    "videoSha256": "cbce7d548bb5db73feaf56f21c2fb8127107b53491d8b7c1f0ccaf935d72d8a6"
+    "videoSha256": "cbce7d548bb5db73feaf56f21c2fb8127107b53491d8b7c1f0ccaf935d72d8a6",
+    "theme": "dark"
   },
   {
     "id": "osmo",
@@ -827,7 +851,8 @@
     },
     "captureSha256": "0e76d5cb312dcc7c60d17a23da825c5c8ad4410a8b719a9da874f74b4ec9b7c1",
     "rank": 24,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "posthog",
@@ -859,7 +884,8 @@
       "url": "https://minimal.gallery/post-hog/"
     },
     "captureSha256": "4fffde162c568ebb526b624277f46be6e53f574e3a285dff695e5938a3d6457f",
-    "rank": 25
+    "rank": 25,
+    "theme": "light"
   },
   {
     "id": "stripe",
@@ -892,7 +918,8 @@
     },
     "captureSha256": "aad202780374da0010055a800ef6bede67b904ca3b5778d8b1709a2122f17ceb",
     "rank": 26,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "aren",
@@ -925,7 +952,8 @@
     },
     "captureSha256": "7999a7da1fd985ab1fdb857515d02f6fc638d572341f628b3c561eb06b766a57",
     "rank": 27,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "pendictive",
@@ -958,7 +986,8 @@
     },
     "captureSha256": "a28abcb1407627438e4fde60a4aa2480474db78191dfcc69d57642bf59452c4c",
     "rank": 28,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "motionsites",
@@ -991,7 +1020,8 @@
     },
     "captureSha256": "4675fe3d41c715305f8dcce05df92bb6201c02c2371032bf2537a20234d185da",
     "rank": 29,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "meltkit",
@@ -1024,7 +1054,8 @@
     },
     "captureSha256": "cc9e66f91dc4e4ca51584c69a7c624a1b0dd1ad32335550de43a974d77174f09",
     "rank": 30,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "planes",
@@ -1057,7 +1088,8 @@
     },
     "captureSha256": "3d6d0dd84aedb2449e3c4da410291448564457775b28dcfcfc43beedacfaff6d",
     "rank": 31,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "inflight",
@@ -1092,7 +1124,8 @@
     "rank": 32,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/inflight.mp4",
-    "videoSha256": "eeef91f3a0fc959c8dfae42ee014030503f977a0d565617c3abca4c4f4c62c75"
+    "videoSha256": "eeef91f3a0fc959c8dfae42ee014030503f977a0d565617c3abca4c4f4c62c75",
+    "theme": "dark"
   },
   {
     "id": "ux-folio",
@@ -1127,7 +1160,8 @@
     "rank": 33,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/ux-folio.mp4",
-    "videoSha256": "527e7c964c5c2e00e7f8bada9646f0237b9b63a3401b7efe38d9ee1f642505f3"
+    "videoSha256": "527e7c964c5c2e00e7f8bada9646f0237b9b63a3401b7efe38d9ee1f642505f3",
+    "theme": "light"
   },
   {
     "id": "askairank",
@@ -1160,7 +1194,8 @@
     },
     "captureSha256": "95d2e6c04a7fd058f4d9618ea93acfde15138dcac4b82b5e24f295aacd962746",
     "rank": 34,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "todowl",
@@ -1193,7 +1228,8 @@
     },
     "captureSha256": "248a77fddf2b85740e9bfe379891979f01f91847753d52b0d7ffac625e52a352",
     "rank": 35,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "motion-grid",
@@ -1226,7 +1262,8 @@
     },
     "captureSha256": "5d88571363bcf80b2b3f255b65a38daf869901c2a7b220102dd4e1294f4bdfd7",
     "rank": 36,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "bridge",
@@ -1259,7 +1296,8 @@
     },
     "captureSha256": "87fe64933202984f87f69c415ced1073b476fb8b0205257cfbc31033d8a4f0e1",
     "rank": 37,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "typesafe",
@@ -1292,7 +1330,8 @@
     },
     "captureSha256": "1193da6e666654c8dbbac43ce17c4ce15f7903e3937ba34d1737fe4fa83a5fe0",
     "rank": 38,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "enode",
@@ -1325,7 +1364,8 @@
     },
     "captureSha256": "41ae955894216c6800d16ae1a47c8a5c8e4183ee3f746d4b65ff7b18d732c4b9",
     "rank": 39,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "causal",
@@ -1358,7 +1398,8 @@
     },
     "captureSha256": "4ec23a020aa68da60ce2eeff4243b9e00fa63ac0d985a2920e52c25115d3086c",
     "rank": 40,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "spek",
@@ -1391,7 +1432,8 @@
     },
     "captureSha256": "a80cba0d43265e12a2d9ab768f92eb84fa9d271c61870c1f406b84305a5d372a",
     "rank": 41,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "framer",
@@ -1424,7 +1466,8 @@
     },
     "captureSha256": "fa6b899b3e5ad7ad5049cb5c14b717a5119953ea1e3b8c3b4714af70168ae8f1",
     "rank": 42,
-    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary."
+    "captureMethod": "Overlapping viewport captures, stitched with repeated sticky navigation excluded. First approximately 3500 pixels; dynamic content may vary.",
+    "theme": "dark"
   },
   {
     "id": "figma",
@@ -1457,7 +1500,8 @@
     },
     "captureSha256": "689bb7a295578bee7bfcf4142c58e8b2bc29a0cc7781cb3fd16fd9a92c44fbc6",
     "rank": 43,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "runway",
@@ -1490,7 +1534,8 @@
     },
     "captureSha256": "36b6b9c2c676c1f318f413add344d47d34dbbb66caedff175f028dffe4e30af8",
     "rank": 44,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "midjourney",
@@ -1523,7 +1568,8 @@
     },
     "captureSha256": "df1ee14c49a6abba1f43b71a88de6c5dffc909443775172edf0db768753655a0",
     "rank": 45,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "elevenlabs",
@@ -1556,7 +1602,8 @@
     },
     "captureSha256": "9a8ecce9df46dde182604143c3a86fa7dca65f26104c6a8b0f72a31f5e5f7d66",
     "rank": 46,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "tana",
@@ -1589,7 +1636,8 @@
     },
     "captureSha256": "26884ef2268aad575462c68935a9bbc5c7a74a94807a169881d6f8b943425145",
     "rank": 47,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "superhuman",
@@ -1622,7 +1670,8 @@
     },
     "captureSha256": "048b746a90195fbf984c04c0483e2fe72ff11da70afe765e9c6b67a94cf68532",
     "rank": 48,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "readymag",
@@ -1655,7 +1704,8 @@
     },
     "captureSha256": "5badef2d227d4c1409cd33e64d567d5f7a465296b0a6746340982f74002c700f",
     "rank": 49,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "mercury",
@@ -1688,7 +1738,8 @@
     },
     "captureSha256": "1ea1b76a05fa0863a88a043d3f2c5e13b679e8a6fffc1d2ac1a6b905cb527aea",
     "rank": 50,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "ramp",
@@ -1721,7 +1772,8 @@
     },
     "captureSha256": "7e04f50b763343a9f154b41d5506dd9f45322ead7f47318e003c2cee27a2ce0f",
     "rank": 51,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "spline",
@@ -1754,7 +1806,8 @@
     },
     "captureSha256": "7172b41d4727a4dd0c41957bdb3af6a066dd558a9e8d20112a4c069e9dae6d00",
     "rank": 52,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "liveblocks",
@@ -1787,7 +1840,8 @@
     },
     "captureSha256": "48dc0a072011fbbc7d4a5fdcd22effb6d6c2a96c267c4bdd49d44822d1585e49",
     "rank": 53,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "clerk",
@@ -1820,7 +1874,8 @@
     },
     "captureSha256": "f1045bb715cac9112352e5f71646ef74d143e37c8a759d7ebb202c03e8b36047",
     "rank": 54,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "sanity",
@@ -1853,7 +1908,8 @@
     },
     "captureSha256": "93e3b968a8f050e3ae5d703e6d429c5126d16ee310871408e3553fe3862c8ce6",
     "rank": 55,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "hellomatik",
@@ -1886,7 +1942,8 @@
     },
     "captureSha256": "8afbfc613fec49cee6da833599df6decb33047996a5aec2b1816b41794f654de",
     "rank": 56,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "future-agi",
@@ -1919,7 +1976,8 @@
     },
     "captureSha256": "904330df5f2353c398c4b2ec1b3198b1ad995d0de2b9957fe84e78742862db11",
     "rank": 57,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "rig-ai",
@@ -1952,7 +2010,8 @@
     },
     "captureSha256": "139497e6bbe55fa392e963756cb961823ac7ea17b912199cae29f697867d6a67",
     "rank": 58,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "diffusion-studio",
@@ -1985,7 +2044,8 @@
     },
     "captureSha256": "47ac948023e5031ddc71ac4760f8608584fcb2ba6e397a27eafb5af68828e6b8",
     "rank": 59,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "isidor",
@@ -2020,7 +2080,8 @@
     "rank": 60,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/isidor.mp4",
-    "videoSha256": "c98340d566741262581fe41b709bdd6c25aa034934cb423b6c523ce8188e71f2"
+    "videoSha256": "c98340d566741262581fe41b709bdd6c25aa034934cb423b6c523ce8188e71f2",
+    "theme": "dark"
   },
   {
     "id": "letta",
@@ -2053,7 +2114,8 @@
     },
     "captureSha256": "d759fced905b81d488ce19e27c18cedf36e13f77f87bee9150796406f105eaed",
     "rank": 61,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "sunday",
@@ -2088,7 +2150,8 @@
     "rank": 62,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/sunday.mp4",
-    "videoSha256": "a661d70e2760bf4d57b09ad21065b62203b4f9be2e3a540e1c87306c170279ee"
+    "videoSha256": "a661d70e2760bf4d57b09ad21065b62203b4f9be2e3a540e1c87306c170279ee",
+    "theme": "light"
   },
   {
     "id": "layer9",
@@ -2121,7 +2184,8 @@
     },
     "captureSha256": "5fbc0f0d20f3a605e81e3b007818e33a75d8f1cfdd91e28c55772e634390c5b8",
     "rank": 63,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "waabi",
@@ -2156,7 +2220,8 @@
     "rank": 64,
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/waabi.mp4",
-    "videoSha256": "2b90026c773f0fdbe51ad92b74d2a91d63d7b48f6b477945e81f851fb357f68a"
+    "videoSha256": "2b90026c773f0fdbe51ad92b74d2a91d63d7b48f6b477945e81f851fb357f68a",
+    "theme": "dark"
   },
   {
     "id": "dropshot",
@@ -2189,7 +2254,8 @@
     },
     "captureSha256": "ecea8810119b565a7dcbe05d5dd417160f2a0a2d96accfa9f2b21e947327d4a9",
     "rank": 65,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "sort",
@@ -2222,7 +2288,8 @@
     },
     "captureSha256": "1440f4286962c56f3088217a1e9ee5be103a1fa0e8c7c2e624b76a7bc24166e8",
     "rank": 66,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "exactly-ai",
@@ -2255,7 +2322,8 @@
     },
     "captureSha256": "8723414bed421ca86223d6f73b4e7017faf6ffd9f13ed42b39baa8fb4593cdee",
     "rank": 67,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "parallel-web-systems",
@@ -2288,7 +2356,8 @@
     },
     "captureSha256": "cd17753c167f1e56909156c4850ae83a08784bb1cc26e3c81bc5b5d51b051de4",
     "rank": 68,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "cantor8",
@@ -2321,7 +2390,8 @@
     },
     "captureSha256": "0d22ee58a28b85b646845c9a65fc5d9ecc900d6257e16f4e57bc87a1d1d46710",
     "rank": 69,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "normal-computing",
@@ -2354,7 +2424,8 @@
     },
     "captureSha256": "ac47af13366cd857d73322e5a9026425f461c088a03b140830d77cab5a5e887e",
     "rank": 70,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "hackfirst",
@@ -2387,7 +2458,8 @@
     },
     "captureSha256": "e88fccb30cbc6412db960121ece01b7e6a589f06690640c44c5fe452d1148e00",
     "rank": 71,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "making-software",
@@ -2420,7 +2492,8 @@
     },
     "captureSha256": "9617d110736caa9ccc8b7b722c1e886cd3bced92ac784be9ef9d99953fc9bffc",
     "rank": 72,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "decideai",
@@ -2453,7 +2526,8 @@
     },
     "captureSha256": "b3b4f28858e0c85c7018da3ff65b64a9837cc0881e62f5a7bc0d7038273577f2",
     "rank": 73,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "delphi",
@@ -2485,7 +2559,8 @@
       "url": "https://minimal.gallery/delphi/"
     },
     "captureSha256": "4d05d53cab094973668f3dd988e2322b1c7e39d57a5204672e241f0c3fb263db",
-    "rank": 74
+    "rank": 74,
+    "theme": "dark"
   },
   {
     "id": "pull-systems",
@@ -2517,7 +2592,8 @@
       "url": "https://minimal.gallery/pull-systems/"
     },
     "captureSha256": "110d066ba5fb29c37844b5be5a4ad70e315812c716c170d5341062fb9ce0a333",
-    "rank": 75
+    "rank": 75,
+    "theme": "dark"
   },
   {
     "id": "sketch",
@@ -2550,7 +2626,8 @@
     },
     "captureSha256": "0a3c67c43a7e01d7d75e9c0b27a245afd6797c8c019a8e2c7fedb7a4472b71dd",
     "rank": 76,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "cozy-journal",
@@ -2583,7 +2660,8 @@
     },
     "captureSha256": "80a0f205e54801693a4b4049830a31c898056c36940e16387772f4223f0e42bb",
     "rank": 77,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "sevengrid",
@@ -2616,7 +2694,8 @@
     },
     "captureSha256": "678aff7a9c759824c390a0c5b2ed13bcf1c0bf66c9596087c29bbc58ad812f50",
     "rank": 78,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "screentune",
@@ -2649,7 +2728,8 @@
     },
     "captureSha256": "99913b184e269201ef2af3f2c016a4f8e1eb2742b0bb8951661c96171e9df601",
     "rank": 79,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "beacon",
@@ -2682,7 +2762,8 @@
     },
     "captureSha256": "297d98142b3f512091b2cbed23230de7b19aa1b98fb5a85523a7da8b9d6a8451",
     "rank": 80,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "timespent",
@@ -2715,7 +2796,8 @@
     },
     "captureSha256": "2ff02d3b0ec45edbae2cf683935b73c2a9cda102a69fc72dbe71f87e81928838",
     "rank": 81,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "operate",
@@ -2748,7 +2830,8 @@
     },
     "captureSha256": "cf20af14df760ef51fa82aff7b231d9f0857eba68fd53126a140903cf30f9f2c",
     "rank": 82,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "folk",
@@ -2781,7 +2864,8 @@
     },
     "captureSha256": "360bc572d1646ee33e517e3743ea05926a2466a700b76b62f05e12acf8cc1349",
     "rank": 83,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "portrait",
@@ -2814,7 +2898,8 @@
     },
     "captureSha256": "6c13621b3e6424e60bdf0ef691857790a675d4a271fd1e00c47d3498ca5c281c",
     "rank": 84,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "control",
@@ -2847,7 +2932,8 @@
     },
     "captureSha256": "a71988e71f450d3a345678e45055f7b32552db363d42fba5b936d225dfbe7fbc",
     "rank": 85,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "cushion",
@@ -2880,7 +2966,8 @@
     },
     "captureSha256": "2342289be0fbdb8842e8b9ad2964913bdd3eb7d8a4aacf60d9e197f8bb20d14e",
     "rank": 86,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "remark",
@@ -2913,7 +3000,8 @@
     },
     "captureSha256": "919443cbaf0f7389fbb48ba05959597dc88538aa968f9cbe587194abb2f347dd",
     "rank": 87,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "pattrn",
@@ -2946,7 +3034,8 @@
     },
     "captureSha256": "e84b6d4b5a3157769523390e55cfde449f1babdd91a21b0e5e5c764b410aed9c",
     "rank": 88,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "new-generation",
@@ -2979,7 +3068,8 @@
     },
     "captureSha256": "cb0be7e373bd8a69bc8407c2bc6368bddeaaab1aab6e722acad2ae6cf47fc02c",
     "rank": 89,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "variant",
@@ -3011,7 +3101,8 @@
       "url": "https://minimal.gallery/variant/"
     },
     "captureSha256": "7f17f8d4717096dedb9b13f21c9734d29170e7cb2c1c17f1109eb5fadb5ad9f2",
-    "rank": 90
+    "rank": 90,
+    "theme": "dark"
   },
   {
     "id": "huly",
@@ -3044,7 +3135,8 @@
     },
     "captureSha256": "cdbbd14b8cb16a8169e7e75f40a93a140112d42a0604a2d95182704c37044528",
     "rank": 91,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "payload",
@@ -3077,7 +3169,8 @@
     },
     "captureSha256": "9f19e5acf3869affd1c8aabecd530329660007bfd92f5a86f9efee39365d84df",
     "rank": 92,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "dark"
   },
   {
     "id": "tailscale",
@@ -3110,7 +3203,8 @@
     },
     "captureSha256": "de1b925b7608d1e4719cffc0c49584716d26f1eb892d4b87472b8a40ab0f363d",
     "rank": 93,
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "augen",
@@ -3139,7 +3233,8 @@
       "height": 3733
     },
     "captureSha256": "11e7f5f9d2ca25e4906bed3908b4956428e293e25c4967f1f850022ec1330cae",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "rove",
@@ -3167,7 +3262,8 @@
       "width": 1440,
       "height": 1000
     },
-    "captureSha256": "7ed9620d66317c3206815447fee59e2c14247156cc202b2e813601d4dd0b6d87"
+    "captureSha256": "7ed9620d66317c3206815447fee59e2c14247156cc202b2e813601d4dd0b6d87",
+    "theme": "light"
   },
   {
     "id": "gregor-collienne",
@@ -3196,7 +3292,8 @@
       "height": 3733
     },
     "captureSha256": "42721432fc5199610e230c84680a711bb4928adb6b433a2810790d6d9481e56a",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "nothing-to-watch",
@@ -3224,7 +3321,8 @@
       "width": 1440,
       "height": 1000
     },
-    "captureSha256": "e2ab394a9ac2ac88840ea154ee9f80fd08a1f04f12280afed78f12bbaaca7ef9"
+    "captureSha256": "e2ab394a9ac2ac88840ea154ee9f80fd08a1f04f12280afed78f12bbaaca7ef9",
+    "theme": "dark"
   },
   {
     "id": "glyphs",
@@ -3253,7 +3351,8 @@
       "height": 3733
     },
     "captureSha256": "9870f6be17df48863b50d4dd2418ed8552bcda6af1e8b920708b306b099e107c",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "cathy-dolle",
@@ -3281,7 +3380,8 @@
       "width": 1440,
       "height": 1000
     },
-    "captureSha256": "e475544af056b241e91addcd211645146f981b66e1bf9e478739bb339758e2c9"
+    "captureSha256": "e475544af056b241e91addcd211645146f981b66e1bf9e478739bb339758e2c9",
+    "theme": "light"
   },
   {
     "id": "interfere",
@@ -3310,7 +3410,8 @@
       "height": 3733
     },
     "captureSha256": "5366c59e1a05b298c57fefbf042dd99685fa36fdd1559038dd8046bc115b65ed",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "belen-jones",
@@ -3338,7 +3439,8 @@
       "width": 1440,
       "height": 1000
     },
-    "captureSha256": "36d444e9839d9a5dea4d8ee1a8429cbde011247550f6210f921bdbafd326f2d8"
+    "captureSha256": "36d444e9839d9a5dea4d8ee1a8429cbde011247550f6210f921bdbafd326f2d8",
+    "theme": "light"
   },
   {
     "id": "daybridge",
@@ -3367,7 +3469,8 @@
       "height": 3733
     },
     "captureSha256": "d35ca85ca5f01c8cd08d455323c26062048824ad99c0407ad2e8ca1ef1c29139",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "harry-atkins",
@@ -3396,7 +3499,8 @@
       "height": 3054
     },
     "captureSha256": "dab312a6cf210e5015a43d90667d8cdc85e33f495b8196278d4867d7c35c374e",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "notreal",
@@ -3424,7 +3528,8 @@
       "width": 1440,
       "height": 1000
     },
-    "captureSha256": "28ffff53ffb2f7ed3052686c5900289121332340625442a32c3b60f1705482a0"
+    "captureSha256": "28ffff53ffb2f7ed3052686c5900289121332340625442a32c3b60f1705482a0",
+    "theme": "light"
   },
   {
     "id": "orior",
@@ -3453,7 +3558,8 @@
       "height": 3733
     },
     "captureSha256": "16948150841ac710042a325a9b12e465b65a8a85b25fede2e6f732aa4f8c919b",
-    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden."
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "theme": "light"
   },
   {
     "id": "rauno",
@@ -3480,7 +3586,8 @@
     },
     "captureSha256": "578e70e4c02a1db5cf742a2a34c24315434179359f0fa85fbe8398def4b5be9c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 106
+    "rank": 106,
+    "theme": "light"
   },
   {
     "id": "emil-kowalski",
@@ -3507,7 +3614,8 @@
     },
     "captureSha256": "1b5905212d25c94561dae5ba5592eed57dedb1712fdece1b3bcfa7d1a2c3ee73",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 107
+    "rank": 107,
+    "theme": "light"
   },
   {
     "id": "paco",
@@ -3534,7 +3642,8 @@
     },
     "captureSha256": "b724a3084e56c4bfa6c0c9982d1701ed557b98810dbc89b1a78f3992faf22fa9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 108
+    "rank": 108,
+    "theme": "light"
   },
   {
     "id": "basement-studio",
@@ -3563,7 +3672,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "rank": 109,
     "video": "assets/basement-studio.mp4",
-    "videoSha256": "9125ece6ac10e140cac25b79799b395571e4c2bc49e038e15cda6dfe963e8ce3"
+    "videoSha256": "9125ece6ac10e140cac25b79799b395571e4c2bc49e038e15cda6dfe963e8ce3",
+    "theme": "dark"
   },
   {
     "id": "shopify-design",
@@ -3590,7 +3700,8 @@
     },
     "captureSha256": "9583e049cce91718eff2276c557ae614ae43af2f6f3b8ae10c8c41709937f51a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 110
+    "rank": 110,
+    "theme": "light"
   },
   {
     "id": "teenage-engineering",
@@ -3617,7 +3728,8 @@
     },
     "captureSha256": "c5d3116a40e0f917f8892c3a2f2cfeb2d66fb9d34701b4ae76ebe64518bd4ac9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 111
+    "rank": 111,
+    "theme": "dark"
   },
   {
     "id": "daylight",
@@ -3644,7 +3756,8 @@
     },
     "captureSha256": "474a212f32b35af8794f56df91dcec16e84ce5af74609ba932e5ae10fe183f75",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 112
+    "rank": 112,
+    "theme": "dark"
   },
   {
     "id": "nothing",
@@ -3671,7 +3784,8 @@
     },
     "captureSha256": "700cb7f1f501ca740cac53fda50b49f93020f2f1685913947d65a461101a1a7f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 113
+    "rank": 113,
+    "theme": "light"
   },
   {
     "id": "family",
@@ -3698,7 +3812,8 @@
     },
     "captureSha256": "ecabc5315c142bd02fa38f49bf6e170232659454b46a2fe1ce9af4f0d52c4775",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 114
+    "rank": 114,
+    "theme": "light"
   },
   {
     "id": "amie",
@@ -3725,7 +3840,8 @@
     },
     "captureSha256": "7d55eabd0d738df6c799a1eaa0ce3578a5fe84a3f6ed0aaa9c507725bb45e032",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 115
+    "rank": 115,
+    "theme": "light"
   },
   {
     "id": "playdate",
@@ -3752,7 +3868,8 @@
     },
     "captureSha256": "02e2865e24f43cda3bca0de1d7dc1369281e77e7df107d2d37695d0e804918ee",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 116
+    "rank": 116,
+    "theme": "dark"
   },
   {
     "id": "arc",
@@ -3779,7 +3896,8 @@
     },
     "captureSha256": "954f8b0a209485f0d70735a394d62fd98b9449cca7ac134c951e6df65f57502a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 117
+    "rank": 117,
+    "theme": "dark"
   },
   {
     "id": "paper-design",
@@ -3806,7 +3924,8 @@
     },
     "captureSha256": "c1afe15d6215f658e97ac80cb1bfdbd488c5459d1bb5c3c021910f30f63fe3ca",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 118
+    "rank": 118,
+    "theme": "light"
   },
   {
     "id": "mobbin",
@@ -3833,7 +3952,8 @@
     },
     "captureSha256": "9549a7c56ec57ce87fed01121d843ccd844fbb6e1dbf13389bad2460c3e20ab8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 119
+    "rank": 119,
+    "theme": "light"
   },
   {
     "id": "cosmos",
@@ -3860,7 +3980,8 @@
     },
     "captureSha256": "7d5467f5aaa124d661447e63de9bcfdf202677e3d4b575536dff79841af0fd57",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 120
+    "rank": 120,
+    "theme": "light"
   },
   {
     "id": "godly",
@@ -3887,7 +4008,8 @@
     },
     "captureSha256": "3d29a5e116eeda3b91f23813e220f216b596613fa03da058a3a03d20b61a808d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 121
+    "rank": 121,
+    "theme": "light"
   },
   {
     "id": "vercel",
@@ -3914,7 +4036,8 @@
     },
     "captureSha256": "bc71d25c8f8a935256f8ecd2525a2f5d36a2eae7f163930586eb8cd57bafe740",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 122
+    "rank": 122,
+    "theme": "light"
   },
   {
     "id": "zed",
@@ -3941,7 +4064,8 @@
     },
     "captureSha256": "b9e1444f200734ffed7af6f00158ea6880d1ec00160fa2afa500e7df661cb973",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 123
+    "rank": 123,
+    "theme": "light"
   },
   {
     "id": "supabase",
@@ -3968,7 +4092,8 @@
     },
     "captureSha256": "a7483ea7281aee171b104734c48c3cbd6c472350f78e4bc967f2fbb2280e8b1c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 124
+    "rank": 124,
+    "theme": "light"
   },
   {
     "id": "planetscale",
@@ -3995,7 +4120,8 @@
     },
     "captureSha256": "daec126dfd710250655bcdb8f985853e6465092095f276f6b3d9e93b58e635d9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 125
+    "rank": 125,
+    "theme": "light"
   },
   {
     "id": "railway",
@@ -4022,7 +4148,8 @@
     },
     "captureSha256": "27ddbe52792a1196b8ddaa7ad2b8479e9093d703db8833e096b4a10d1f6a8ff8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 126
+    "rank": 126,
+    "theme": "dark"
   },
   {
     "id": "mintlify",
@@ -4049,7 +4176,8 @@
     },
     "captureSha256": "4cb77494c7e4ebc380411efdef945468b9b6b77b08e3f89a5fd56e9e0a65af82",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 127
+    "rank": 127,
+    "theme": "light"
   },
   {
     "id": "granola",
@@ -4076,7 +4204,8 @@
     },
     "captureSha256": "66a88ec5f421f1425dd8c35c0f0cf729f74566a89b09343c24de1c9300dbaa8b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 128
+    "rank": 128,
+    "theme": "light"
   },
   {
     "id": "cal",
@@ -4103,7 +4232,8 @@
     },
     "captureSha256": "b35abd72fa94e99f1fef86ecaf4a7c392db3308805eb82a1497010f57c4e8715",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 129
+    "rank": 129,
+    "theme": "light"
   },
   {
     "id": "dub",
@@ -4130,7 +4260,8 @@
     },
     "captureSha256": "6bdbcd94066a1ecaf4270c24ad0ce7ad97cac2f0575484cc66ef0f04647718ae",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 130
+    "rank": 130,
+    "theme": "light"
   },
   {
     "id": "stripe-press",
@@ -4157,7 +4288,8 @@
     },
     "captureSha256": "003a28946e8d5b389b7f1754a2a07d39992338c327a2f59f1d0a5181f99b5df0",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 131
+    "rank": 131,
+    "theme": "dark"
   },
   {
     "id": "phantom",
@@ -4184,7 +4316,8 @@
     },
     "captureSha256": "5b87ed80c27f765fe60f466bcf71adb6075517e3a84156e32940767c9911eab8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 132
+    "rank": 132,
+    "theme": "light"
   },
   {
     "id": "anywr",
@@ -4213,7 +4346,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "rank": 133,
     "video": "assets/anywr.mp4",
-    "videoSha256": "3e637ebfa3a94e7be2e48c2f031f371c55d7e7819cc15897d1bd72398a6bed7a"
+    "videoSha256": "3e637ebfa3a94e7be2e48c2f031f371c55d7e7819cc15897d1bd72398a6bed7a",
+    "theme": "light"
   },
   {
     "id": "webflow",
@@ -4240,7 +4374,8 @@
     },
     "captureSha256": "c30eab05a907ec3c0b39716acf31f57347cf0ff59d1786bf927b15bbc4c86216",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 134
+    "rank": 134,
+    "theme": "light"
   },
   {
     "id": "rive",
@@ -4267,7 +4402,8 @@
     },
     "captureSha256": "876e4f39eebbcb9267bc4000e173b59a424cb1ed368f55f1f8f35fee0c14ab0d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 135
+    "rank": 135,
+    "theme": "dark"
   },
   {
     "id": "jitter",
@@ -4294,7 +4430,8 @@
     },
     "captureSha256": "1b6057d87a58f1a9b4b09229d977db5e7cce587e3897d6f3b848fac8500690eb",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 136
+    "rank": 136,
+    "theme": "light"
   },
   {
     "id": "unicorn-studio",
@@ -4321,7 +4458,8 @@
     },
     "captureSha256": "5382c8f891cee65be631192163a61c041c13a7a93c7282a145f85c400d9a55d1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 137
+    "rank": 137,
+    "theme": "dark"
   },
   {
     "id": "penpot",
@@ -4348,7 +4486,8 @@
     },
     "captureSha256": "469abfcea0c62372a07bedf4dcdcef13e01c314004f3b29c7b56d4b0d2f79fd3",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 138
+    "rank": 138,
+    "theme": "light"
   },
   {
     "id": "typewolf",
@@ -4375,7 +4514,8 @@
     },
     "captureSha256": "d1bd689260040ded958b797f4075d0870604394a280fa134035a6da9563f48ac",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 139
+    "rank": 139,
+    "theme": "light"
   },
   {
     "id": "fonts-in-use",
@@ -4402,7 +4542,8 @@
     },
     "captureSha256": "d8999ebe607bca72f98c15216e1a09d9ba8dc3d30e43607a8b346825c28cee58",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 140
+    "rank": 140,
+    "theme": "light"
   },
   {
     "id": "pangram-pangram",
@@ -4429,7 +4570,8 @@
     },
     "captureSha256": "3531692c1b0014f6c5b92bbbfabd5a094403d313b063968072e6391d57f303d4",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 141
+    "rank": 141,
+    "theme": "light"
   },
   {
     "id": "dinamo",
@@ -4456,7 +4598,8 @@
     },
     "captureSha256": "8d1ecc1ef707847430ca35902c070b7600469ff288c01859327881483f960a74",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 142
+    "rank": 142,
+    "theme": "light"
   },
   {
     "id": "klim",
@@ -4483,7 +4626,8 @@
     },
     "captureSha256": "fcb33b7250ccc0068a3391ed707f1711414e97e9660ac01d43bd09707f031b26",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 143
+    "rank": 143,
+    "theme": "dark"
   },
   {
     "id": "grilli-type",
@@ -4510,7 +4654,8 @@
     },
     "captureSha256": "9a7acdfb819022ffceb19a6e6ebd01581617af9db4d8bd1306aced78ae62a4b0",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 144
+    "rank": 144,
+    "theme": "light"
   },
   {
     "id": "colophon",
@@ -4537,7 +4682,8 @@
     },
     "captureSha256": "4a28710af57cd89d561e968ad4f53e85cb6940c2ed9e5c1408dcc22698269513",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 145
+    "rank": 145,
+    "theme": "light"
   },
   {
     "id": "motion-dev",
@@ -4564,7 +4710,8 @@
     },
     "captureSha256": "c40b7fa9a8ecd07c5e22501c1baaaa180d655498e2868cdef2173cbf6dfa274e",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 146
+    "rank": 146,
+    "theme": "dark"
   },
   {
     "id": "gsap",
@@ -4591,7 +4738,8 @@
     },
     "captureSha256": "6502fb6871ec1768499e19246df270367d4c35d5df434049b7de0da779c15082",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 147
+    "rank": 147,
+    "theme": "dark"
   },
   {
     "id": "minimal-gallery",
@@ -4618,7 +4766,8 @@
     },
     "captureSha256": "3260c358675bcc251c01266a74b864dc6dd3a31becb787ba236670d1f94e1849",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 148
+    "rank": 148,
+    "theme": "dark"
   },
   {
     "id": "dark-mode-design",
@@ -4645,7 +4794,8 @@
     },
     "captureSha256": "8adbb362ebeddf45c91219e62ce077b568cca116cab65566d429bd68fe43a51b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 149
+    "rank": 149,
+    "theme": "dark"
   },
   {
     "id": "curated-design",
@@ -4672,7 +4822,8 @@
     },
     "captureSha256": "5a7c739deb29827f3558d53125dda38a60af3642c7b3cd35a218f95d73aa6b90",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 150
+    "rank": 150,
+    "theme": "light"
   },
   {
     "id": "savee",
@@ -4699,7 +4850,8 @@
     },
     "captureSha256": "498e11183a0ffcace1243c1253c66fcf5fe1ae0db052eaa3cb888e96eb5a83af",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 151
+    "rank": 151,
+    "theme": "light"
   },
   {
     "id": "are-na",
@@ -4726,7 +4878,8 @@
     },
     "captureSha256": "2b458f094a0be3ed4f3eaa981ab0d2b432226250c2e40fced87fe97740131b0b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 152
+    "rank": 152,
+    "theme": "light"
   },
   {
     "id": "layers",
@@ -4753,7 +4906,8 @@
     },
     "captureSha256": "bdfeabd3ccfdb5782abba084b17ead0bfef11e7dda53016caa5f375e28f47758",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 153
+    "rank": 153,
+    "theme": "light"
   },
   {
     "id": "relume",
@@ -4780,7 +4934,8 @@
     },
     "captureSha256": "0344c4421837eb6ed2679d056cf71512c4846b9cb7b92bb9efdf35c842dbffbe",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 154
+    "rank": 154,
+    "theme": "light"
   },
   {
     "id": "magic-ui",
@@ -4807,7 +4962,8 @@
     },
     "captureSha256": "15224f5b5ae6c8fdb384d21ad87aa38d86f0802f7466f371b3fd70e286fbf97b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 155
+    "rank": 155,
+    "theme": "light"
   },
   {
     "id": "aceternity-ui",
@@ -4834,7 +4990,8 @@
     },
     "captureSha256": "86aedd0c07eae03fec4235bb3a27012a5158a01df01ad0e3e1fd4edf45cb9748",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 156
+    "rank": 156,
+    "theme": "light"
   },
   {
     "id": "turso",
@@ -4861,7 +5018,8 @@
     },
     "captureSha256": "7901cb774e072af8311b42c61b654425f034af0edd20727f01c66f19ecae43a6",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 157
+    "rank": 157,
+    "theme": "dark"
   },
   {
     "id": "neon",
@@ -4888,7 +5046,8 @@
     },
     "captureSha256": "f2383979a399c8d1f4fedfcd4931947be30339ff90b29d54480c70afb68d4496",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 158
+    "rank": 158,
+    "theme": "dark"
   },
   {
     "id": "convex",
@@ -4915,7 +5074,8 @@
     },
     "captureSha256": "13b331626739f45e8e7d18bb2382fc3cf754791f08cffb4851e00ad1d8e15d9d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 159
+    "rank": 159,
+    "theme": "dark"
   },
   {
     "id": "trigger-dev",
@@ -4942,7 +5102,8 @@
     },
     "captureSha256": "b8529eb60e99f2f2c25b818a7be1c4929abb5ae22a78bfc29e76d25b13305a67",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 160
+    "rank": 160,
+    "theme": "dark"
   },
   {
     "id": "inngest",
@@ -4969,7 +5130,8 @@
     },
     "captureSha256": "01d612b17760eb72bb249e74bcfc07fcdf358f7a101711182221dc5c7d847542",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 161
+    "rank": 161,
+    "theme": "dark"
   },
   {
     "id": "upstash",
@@ -4996,7 +5158,8 @@
     },
     "captureSha256": "e79107a9e3914fb55aa601f57b5680fdc33e2d1695c4883075a9ee351e3c7561",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 162
+    "rank": 162,
+    "theme": "light"
   },
   {
     "id": "fly-io",
@@ -5023,7 +5186,8 @@
     },
     "captureSha256": "94fa5e7165b671860677a1ac1a82cdd689efdf713f9f04bcac4fc7ddc42e0f25",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 163
+    "rank": 163,
+    "theme": "light"
   },
   {
     "id": "render",
@@ -5050,7 +5214,8 @@
     },
     "captureSha256": "862b28acc9ebb584241bcd23a5c1ac3e398b7469187e8c61f07b232d98c11fee",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 164
+    "rank": 164,
+    "theme": "light"
   },
   {
     "id": "deno",
@@ -5077,7 +5242,8 @@
     },
     "captureSha256": "cc057c990aca08345899c09e4e93777850f700c337a4f6ce907a081be8cd592e",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 165
+    "rank": 165,
+    "theme": "dark"
   },
   {
     "id": "bun",
@@ -5104,7 +5270,8 @@
     },
     "captureSha256": "41ab92a7eb196614d40c5b19c5f8f067677057afb542e1d5c293570ea15940cc",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 166
+    "rank": 166,
+    "theme": "light"
   },
   {
     "id": "astro",
@@ -5131,7 +5298,8 @@
     },
     "captureSha256": "8b9727457ba0fad5d6db77cba510222480128f8e9d111474081e7c2b7a9773ec",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 167
+    "rank": 167,
+    "theme": "dark"
   },
   {
     "id": "tailwindcss",
@@ -5158,7 +5326,8 @@
     },
     "captureSha256": "bb391da18e255d9241b96cbb4431bffc8d9aea0b1d538746b446971cf5089c31",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 168
+    "rank": 168,
+    "theme": "light"
   },
   {
     "id": "radix-ui",
@@ -5185,7 +5354,8 @@
     },
     "captureSha256": "27eca53d407f30846d64ed99f62a3b6d53b092f4f19a82f0046c9f6b28964cc0",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 169
+    "rank": 169,
+    "theme": "light"
   },
   {
     "id": "base-ui",
@@ -5212,7 +5382,8 @@
     },
     "captureSha256": "323308a5e5b426fd4486f98c2255a5b1c248703146bbedb1590c974e2910e111",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 170
+    "rank": 170,
+    "theme": "light"
   },
   {
     "id": "shadcn-ui",
@@ -5239,7 +5410,8 @@
     },
     "captureSha256": "b68f7d2c5abdc71782bdb682851fe07659f3c39cde6644e9d21d89d0022c2fc5",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 171
+    "rank": 171,
+    "theme": "light"
   },
   {
     "id": "axiom",
@@ -5266,7 +5438,8 @@
     },
     "captureSha256": "d44d95b55bd695215a0befc976377c77d22395e5af8ca175dd70fe562bbaf0ec",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 172
+    "rank": 172,
+    "theme": "dark"
   },
   {
     "id": "better-stack",
@@ -5293,7 +5466,8 @@
     },
     "captureSha256": "95bdb3aa99ad93447cdb5ce49d3d87c4c268e943771431c5f15e069160eec520",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 173
+    "rank": 173,
+    "theme": "dark"
   },
   {
     "id": "knock",
@@ -5320,7 +5494,8 @@
     },
     "captureSha256": "cc497dbffe292244516d9186274bee891485cddbff66f2072d841269b607bf85",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 174
+    "rank": 174,
+    "theme": "light"
   },
   {
     "id": "loops",
@@ -5347,7 +5522,8 @@
     },
     "captureSha256": "e690921ebc223bc4fc437941cf232056b6f030820d3b7008fa25e2013f5de16f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 175
+    "rank": 175,
+    "theme": "light"
   },
   {
     "id": "tinybird",
@@ -5374,7 +5550,8 @@
     },
     "captureSha256": "4df4ed89852e0bed761c5debaac407bbe30a1f19c2f007898d1a2983fb7009bd",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 176
+    "rank": 176,
+    "theme": "dark"
   },
   {
     "id": "drizzle",
@@ -5401,7 +5578,8 @@
     },
     "captureSha256": "58d42a72fe67ff37f35ee576baffe3e2a6d169fd8b88d92d4e73138e16521257",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 177
+    "rank": 177,
+    "theme": "light"
   },
   {
     "id": "val-town",
@@ -5428,7 +5606,8 @@
     },
     "captureSha256": "2230145bbb7f3ef2b1ac152ee073a78fee9f9cbeadbc52c33090126c898bef29",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 178
+    "rank": 178,
+    "theme": "light"
   },
   {
     "id": "warp",
@@ -5455,7 +5634,8 @@
     },
     "captureSha256": "b1a07dab899ca6d3312cbc571b612215fc34f33156f047b863ca5dcd9ce54b75",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 179
+    "rank": 179,
+    "theme": "light"
   },
   {
     "id": "ghostty",
@@ -5482,7 +5662,8 @@
     },
     "captureSha256": "b06005226866fa852cf2ecf576e1aa584047ae4b603d111c05a01366a2b87545",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 180
+    "rank": 180,
+    "theme": "dark"
   },
   {
     "id": "graphite",
@@ -5511,7 +5692,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "rank": 181,
     "video": "assets/graphite.mp4",
-    "videoSha256": "3a4998802ecfe5400a1f91ce3fa1e3925ee29190f2ca69ba9a0ec4a53c1e7cab"
+    "videoSha256": "3a4998802ecfe5400a1f91ce3fa1e3925ee29190f2ca69ba9a0ec4a53c1e7cab",
+    "theme": "dark"
   },
   {
     "id": "scalar",
@@ -5538,7 +5720,8 @@
     },
     "captureSha256": "9d35c26e6309abac0f4776e08674fa9b5ddfb1b440d481edd5284f69df4d3715",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 182
+    "rank": 182,
+    "theme": "light"
   },
   {
     "id": "fumadocs",
@@ -5565,7 +5748,8 @@
     },
     "captureSha256": "b2daf6251f2d3aa469e57e02a7404ba4dacb610ca51b4d4aa4b253c2b8458904",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 183
+    "rank": 183,
+    "theme": "light"
   },
   {
     "id": "orbstack",
@@ -5592,7 +5776,8 @@
     },
     "captureSha256": "81cacbf536b5bc1949b51324c5bfe5fddc525c3a6df7109ae0c74e27494ccb34",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 184
+    "rank": 184,
+    "theme": "dark"
   },
   {
     "id": "attio",
@@ -5619,7 +5804,8 @@
     },
     "captureSha256": "32666281b77f91d51634b178aba8fd696be44dd0e1cb5f11039b84dd4958bed9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 185
+    "rank": 185,
+    "theme": "light"
   },
   {
     "id": "clay",
@@ -5646,7 +5832,8 @@
     },
     "captureSha256": "71c9283cbcb0ece0a80c104d8c500522d8245d17aeb8c1c7fb40c63f8e83d394",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 186
+    "rank": 186,
+    "theme": "light"
   },
   {
     "id": "hex",
@@ -5673,7 +5860,8 @@
     },
     "captureSha256": "e82174a1683a0194726cc799fdaa9386a3df1a37cf150d4e9e6969576f262f04",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 187
+    "rank": 187,
+    "theme": "light"
   },
   {
     "id": "retool",
@@ -5700,7 +5888,8 @@
     },
     "captureSha256": "4df5ee8be17da31510e549f915fd14281ea24242cc43594e82a8a584d2ec8a89",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 188
+    "rank": 188,
+    "theme": "dark"
   },
   {
     "id": "craft",
@@ -5727,7 +5916,8 @@
     },
     "captureSha256": "7122b56dc01f28005ff0c9878f470ea1938b4b5735a67615d1a0822fcce92f8e",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 189
+    "rank": 189,
+    "theme": "light"
   },
   {
     "id": "reflect",
@@ -5754,7 +5944,8 @@
     },
     "captureSha256": "00b2a97f07e4db13a0919875ed2cd874fd2c11dcea6138fb56aae604fa120c27",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 190
+    "rank": 190,
+    "theme": "dark"
   },
   {
     "id": "things",
@@ -5781,7 +5972,8 @@
     },
     "captureSha256": "02056a0c5837f1f41adabe2a0da731d5c82f24b0cb667b25b9d3018e8cc7e35f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 191
+    "rank": 191,
+    "theme": "light"
   },
   {
     "id": "bear",
@@ -5808,7 +6000,8 @@
     },
     "captureSha256": "0889a02928545d480e4587b29667ddb49099953f7c91488112b429a3ca4f950b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 192
+    "rank": 192,
+    "theme": "light"
   },
   {
     "id": "obsidian",
@@ -5835,7 +6028,8 @@
     },
     "captureSha256": "b6354d547c2848eaf368ec8074315a83dfaeda320533c1c9eee44754a61f9bb1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 193
+    "rank": 193,
+    "theme": "dark"
   },
   {
     "id": "screen-studio",
@@ -5862,7 +6056,8 @@
     },
     "captureSha256": "e8c15ed57cc2e512e54de6272a844f538a606545fe3977b43691d82a8ba7b433",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 194
+    "rank": 194,
+    "theme": "dark"
   },
   {
     "id": "cleanshot",
@@ -5889,7 +6084,8 @@
     },
     "captureSha256": "250de3a8ad3706acd8ed97a50cbfbff8b268d3e1959b7b94aa06759c63e3ecb7",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 195
+    "rank": 195,
+    "theme": "light"
   },
   {
     "id": "plain",
@@ -5916,7 +6112,8 @@
     },
     "captureSha256": "298a79495544efd73ef29553b6a354355e07a97c0d84a78462f64d7a6c75be62",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 196
+    "rank": 196,
+    "theme": "light"
   },
   {
     "id": "pylon",
@@ -5943,7 +6140,8 @@
     },
     "captureSha256": "a81d9471462a33952d4e8d86d4bb3843f10d96459545383b4da4328d81029b47",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 197
+    "rank": 197,
+    "theme": "light"
   },
   {
     "id": "ashby",
@@ -5970,7 +6168,8 @@
     },
     "captureSha256": "d721a4de0876bdf52c7d6c96c511075cd80c4a9d9b9e9709f7caf95dc090611c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 198
+    "rank": 198,
+    "theme": "light"
   },
   {
     "id": "fathom-analytics",
@@ -5997,7 +6196,8 @@
     },
     "captureSha256": "84b6a68a709dceae26a1c5307e08930e774308f505b6bec98fff9226e327beb0",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 199
+    "rank": 199,
+    "theme": "light"
   },
   {
     "id": "plausible",
@@ -6024,7 +6224,8 @@
     },
     "captureSha256": "5d292f91bb154c79104c9192e722ce16000fd5887b4a42e735ae1518ca7fd135",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 200
+    "rank": 200,
+    "theme": "light"
   },
   {
     "id": "polar",
@@ -6051,7 +6252,8 @@
     },
     "captureSha256": "9607c7f219ba30e812415cbca634ba2cde9b4464f88d7b02aa6891da30a2d540",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 201
+    "rank": 201,
+    "theme": "dark"
   },
   {
     "id": "lemon-squeezy",
@@ -6078,7 +6280,8 @@
     },
     "captureSha256": "cd1dc44751079064d5e8c58c73e7623039c3d0c00898cafe608a4afc527c70e1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 202
+    "rank": 202,
+    "theme": "dark"
   },
   {
     "id": "revenuecat",
@@ -6105,7 +6308,8 @@
     },
     "captureSha256": "8f9d08961e8c9795c1b7efe75a270667b3beaacd7339567721a676b48c99b7c8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 203
+    "rank": 203,
+    "theme": "light"
   },
   {
     "id": "descript",
@@ -6132,7 +6336,8 @@
     },
     "captureSha256": "bc670d51ba841b42e203524f956c5ddd1c98a37bb0c321a34802edf06d915c99",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 204
+    "rank": 204,
+    "theme": "dark"
   },
   {
     "id": "riverside",
@@ -6159,7 +6364,8 @@
     },
     "captureSha256": "316b93685dc79c2dff8c879b0d64cce2c4bfb5bc41130cdb2b7cf09fdb7de3a1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 205
+    "rank": 205,
+    "theme": "light"
   },
   {
     "id": "loom",
@@ -6186,7 +6392,8 @@
     },
     "captureSha256": "bb4e3f4187f1456cdebe932259a348367e94c382450f70edd0fb69af3320f837",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 206
+    "rank": 206,
+    "theme": "light"
   },
   {
     "id": "brex",
@@ -6213,7 +6420,8 @@
     },
     "captureSha256": "c516b19c63e5ca86e7ee1f62b3a3019199202b758c783811b254a556ba21e052",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 207
+    "rank": 207,
+    "theme": "light"
   },
   {
     "id": "deel",
@@ -6240,7 +6448,8 @@
     },
     "captureSha256": "f27cf812e4ef19d82502947635a458367bf165b55526d258aed4a00ab36f5b97",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 208
+    "rank": 208,
+    "theme": "dark"
   },
   {
     "id": "dovetail",
@@ -6267,7 +6476,8 @@
     },
     "captureSha256": "6b37c934f2eec008185b67d7f597958a4d19162712e4f78e045cca0da6e44df9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 209
+    "rank": 209,
+    "theme": "dark"
   },
   {
     "id": "capacities",
@@ -6294,7 +6504,8 @@
     },
     "captureSha256": "00c91a70704a231288da1d78b805f98a619f7bd11383bbca546b20762290835b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 210
+    "rank": 210,
+    "theme": "light"
   },
   {
     "id": "mistral",
@@ -6321,7 +6532,8 @@
     },
     "captureSha256": "5838bef0451719119a1040e505df75ca8b091bde4a635fd4684ea4f1b75e4a1f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 211
+    "rank": 211,
+    "theme": "light"
   },
   {
     "id": "replicate",
@@ -6348,7 +6560,8 @@
     },
     "captureSha256": "eefccc52fbbc3f38b3a4013d9ebecc8db3e2c5e558393ae2357c5f7a7b079353",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 212
+    "rank": 212,
+    "theme": "light"
   },
   {
     "id": "modal",
@@ -6375,7 +6588,8 @@
     },
     "captureSha256": "85441edd547bc94a2279007d39df3f514deae8cfde2592f500af54c5edaf55ab",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 213
+    "rank": 213,
+    "theme": "dark"
   },
   {
     "id": "fal",
@@ -6402,7 +6616,8 @@
     },
     "captureSha256": "7746d68e30393129332e651ff07ff4dc5c5d4bf253f774c26f8ba4df554950ed",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 214
+    "rank": 214,
+    "theme": "dark"
   },
   {
     "id": "luma",
@@ -6429,7 +6644,8 @@
     },
     "captureSha256": "18d9612ec636dbbc74a93dc6540ef38b0562cf2d854619a92eabfa5a0daf8d8f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 215
+    "rank": 215,
+    "theme": "dark"
   },
   {
     "id": "suno",
@@ -6456,7 +6672,8 @@
     },
     "captureSha256": "4ec01e133ee9428e9dd7a1b3d544159cee151c1526ea97e1dc69d69f3fd85ae8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 216
+    "rank": 216,
+    "theme": "dark"
   },
   {
     "id": "recraft",
@@ -6483,7 +6700,8 @@
     },
     "captureSha256": "b4890be970512d03b5b4d9a0c61d538ca3a04013b30bd174ce522718407036d3",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 217
+    "rank": 217,
+    "theme": "dark"
   },
   {
     "id": "ideogram",
@@ -6510,7 +6728,8 @@
     },
     "captureSha256": "b4953ce53adf529902c636550a44804acc9eb03ddccff32121654c9c4151d224",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 218
+    "rank": 218,
+    "theme": "dark"
   },
   {
     "id": "v0",
@@ -6537,7 +6756,8 @@
     },
     "captureSha256": "e2dbc21a6746751051f72cdf205275f178c05c6bf0d6c5dd8245f3fc3b5805d0",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 219
+    "rank": 219,
+    "theme": "light"
   },
   {
     "id": "bolt",
@@ -6564,7 +6784,8 @@
     },
     "captureSha256": "8e0fcf77474db229df7c2a9ffef2d274b046f9088aa68252f9d334512c139574",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 220
+    "rank": 220,
+    "theme": "dark"
   },
   {
     "id": "windsurf",
@@ -6591,7 +6812,8 @@
     },
     "captureSha256": "5e026d1678ca0b2137ad8ce83091906c911a1238734ca79025983faac9319ccc",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 221
+    "rank": 221,
+    "theme": "light"
   },
   {
     "id": "cognition",
@@ -6618,7 +6840,8 @@
     },
     "captureSha256": "f0f4f323c73073dcfda5785a8915f401efcf781976f930b7e04b99d263baae29",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 222
+    "rank": 222,
+    "theme": "light"
   },
   {
     "id": "sierra",
@@ -6645,7 +6868,8 @@
     },
     "captureSha256": "721d84826d9437bd6934dff9daba5e6a4fa76c32c68e83c12e6efdffd8fd1c0b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 223
+    "rank": 223,
+    "theme": "light"
   },
   {
     "id": "harvey",
@@ -6672,7 +6896,8 @@
     },
     "captureSha256": "4c0b15da24329605bfcc732827210544e245ae71e82f2fe057a5f752bfcfdef6",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 224
+    "rank": 224,
+    "theme": "light"
   },
   {
     "id": "dust",
@@ -6699,7 +6924,8 @@
     },
     "captureSha256": "785e1feeb2ab8ffe4ed6cf655f7f10bb162503f51a0447eabc2824a92ea2f50c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 225
+    "rank": 225,
+    "theme": "light"
   },
   {
     "id": "langfuse",
@@ -6726,7 +6952,8 @@
     },
     "captureSha256": "495ee94a84d3f883686ac7fde7984c5228fe59ac14d7780464f8e470493f306a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 226
+    "rank": 226,
+    "theme": "light"
   },
   {
     "id": "analogue",
@@ -6753,7 +6980,8 @@
     },
     "captureSha256": "aab693049b9d66402f3c450cf1ef8f06a550a9490250d889e0419ecb29b17f22",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 227
+    "rank": 227,
+    "theme": "dark"
   },
   {
     "id": "tracksmith",
@@ -6780,7 +7008,8 @@
     },
     "captureSha256": "7008912bd04f7d05d7fc7e9b32962ac97645a9715dcecc417fa832a173c3d941",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 228
+    "rank": 228,
+    "theme": "dark"
   },
   {
     "id": "work-louder",
@@ -6807,7 +7036,8 @@
     },
     "captureSha256": "f63781371ac9cc756f8627429de5988b805a6259d3d0f4dceb41b454e5c8fe8a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 229
+    "rank": 229,
+    "theme": "light"
   },
   {
     "id": "oura",
@@ -6834,7 +7064,8 @@
     },
     "captureSha256": "61172d45e39877bf773a4dfe20be0e10c551d2f4af554e4d57d978ff666be9dc",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 230
+    "rank": 230,
+    "theme": "light"
   },
   {
     "id": "eight-sleep",
@@ -6861,7 +7092,8 @@
     },
     "captureSha256": "68fd6e6f55aefa97b25b57a005cfed39c8369c8a1058d98d9d73d5a227fd614f",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 231
+    "rank": 231,
+    "theme": "dark"
   },
   {
     "id": "bellroy",
@@ -6888,7 +7120,8 @@
     },
     "captureSha256": "64bc2153077f99c26646a91d53bee1ab4149b6f5906ea4006df1c2fbfc402e44",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 232
+    "rank": 232,
+    "theme": "light"
   },
   {
     "id": "leerob",
@@ -6915,7 +7148,8 @@
     },
     "captureSha256": "b4ad369cbf23c41ed897b86dd3b3b9cf90f27e2a435fecc7bb88abf14dc8d4a6",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 233
+    "rank": 233,
+    "theme": "light"
   },
   {
     "id": "brian-lovin",
@@ -6942,7 +7176,8 @@
     },
     "captureSha256": "9ae04cf8e8138e44b037decc0b8cd6d8948e709480b1ebc0b32eaf265c3ea94f",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 234
+    "rank": 234,
+    "theme": "light"
   },
   {
     "id": "josh-comeau",
@@ -6969,7 +7204,8 @@
     },
     "captureSha256": "e45e8afa743b251dcf49a0096919ff80c2e2815e059745f792a88b121a588cc3",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 235
+    "rank": 235,
+    "theme": "light"
   },
   {
     "id": "sam-rose",
@@ -6996,7 +7232,8 @@
     },
     "captureSha256": "2e05f29f24d591d04f169ddf0e22e6563a65359d9ec403ab3419bcfd01aa7e6a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 236
+    "rank": 236,
+    "theme": "light"
   },
   {
     "id": "ciechanowski",
@@ -7023,7 +7260,8 @@
     },
     "captureSha256": "d46fa335f476ebc1cd09ecf59280436dd56bf8c8c9e4863b4160fe641beb182d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 237
+    "rank": 237,
+    "theme": "dark"
   },
   {
     "id": "lynn-and-tonic",
@@ -7050,7 +7288,8 @@
     },
     "captureSha256": "5bc4937a3a0a13797f7c61df9b908125e2f8294a300cd4539695a120686524a5",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 238
+    "rank": 238,
+    "theme": "light"
   },
   {
     "id": "jhey",
@@ -7077,7 +7316,8 @@
     },
     "captureSha256": "da6063ef03022d1126bbdd9a832fe58388a8230e7da63b2b7eadf8b3f17a8942",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 239
+    "rank": 239,
+    "theme": "light"
   },
   {
     "id": "pedro-duarte",
@@ -7104,7 +7344,8 @@
     },
     "captureSha256": "6cf0497cb14cb0aba696bb50192836fe7d0f6853ab8be53603c0a6c9cdca62a2",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 240
+    "rank": 240,
+    "theme": "dark"
   },
   {
     "id": "shu-ding",
@@ -7131,7 +7372,8 @@
     },
     "captureSha256": "fcfddd620779e87619bec6f279d58e477545c632f7e97cb97b8f27308ee83e57",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 241
+    "rank": 241,
+    "theme": "light"
   },
   {
     "id": "delba",
@@ -7158,7 +7400,8 @@
     },
     "captureSha256": "d54c2d19c3257cf8eaebc19ed81bb733d6a313844cb530479c513245bc25fa50",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 242
+    "rank": 242,
+    "theme": "light"
   },
   {
     "id": "benji",
@@ -7185,7 +7428,8 @@
     },
     "captureSha256": "586e27f0ca76fd02bc82f53e7ef0e2cfe874e65d03dea56a50117c4c63e6d52d",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 243
+    "rank": 243,
+    "theme": "light"
   },
   {
     "id": "jakub-krehel",
@@ -7212,7 +7456,8 @@
     },
     "captureSha256": "d13fcfcd53bc096a75ae5d095650678df233add982c3c71994abb914ee21a4f8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 244
+    "rank": 244,
+    "theme": "light"
   },
   {
     "id": "devouring-details",
@@ -7239,7 +7484,8 @@
     },
     "captureSha256": "aaf92cda06f197cf03a3cee37aae96b90ebc3dcd3f2d8612387d130b0dfd8c2b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 245
+    "rank": 245,
+    "theme": "light"
   },
   {
     "id": "animations-dev",
@@ -7266,7 +7512,8 @@
     },
     "captureSha256": "c967307a2ded3b9c27f932aa49ade892543e0d82f84bfc397225b053298c8cfc",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 246
+    "rank": 246,
+    "theme": "light"
   },
   {
     "id": "studio-freight",
@@ -7293,7 +7540,8 @@
     },
     "captureSha256": "0580a933f331d4287275adc4a29c19aab946a2b34ae61297c6ab979683be219b",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 247
+    "rank": 247,
+    "theme": "light"
   },
   {
     "id": "darkroom",
@@ -7320,7 +7568,8 @@
     },
     "captureSha256": "4508009df46d51958f35394b8d67a6768164f3ed1d40f74ad85264042b8ec0ab",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 248
+    "rank": 248,
+    "theme": "dark"
   },
   {
     "id": "metalab",
@@ -7347,7 +7596,8 @@
     },
     "captureSha256": "29ab0171ebcc94b6dbb0b5dadeba7b922171fdf0e16a553c5e992021f658c6fc",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 249
+    "rank": 249,
+    "theme": "dark"
   },
   {
     "id": "instrument",
@@ -7374,7 +7624,8 @@
     },
     "captureSha256": "40472e51645f1e397d20074d8134ca1d6d0bffc8ac35e90096d8357d03d2e29f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 250
+    "rank": 250,
+    "theme": "light"
   },
   {
     "id": "work-co",
@@ -7401,7 +7652,8 @@
     },
     "captureSha256": "ac278cb1c348708e416cd871169bf96b7d4d3736c753fe4068efbc3fc0c6e83d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 251
+    "rank": 251,
+    "theme": "light"
   },
   {
     "id": "bakken-baeck",
@@ -7428,7 +7680,8 @@
     },
     "captureSha256": "b0e086114e55553bb35b2daa9b9c9e2e12adb3e9d1dfe2940f45c002746d01ee",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 252
+    "rank": 252,
+    "theme": "light"
   },
   {
     "id": "obys",
@@ -7457,7 +7710,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "rank": 253,
     "video": "assets/obys.mp4",
-    "videoSha256": "1f37e3d557e6a06b0a39a13707ea664554e642091c33a58db7695769422ac188"
+    "videoSha256": "1f37e3d557e6a06b0a39a13707ea664554e642091c33a58db7695769422ac188",
+    "theme": "light"
   },
   {
     "id": "locomotive",
@@ -7484,7 +7738,8 @@
     },
     "captureSha256": "9d9fabcf6d2b467aa5f0d33fa975fe2564cd836438fdf3d1fe6078fdb5c10f77",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 254
+    "rank": 254,
+    "theme": "dark"
   },
   {
     "id": "neal-fun",
@@ -7511,7 +7766,8 @@
     },
     "captureSha256": "209170cc7bc41bc2e85b3d156c1dbce0b524d5516b9969522b458f09c7dc2c95",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 255
+    "rank": 255,
+    "theme": "light"
   },
   {
     "id": "poolsuite",
@@ -7538,7 +7794,8 @@
     },
     "captureSha256": "52d933b16ae852f96f20b5723d987383c0baa9daf47a23d4c53c7cb35dc1b1b4",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 256
+    "rank": 256,
+    "theme": "light"
   },
   {
     "id": "radio-garden",
@@ -7565,7 +7822,8 @@
     },
     "captureSha256": "58e6d516204aa488e2454b4b11958a6bdcb36d9c2a7b2c6554e3624a780b1534",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 257
+    "rank": 257,
+    "theme": "dark"
   },
   {
     "id": "window-swap",
@@ -7592,7 +7850,8 @@
     },
     "captureSha256": "b72cea9d808b3553998c1ff5d381dd8c92250d3473c12093c3115430d63465a8",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 258
+    "rank": 258,
+    "theme": "light"
   },
   {
     "id": "patatap",
@@ -7619,7 +7878,8 @@
     },
     "captureSha256": "c9d8360321f966a253e8120d13c3c73111f5445162a147ff667ab7db6c2fa0ce",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 259
+    "rank": 259,
+    "theme": "light"
   },
   {
     "id": "lusion",
@@ -7648,7 +7908,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "rank": 260,
     "video": "assets/lusion.mp4",
-    "videoSha256": "55be8af354fc14c5ee7a415ffda9b82417048cb5b9873e36012dbb777e52262c"
+    "videoSha256": "55be8af354fc14c5ee7a415ffda9b82417048cb5b9873e36012dbb777e52262c",
+    "theme": "light"
   },
   {
     "id": "bruno-simon",
@@ -7675,7 +7936,8 @@
     },
     "captureSha256": "95df5200e9186e16a6c59523cd86517b59d5bb701fad169b36e06ab2b3772fe3",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 261
+    "rank": 261,
+    "theme": "dark"
   },
   {
     "id": "threejs",
@@ -7702,7 +7964,8 @@
     },
     "captureSha256": "20336b70d3467e98e593c58a2cb329eca09a6acd98f3e6f771af3f1d3a89d3ba",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 262
+    "rank": 262,
+    "theme": "dark"
   },
   {
     "id": "cables-gl",
@@ -7729,7 +7992,8 @@
     },
     "captureSha256": "75777f412c614a81121833fef5d0faad8cd9c1b430dfa8ee22c04e1c24d4a3b0",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 263
+    "rank": 263,
+    "theme": "dark"
   },
   {
     "id": "spacetype",
@@ -7756,7 +8020,8 @@
     },
     "captureSha256": "f79b490e9bf6fb63a79e2d2bf876075d0135788d2550af8676322cd615acaecd",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 264
+    "rank": 264,
+    "theme": "light"
   },
   {
     "id": "github-404",
@@ -7783,7 +8048,8 @@
     },
     "captureSha256": "14c2f974c886cb178a4d89f5c47fd2bb26e6cf6d2c6a33dacc1234d3f22c7982",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 265
+    "rank": 265,
+    "theme": "light"
   },
   {
     "id": "figma-404",
@@ -7810,7 +8076,8 @@
     },
     "captureSha256": "27431b887739705863fb5f18221004bd095bbfe69478a44df9933edeb0689ff1",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 266
+    "rank": 266,
+    "theme": "light"
   },
   {
     "id": "linear-404",
@@ -7837,7 +8104,8 @@
     },
     "captureSha256": "81a7ed5d3e5fb352a658638cd7439aa5e363399b3759aff612e45f55628b814e",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 267
+    "rank": 267,
+    "theme": "light"
   },
   {
     "id": "stripe-404",
@@ -7864,7 +8132,8 @@
     },
     "captureSha256": "7c8beb80330465c34085697bb09a498485e352d11a18fa8743de9d649c1c1e2d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 268
+    "rank": 268,
+    "theme": "light"
   },
   {
     "id": "vercel-404",
@@ -7891,7 +8160,8 @@
     },
     "captureSha256": "92d1525c33766990b7c0fc3dfc2101c4e346453eacbbe7e4ca2536cdfeb780ff",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 269
+    "rank": 269,
+    "theme": "light"
   },
   {
     "id": "dribbble-404",
@@ -7918,7 +8188,8 @@
     },
     "captureSha256": "8767cf1dbd43b5e524285903d7e308952897cd81419d4a07f38a24067526142a",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 270
+    "rank": 270,
+    "theme": "light"
   },
   {
     "id": "pixar-404",
@@ -7945,7 +8216,8 @@
     },
     "captureSha256": "0849e54bdcbc1b0707c8d9d0f30fcf031345b7247a2aeab3f5a559f26412caa4",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 271
+    "rank": 271,
+    "theme": "light"
   },
   {
     "id": "lego-404",
@@ -7972,7 +8244,8 @@
     },
     "captureSha256": "6bf2f6187ae3bd3f011a60819eddbfbb440b946a8a1777b3da7efff35788b56d",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 272
+    "rank": 272,
+    "theme": "dark"
   },
   {
     "id": "readymag-404",
@@ -7999,7 +8272,8 @@
     },
     "captureSha256": "61463879a2d6f2978c12dd1cab9cafe8140db86de99337535f93ff4c954d8f04",
     "captureMethod": "Single-viewport capture at 1440×900.",
-    "rank": 273
+    "rank": 273,
+    "theme": "light"
   },
   {
     "id": "aside",
@@ -8027,7 +8301,8 @@
     },
     "captureSha256": "7d1c2844054694325b53db0344b4693eda4561b05147e3e9b6666055efb5c92b",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 274
+    "rank": 274,
+    "theme": "light"
   },
   {
     "id": "sellbird",
@@ -8055,7 +8330,8 @@
     },
     "captureSha256": "13b47c837bd5f03241c429265c9071b9f83ee91026b03c3f9157cffca91524e1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 275
+    "rank": 275,
+    "theme": "light"
   },
   {
     "id": "supabird",
@@ -8084,7 +8360,8 @@
     },
     "captureSha256": "26e667ad8d14721dfa772d03dc23871062c0a9a58058c375ffaf6ccdf1f3086c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 276
+    "rank": 276,
+    "theme": "light"
   },
   {
     "id": "dddzzz",
@@ -8115,7 +8392,8 @@
     },
     "captureSha256": "1ab4a37f2b750c52f2de127e11b74b50fbabb395760d22efc1278f737bebe3eb",
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
-    "rank": 277
+    "rank": 277,
+    "theme": "light"
   },
   {
     "id": "kairos-artifex",
@@ -8146,7 +8424,8 @@
     },
     "captureSha256": "d8418f5a1612176927153e3658279bff2c6f055061567b39cd30a71e2c4ce5ea",
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
-    "rank": 278
+    "rank": 278,
+    "theme": "dark"
   },
   {
     "id": "linger",
@@ -8175,6 +8454,35 @@
     },
     "captureSha256": "f1fb5cbc9ee9ef5f7d3e8046b14773fdeaa941cb41516cc5ad8bbb072ad56fc6",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 279
+    "rank": 279,
+    "theme": "light"
+  },
+  {
+    "id": "wabi",
+    "name": "Wabi",
+    "url": "https://wabi.ai/",
+    "category": "AI tools",
+    "tags": [
+      "Product-led",
+      "Editorial",
+      "Clean"
+    ],
+    "description": "AI that organizes your life, turning plans, bills, and group threads into one place.",
+    "observation": "Centered serif headline over a stack of phone mockups, closing on a soft blue-to-peach wash.",
+    "image": "assets/wabi.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-06",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Wabi",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "7769ef6a10ba62925a4d94a181748b00812cfb22507db4eaa3953fd5d44b4131",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 280
   }
 ]

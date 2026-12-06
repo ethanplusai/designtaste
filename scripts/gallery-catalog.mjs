@@ -12,6 +12,54 @@ export const CATEGORIES = [
   "Experimental",
   "404 pages",
 ];
+export const THEMES = ["light", "dark"];
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+// Theme is read from the screenshot, not from hand-written tags. The page
+// background is the flat frame around the hero (nav and gutters). A decisive
+// frame wins over photography in the middle; otherwise the whole hero is used.
+export async function classifyTheme(input) {
+  const source = sharp(input, { limitInputPixels: 40000000 });
+  const meta = await source.metadata();
+  if (!meta.width || !meta.height) throw Error("Screenshot could not be read.");
+  const cropH = Math.min(780, meta.height);
+  const { data, info } = await sharp(input, { limitInputPixels: 40000000 })
+    .extract({ left: 0, top: 0, width: meta.width, height: cropH })
+    .resize(100, 64, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const width = info.width;
+  const height = info.height;
+  const channels = info.channels;
+  const frame = [];
+  const all = [];
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      const i = (y * width + x) * channels;
+      const luminance =
+        0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      all.push(luminance);
+      if (
+        y < height * 0.16 ||
+        y > height * 0.88 ||
+        x < width * 0.07 ||
+        x > width * 0.93
+      ) {
+        frame.push(luminance);
+      }
+    }
+  }
+  const frameMedian = median(frame);
+  const heroMedian = median(all);
+  const chosen =
+    frameMedian < 105 || frameMedian > 165 ? frameMedian : heroMedian;
+  return chosen < 128 ? "dark" : "light";
+}
 export function safeWebsite(value) {
   let u;
   try {
@@ -67,6 +115,8 @@ export async function validateSites(sites, root) {
     urls.add(normalized);
     if (!CATEGORIES.includes(s.category))
       throw Error(`${s.id}: unknown category`);
+    if (!THEMES.includes(s.theme))
+      throw Error(`${s.id}: theme must be light or dark`);
     if (
       !Array.isArray(s.tags) ||
       s.tags.length > 8 ||
@@ -117,6 +167,8 @@ export async function validateSites(sites, root) {
       throw Error(`${s.id}: screenshot dimensions do not match`);
     if (createHash("sha256").update(data).digest("hex") !== s.captureSha256)
       throw Error(`${s.id}: screenshot hash does not match`);
+    if ((await classifyTheme(p)) !== s.theme)
+      throw Error(`${s.id}: theme does not match the screenshot`);
     if (s.video !== undefined) {
       if (
         typeof s.video !== "string" ||

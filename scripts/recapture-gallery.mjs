@@ -1,7 +1,7 @@
 import { readFile, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { validateSites } from "./gallery-catalog.mjs";
+import { validateSites, classifyTheme } from "./gallery-catalog.mjs";
 import {
   launchCaptureBrowser,
   captureStitchedWebsite,
@@ -68,6 +68,7 @@ async function worker() {
         await writeFile(join(root, videoRel), result.videoBuffer);
         site.imageDimensions = { width: result.width, height: result.height };
         site.captureSha256 = result.sha256;
+        site.theme = await classifyTheme(result.buffer);
         site.video = videoRel;
         site.videoSha256 = result.videoSha256;
         site.capturedAt = today;
@@ -90,6 +91,7 @@ async function worker() {
         await writeFile(join(root, site.image), result.buffer);
         site.imageDimensions = { width: result.width, height: result.height };
         site.captureSha256 = result.sha256;
+        site.theme = await classifyTheme(result.buffer);
         if (staticMode && site.video) {
           await rm(join(root, site.video), { force: true }).catch(() => {});
           delete site.video;

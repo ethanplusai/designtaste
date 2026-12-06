@@ -73,7 +73,7 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
 
 ## The design-with-taste skill
 
-The MCP gives your agent references. The [design-with-taste skill](https://github.com/ethanplusai/skills/tree/main/plugins/design-with-taste) teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
+The MCP gives your agent references. The [design-with-taste skill](https://github.com/ethanplusai/skills/tree/main/design-with-taste) teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
 
 - **Raises its own bar.** It writes down the obvious version first so it can beat it, names one signature moment before building, and offers a "go further" pass when it's done.
 - **Finds references with you.** It turns what you say into DesignTaste searches, shows you two or three directions as a shareable moodboard, and asks which is closer before building anything big.

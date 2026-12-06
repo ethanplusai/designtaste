@@ -37,7 +37,7 @@ CI runs untrusted PRs with read-only permissions (`contents: read`), no persiste
 
 ## Improving the skill
 
-The `design-with-taste` skill lives in [ethanplusai/skills](https://github.com/ethanplusai/skills/tree/main/plugins/design-with-taste). Open issues and pull requests for it there.
+The `design-with-taste` skill lives in [ethanplusai/skills](https://github.com/ethanplusai/skills/tree/main/design-with-taste). Open issues and pull requests for it there.
 
 ## Corrections & removal
 

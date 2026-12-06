@@ -8484,5 +8484,34 @@
     "captureSha256": "7769ef6a10ba62925a4d94a181748b00812cfb22507db4eaa3953fd5d44b4131",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 280
+  },
+  {
+    "id": "ethanplus",
+    "name": "Ethan+",
+    "url": "https://ethanplus.ai/",
+    "category": "Portfolio",
+    "tags": [
+      "Light",
+      "Editorial",
+      "Product-led",
+      "Grid"
+    ],
+    "description": "Personal site for tools and companies in the agent era, including Sellbird, JARVIS, Anywhere, and DesignTaste.",
+    "observation": "A large editorial greeting leads into two featured project panels, then a dense project grid and a short essay on agents as the next web.",
+    "image": "assets/ethanplus.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-06",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Ethan Rogers",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "a4647060f61fedeb39eaf78f8a7cf046e2cc65d4d49db41591d65d22683c5201",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 281
   }
 ]

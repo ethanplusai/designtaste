@@ -1,0 +1,18 @@
+{
+  "name": "designtaste",
+  "description": "DesignTaste skills and the open DesignTaste MCP for agents that design.",
+  "owner": {
+    "name": "Ethan Rogers",
+    "url": "https://ethanplus.ai"
+  },
+  "plugins": [
+    {
+      "name": "designtaste",
+      "source": "./plugins/designtaste",
+      "description": "The design-with-taste skill plus the DesignTaste MCP: references with you, real sites studied, a higher bar, and visual checks.",
+      "skills": [
+        "./skills/design-with-taste"
+      ]
+    }
+  ]
+}

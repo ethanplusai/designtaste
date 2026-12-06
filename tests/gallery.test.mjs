@@ -706,6 +706,20 @@ test("open MCP server handles initialize, icons, MCP Apps UI, tools, saved lists
   const parsedSearch = JSON.parse(search.result.content[0].text);
   assert.ok(parsedSearch.sites.some((s) => s.id === "anywr"));
 
+  const site = await handleMcpMessage(
+    {
+      jsonrpc: "2.0",
+      id: 24,
+      method: "tools/call",
+      params: { name: "get_site", arguments: { id: "linear" } },
+    },
+    { env: {} },
+  );
+  const siteJson = JSON.parse(site.result.content[0].text);
+  assert.equal(siteJson.id, "linear");
+  assert.ok(siteJson.lesson, "get_site should include the curator lesson");
+  assert.ok(siteJson.caution, "get_site should include the curator caution");
+
   const made = await handleMcpMessage(
     {
       jsonrpc: "2.0",

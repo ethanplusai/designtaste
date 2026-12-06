@@ -71,6 +71,46 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
   <img src="docs/images/mcp-page.png" alt="The designtaste.wtf/mcp/ page showing the zero-auth Streamable HTTP endpoint and one-click setup snippets for Cursor, Claude Desktop, Windsurf, Claude Code and Codex." width="100%">
 </p>
 
+## The design-with-taste skill
+
+The MCP gives your agent references. The skill teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
+
+- **Raises its own bar.** It writes down the obvious version first so it can beat it, names one signature moment before building, and offers a "go further" pass when it's done.
+- **Finds references with you.** It turns what you say into DesignTaste searches, shows you two or three directions as a shareable moodboard, and asks which is closer before building anything big.
+- **Looks at real sites.** It opens references in a browser, scrolls and hovers like a person, and reads the CSS behind the effects it wants to borrow. It takes techniques, never logos or copy.
+- **Checks its work with its eyes.** It screenshots what it built at phone and desktop widths and compares it to the references before calling it done.
+- **Writes your taste down** in a `BRAND.md` or `DESIGN.md` so the next session keeps it.
+
+It isn't a style. Nothing in it makes your site look like DesignTaste; the result should look like yours.
+
+### Install
+
+Any agent (Claude Code, Cursor, Codex, OpenCode and more), with the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ethanplusai/designtaste
+```
+
+Then connect the MCP above if you haven't already.
+
+Claude Code plugin, which installs the skill and connects the MCP in one step:
+
+```sh
+/plugin marketplace add ethanplusai/designtaste
+/plugin install designtaste@designtaste
+```
+
+The skill lives in [`plugins/designtaste/skills/design-with-taste`](plugins/designtaste/skills/design-with-taste/SKILL.md).
+
+### Steering it
+
+Your agent uses the skill on its own whenever it designs something. These phrases push it:
+
+- **"Go further."** It lists bolder ideas and builds the best ones.
+- **"Show me options."** It goes back to references and shows you directions.
+- **"Impress me."** It takes a bigger swing.
+- **"Use my list dt_xxxxxxxx."** It treats your DesignTaste moodboard as the brief.
+
 ## Shareable moodboards, no login
 
 You do not need an account to curate a project brief for your agent or team:

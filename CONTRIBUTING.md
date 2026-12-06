@@ -35,6 +35,10 @@ Keep the gallery fast, static-first, mobile-safe, and progressively enhanced. Pr
 
 CI runs untrusted PRs with read-only permissions (`contents: read`), no persisted checkout credentials, and zero deployment secrets. Never commit tokens or credentials.
 
+## Improving the skill
+
+The `design-with-taste` skill lives in `plugins/designtaste/skills/design-with-taste/`. Keep it about process, not a visual style: nothing in it should push agents toward one look. Keep `SKILL.md` short and put detail in `references/`. `tests/gallery-skills.test.mjs` checks the manifests and links, and `claude plugin validate .` checks the Claude Code packaging if you have Claude Code installed.
+
 ## Corrections & removal
 
 For updates, attribution fixes, or removal requests, email **e@ethanplus.ai** (see [CONTENT_POLICY.md](CONTENT_POLICY.md)).

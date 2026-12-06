@@ -73,7 +73,7 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
 
 ## The design-with-taste skill
 
-The MCP gives your agent references. The skill teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
+The MCP gives your agent references. The [design-with-taste skill](https://github.com/ethanplusai/skills/tree/main/plugins/design-with-taste) teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
 
 - **Raises its own bar.** It writes down the obvious version first so it can beat it, names one signature moment before building, and offers a "go further" pass when it's done.
 - **Finds references with you.** It turns what you say into DesignTaste searches, shows you two or three directions as a shareable moodboard, and asks which is closer before building anything big.
@@ -83,33 +83,20 @@ The MCP gives your agent references. The skill teaches it what to do with them: 
 
 It isn't a style. Nothing in it makes your site look like DesignTaste; the result should look like yours.
 
-### Install
+It lives in [ethanplusai/skills](https://github.com/ethanplusai/skills) with my other skills.
 
-Any agent (Claude Code, Cursor, Codex, OpenCode and more), with the [skills CLI](https://github.com/vercel-labs/skills):
-
-```sh
-npx skills add ethanplusai/designtaste
-```
-
-Then connect the MCP above if you haven't already.
-
-Claude Code plugin, which installs the skill and connects the MCP in one step:
+Any agent:
 
 ```sh
-/plugin marketplace add ethanplusai/designtaste
-/plugin install designtaste@designtaste
+npx skills add ethanplusai/skills --skill design-with-taste
 ```
 
-The skill lives in [`plugins/designtaste/skills/design-with-taste`](plugins/designtaste/skills/design-with-taste/SKILL.md).
+Claude Code, which installs the skill and connects this MCP in one step:
 
-### Steering it
-
-Your agent uses the skill on its own whenever it designs something. These phrases push it:
-
-- **"Go further."** It lists bolder ideas and builds the best ones.
-- **"Show me options."** It goes back to references and shows you directions.
-- **"Impress me."** It takes a bigger swing.
-- **"Use my list dt_xxxxxxxx."** It treats your DesignTaste moodboard as the brief.
+```sh
+/plugin marketplace add ethanplusai/skills
+/plugin install design-with-taste@ethanplus
+```
 
 ## Shareable moodboards, no login
 

@@ -159,6 +159,7 @@ function shell(content, options) {
       <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
       <a href="/?saved=1" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/mcp/" ${options.path === "/mcp/" ? 'aria-current="page"' : ""}>MCP</a>
+      <a href="/skill/" ${options.path === "/skill/" ? 'aria-current="page"' : ""}>Get the skill</a>
       <a href="/about/" ${options.path === "/about/" ? 'aria-current="page"' : ""}>About</a>
     </nav>
     <div class="nav-actions">
@@ -175,6 +176,7 @@ function shell(content, options) {
     <div class="footer-links">
       <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">Open MCP</a>
+      <a href="/skill/">Get the skill</a>
       <a href="/about/">About</a>
       <a href="/submit/" data-open-submit>Submit a site</a>
       <a href="/about/#credits">Credits & removal</a>
@@ -571,6 +573,59 @@ export function info(kind) {
         description:
           "Connect Cursor, Claude Code, Codex, or ChatGPT to designtaste.wtf with our open, zero-auth MCP server and shareable saved list IDs.",
         path: "/mcp/",
+      },
+    );
+  }
+
+  if (kind === "skill") {
+    const installCmd = "npx skills add ethanplusai/designtaste";
+    const claudePlugin = `/plugin marketplace add ethanplusai/designtaste
+/plugin install design-taste@designtaste`;
+    return shell(
+      `<article class="prose skill-page">
+  <p class="eyebrow">Agent skill</p>
+  <h1>Download the skill</h1>
+  <p class="lede">One command installs design-taste for Cursor, Claude Code, Codex, and the other agents on the skills CLI. The agent designs from real reference sites: fonts, colors, type, and layout come from work you can point at.</p>
+
+  <section class="mcp-endpoint-card">
+    <div class="mcp-endpoint-row">
+      <div>
+        <span class="mcp-label">Install</span>
+        <code class="mcp-url">${e(installCmd)}</code>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" data-copy-text="${e(installCmd)}">Copy command</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Claude Code</h2>
+    <p>Claude Code installs the skill and connects the <a href="/mcp/">Open MCP</a> together. Then type <code>/design-taste</code>, or just ask for a design.</p>
+    <div class="code-card">
+      <div class="code-head">
+        <span>Claude Code</span>
+        <button class="btn btn-ghost btn-sm" type="button" data-copy-text="${e(claudePlugin).replace(/\n/g, "&#10;")}">Copy commands</button>
+      </div>
+      <pre><code>${e(claudePlugin)}</code></pre>
+    </div>
+    <p class="quiet">Cursor, Codex, and the rest still need the <a href="/mcp/">Open MCP</a> connected on their own. The style extractor needs Node and Playwright.</p>
+  </section>
+
+  <section>
+    <h2>What the agent does with it</h2>
+    <ul>
+      <li>Searches DesignTaste for sites like yours and checks in with a moodboard before building.</li>
+      <li>Reads a live page for its real fonts, type scale, colors, spacing, and layout.</li>
+      <li>Rebuilds that system with your content, then reshapes the page around your product.</li>
+      <li>Writes a <code>BRAND.md</code> so the next change stays on the same system.</li>
+    </ul>
+    <p>Logos, written copy, photos, and unlicensed fonts stay with their owners.</p>
+  </section>
+</article>`,
+      {
+        title: "Download the design-taste skill — DesignTaste",
+        description:
+          "Install the design-taste skill with npx skills add ethanplusai/designtaste. Agents design from real reference sites instead of generic defaults.",
+        path: "/skill/",
       },
     );
   }

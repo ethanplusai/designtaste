@@ -818,6 +818,25 @@ test("scroll-motion sites expose lazy hover video previews, detail video players
   );
 });
 
+test("the menu links to a skill page with the install command", () => {
+  const home = dom(gallery(sites));
+  const nav = home.window.document.querySelector('nav a[href="/skill/"]');
+  assert.equal(nav.textContent, "Get the skill");
+  home.window.close();
+
+  const page = dom(info("skill"), "https://designtaste.wtf/skill/");
+  const doc = page.window.document;
+  assert.equal(doc.querySelectorAll("h1").length, 1);
+  assert.match(doc.querySelector("h1").textContent, /Download the skill/);
+  assert.match(doc.body.textContent, /npx skills add ethanplusai\/designtaste/);
+  assert.ok(doc.querySelector('[data-copy-text="npx skills add ethanplusai/designtaste"]'));
+  assert.equal(
+    doc.querySelector("link[rel=canonical]").getAttribute("href"),
+    "https://designtaste.wtf/skill/",
+  );
+  page.window.close();
+});
+
 test("Y Combinator page lists directory-matched homepages and leaves unmatched hosts untagged", () => {
   const resend = sites.find((s) => s.id === "resend");
   const linear = sites.find((s) => s.id === "linear");

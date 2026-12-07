@@ -11,9 +11,9 @@
       "description": "Inspiration-led design: pick reference sites, extract their real fonts, colors and layout, rebuild with your content, make it yours, and write the BRAND.md. Connects the DesignTaste MCP.",
       "category": "design",
       "homepage": "https://designtaste.wtf",
-      "source": "./",
+      "source": "./skills",
       "strict": false,
-      "skills": ["./skills/design-taste"],
+      "skills": ["./design-taste"],
       "mcpServers": {
         "designtaste": {
           "type": "http",

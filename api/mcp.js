@@ -168,7 +168,7 @@ const TOOLS = [
     name: "get_site",
     title: "Inspect one website",
     description:
-      "Inspect full details, design observation, tags, similar references, URL, and screenshot links for one DesignTaste website by its id. Set include_image=true to also receive the 640×400 thumbnail image directly as an MCP image block for vision models.",
+      "Inspect full details, design observation, curator lesson and caution notes (when present), tags, similar references, URL, and screenshot links for one DesignTaste website by its id. Set include_image=true to also receive the 640×400 thumbnail image directly as an MCP image block for vision models.",
     inputSchema: {
       type: "object",
       properties: {

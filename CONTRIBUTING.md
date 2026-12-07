@@ -35,6 +35,10 @@ Keep the gallery fast, static-first, mobile-safe, and progressively enhanced. Pr
 
 CI runs untrusted PRs with read-only permissions (`contents: read`), no persisted checkout credentials, and zero deployment secrets. Never commit tokens or credentials.
 
+## Improving the skill
+
+The `design-taste` skill lives in [`skills/design-taste`](skills/design-taste). Keep `SKILL.md` short and put detail in `references/`. Run `npm test` after any change, and `evals/design-taste/run-evals.sh` (needs Claude Code) when you change how the skill behaves.
+
 ## Corrections & removal
 
 For updates, attribution fixes, or removal requests, email **e@ethanplus.ai** (see [CONTENT_POLICY.md](CONTENT_POLICY.md)).

@@ -19,6 +19,8 @@
 
 **Want to browse it live or connect your agent right now? [designtaste.wtf](https://designtaste.wtf) is free, open, and needs no account.**
 
+**Want your agent to design from it?** Install the [design-taste skill](#the-design-taste-skill): `npx skills add ethanplusai/designtaste`, or in Claude Code `/plugin marketplace add ethanplusai/designtaste` then `/plugin install design-taste@designtaste`.
+
 <p align="center">
   <a href="https://designtaste.wtf">
     <img src="docs/images/demo.gif" alt="Browsing designtaste.wtf: dark-studio 4-column grid of curated websites with hover-to-scroll full-page previews, instant category filters, search, and heart saving." width="100%">
@@ -70,6 +72,37 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
 <p align="center">
   <img src="docs/images/mcp-page.png" alt="The designtaste.wtf/mcp/ page showing the zero-auth Streamable HTTP endpoint and one-click setup snippets for Cursor, Claude Desktop, Windsurf, Claude Code and Codex." width="100%">
 </p>
+
+## The design-taste skill
+
+The MCP gives your agent references. The [design-taste skill](skills/design-taste/SKILL.md) makes it design from them. Every font, color, size and layout choice comes from real sites, never from the agent's own defaults. With it installed, your agent:
+
+- **Finds inspiration with you.** It searches DesignTaste for sites like yours, follows what the best of them do (dark or light, serif or sans), and checks in with a moodboard before building.
+- **Pulls a site's real design system.** A script reads the live page in a browser and lists its fonts, type scale, colors, spacing, buttons and section layout.
+- **Clones it, then makes it yours.** It rebuilds the reference with your content and compares the two by the numbers until they match. Then it reshapes the page around what your product actually is.
+- **Takes just the piece you like.** "I like the hero from this" pulls that one section and rebuilds it in your site.
+- **Writes the brand standard.** A `BRAND.md` (and a `/brand` page) so every later change stays on brand.
+
+It never copies a site's logo, copy, photos or unlicensed fonts.
+
+### Install
+
+Claude Code installs the skill and connects this MCP in one step:
+
+```sh
+/plugin marketplace add ethanplusai/designtaste
+/plugin install design-taste@designtaste
+```
+
+Then type `/design-taste`, or just ask for a design.
+
+Codex, Cursor, Gemini CLI, OpenCode and other agents use the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ethanplusai/designtaste
+```
+
+For those agents, also connect the MCP (see [Connect the Open MCP](#connect-the-open-mcp) above). The script that extracts styles needs Node and Playwright.
 
 ## Shareable moodboards, no login
 

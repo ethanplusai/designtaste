@@ -48,6 +48,9 @@ export function formatPublicSite(site) {
     tags: site.tags,
     description: site.description,
     observation: site.observation || site.description,
+    // Curator notes on some sites: the principle worth taking, and how copying it goes wrong.
+    ...(site.lesson ? { lesson: site.lesson } : {}),
+    ...(site.caution ? { caution: site.caution } : {}),
     capturedAt: site.capturedAt,
     credit: site.credit || site.name,
     detailUrl: `${ORIGIN}/sites/${site.id}/`,

@@ -24,9 +24,9 @@ test("the marketplace ships the skill and connects the MCP", () => {
   assert.equal(marketplace.name, "designtaste");
   const plugin = marketplace.plugins.find((p) => p.name === "design-taste");
   assert.ok(plugin, "design-taste plugin is listed");
-  assert.equal(plugin.source, "./");
+  assert.equal(plugin.source, "./skills", "installs only the skills folder, not the site");
   assert.equal(plugin.strict, false);
-  assert.deepEqual(plugin.skills, ["./skills/design-taste"]);
+  assert.deepEqual(plugin.skills, ["./design-taste"]);
   assert.equal(plugin.mcpServers.designtaste.url, "https://designtaste.wtf/api/mcp/");
   assert.equal(plugin.version, undefined, "no version, so installs follow the latest commit");
 });

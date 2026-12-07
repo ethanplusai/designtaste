@@ -212,7 +212,8 @@
     "tags": [
       "Dark",
       "Editorial",
-      "3D"
+      "3D",
+      "YC"
     ],
     "description": "Developer infrastructure with editorial restraint.",
     "observation": "A large serif headline contrasts with a dark technical interface; customer logos, integration marks, and code examples follow.",
@@ -382,7 +383,8 @@
     "tags": [
       "Colorful",
       "Bold",
-      "Photographic"
+      "Photographic",
+      "YC"
     ],
     "description": "Marketing AI with an unusually physical visual world.",
     "observation": "Condensed white display type overlays a colorful room-like scene with purple sculptural objects.",
@@ -484,7 +486,8 @@
     "tags": [
       "Dark",
       "Colorful",
-      "3D"
+      "3D",
+      "YC"
     ],
     "description": "A productivity tool with a strong visual signature.",
     "observation": "Red and blue diagonal forms frame centered white copy and a prominent download action.",
@@ -862,7 +865,8 @@
     "tags": [
       "Light",
       "Colorful",
-      "Illustrative"
+      "Illustrative",
+      "YC"
     ],
     "description": "Product analytics with a playful desktop metaphor.",
     "observation": "Window-like panels, small illustrations and a green background create a busy but recognizable desktop composition.",
@@ -895,7 +899,8 @@
     "tags": [
       "Light",
       "Colorful",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Financial infrastructure with a recognizable color field.",
     "observation": "A sweeping multicolor gradient frames the headline and primary actions, followed by a row of customer marks.",
@@ -929,7 +934,8 @@
     "tags": [
       "Light",
       "Product-led",
-      "Colorful"
+      "Colorful",
+      "YC"
     ],
     "description": "A clinical product with a warmer visual language.",
     "observation": "A blue phone mockup overlaps photographic panels beside a short, left-aligned introduction.",
@@ -1341,7 +1347,8 @@
     "tags": [
       "Light",
       "Photographic",
-      "Minimal"
+      "Minimal",
+      "YC"
     ],
     "description": "Infrastructure placed in a real-world setting.",
     "observation": "A pale green hero pairs a concise left-aligned headline with a large architectural photograph.",
@@ -1783,7 +1790,8 @@
     "tags": [
       "Dark",
       "Minimal",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "A 3D tool organized around an immediate creation prompt.",
     "observation": "Centered white type and a wide prompt field sit above a dark editor preview with restrained accents.",
@@ -2021,7 +2029,8 @@
     "tags": [
       "Dark",
       "Minimal",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "A video agent tool with a compact integration story.",
     "observation": "Centered type and a small download action sit above a row of tool icons and a subtle blue horizon.",
@@ -3079,7 +3088,8 @@
     "tags": [
       "Dark",
       "Product-led",
-      "Minimal"
+      "Minimal",
+      "YC"
     ],
     "description": "A design agent presented as a browsable canvas.",
     "observation": "A narrow explanation column sits beside large dark cells containing interface examples.",
@@ -3146,7 +3156,8 @@
     "tags": [
       "Dark",
       "Colorful",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "A content platform that foregrounds its working interface.",
     "observation": "A large left-aligned headline sits beside layered content-management screens over diagonal blue and amber light.",
@@ -3391,7 +3402,8 @@
     "tags": [
       "Dark",
       "Product-led",
-      "Minimal"
+      "Minimal",
+      "YC"
     ],
     "description": "A product story grounded in the interface.",
     "observation": "A split headline and explanation lead into a large issue-investigation interface on a dark surface.",
@@ -4075,7 +4087,8 @@
     "tags": [
       "Dark",
       "Product-led",
-      "Interactive"
+      "Interactive",
+      "YC"
     ],
     "description": "Open-source backend platform using sharp dark surfaces and interactive feature cards.",
     "observation": "Structured dark bento blocks with restrained emerald highlights and clean code specimens.",
@@ -4159,7 +4172,8 @@
     "tags": [
       "Product-led",
       "Clean",
-      "Interactive"
+      "Interactive",
+      "YC"
     ],
     "description": "Documentation platform showcasing crisp live product frames and restrained accents.",
     "observation": "Clear visual hierarchy that immediately proves how polished customer docs look.",
@@ -4357,7 +4371,8 @@
     "tags": [
       "Editorial",
       "Dark",
-      "Interactive"
+      "Interactive",
+      "YC"
     ],
     "description": "Visual web development platform with high-contrast dark framing and bold display type.",
     "observation": "Crisp interactive canvas previews paired with confident editorial spacing.",
@@ -4413,7 +4428,8 @@
     "tags": [
       "Clean",
       "Motion",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Fast motion design tool for UI animations and product videos.",
     "observation": "Bright, airy product framing where motion samples carry the visual weight.",
@@ -5085,7 +5101,8 @@
     "tags": [
       "Dark",
       "Technical",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Open-source background jobs and long-running AI workflow platform for TypeScript.",
     "observation": "Dense dark-UI telemetry previews paired with disciplined monospace typography.",
@@ -5169,7 +5186,8 @@
     "tags": [
       "Editorial",
       "Playful",
-      "Technical"
+      "Technical",
+      "YC"
     ],
     "description": "Global application platform running containers close to users worldwide.",
     "observation": "Distinctive illustrated editorial charm rare in cloud infrastructure marketing.",
@@ -5253,7 +5271,8 @@
     "tags": [
       "Dark",
       "Playful",
-      "Technical"
+      "Technical",
+      "YC"
     ],
     "description": "Fast all-in-one JavaScript runtime, bundler, test runner, and package manager.",
     "observation": "Playful warm-dark aesthetic letting speed charts and concise code examples lead.",
@@ -5505,7 +5524,8 @@
     "tags": [
       "Minimal",
       "Clean",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Email platform purpose-built for modern SaaS products and engineering teams.",
     "observation": "Clean, uncluttered interface framing with generous whitespace and clear hierarchy.",
@@ -5871,7 +5891,8 @@
     "tags": [
       "Clean",
       "Grid",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Developer platform for building internal software, workflows, and custom apps quickly.",
     "observation": "Utilitarian grid discipline with crisp UI component previews and clear contrast.",
@@ -6123,7 +6144,8 @@
     "tags": [
       "Clean",
       "Grid",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "B2B customer support platform uniting Slack Connect, email, and ticketing.",
     "observation": "Sharp light-mode hairline grids and clear multi-channel UI storytelling.",
@@ -6151,7 +6173,8 @@
     "tags": [
       "Clean",
       "Product-led",
-      "Grid"
+      "Grid",
+      "YC"
     ],
     "description": "All-in-one recruiting, scheduling, and analytics platform for high-growth teams.",
     "observation": "Refined purple-accented light surfaces showcasing dense, legible analytics UI.",
@@ -6291,7 +6314,8 @@
     "tags": [
       "Clean",
       "Editorial",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "In-app subscription and paywall infrastructure powering mobile apps worldwide.",
     "observation": "Distinctive bold color blocking and crisp mobile paywall illustrations.",
@@ -6403,7 +6427,8 @@
     "tags": [
       "Clean",
       "Editorial",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Modern corporate spend management, cards, and treasury platform.",
     "observation": "Architectural spacing and crisp card hardware renders elevate fintech clarity.",
@@ -6431,7 +6456,8 @@
     "tags": [
       "Clean",
       "Editorial",
-      "Grid"
+      "Grid",
+      "YC"
     ],
     "description": "Global payroll, HR, and compliance platform for distributed teams.",
     "observation": "Structured grid modules with warm editorial color shifts and clear iconography.",
@@ -6543,7 +6569,8 @@
     "tags": [
       "Minimal",
       "Monochrome",
-      "Technical"
+      "Technical",
+      "YC"
     ],
     "description": "Cloud API platform for running open-source generative AI models in one line.",
     "observation": "Stark editorial black-and-white layout with crisp model cards and instant code clarity.",
@@ -6935,7 +6962,8 @@
     "tags": [
       "Dark",
       "Technical",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Open-source LLM engineering platform for tracing, prompt management, and evals.",
     "observation": "Clean dark-mode product captures paired with crisp trace-tree diagrams.",
@@ -7075,7 +7103,8 @@
     "tags": [
       "Dark",
       "Hardware",
-      "Product-led"
+      "Product-led",
+      "YC"
     ],
     "description": "Temperature-regulated smart mattress cover engineered for deep sleep recovery.",
     "observation": "High-contrast dark performance aesthetic pairing biometric UI with moody hardware shots.",
@@ -8115,7 +8144,8 @@
     "tags": [
       "Clean",
       "Minimal",
-      "Typography"
+      "Typography",
+      "YC"
     ],
     "description": "Crisp, clear Stripe error page offering fast navigation back to docs and products.",
     "observation": "Measured typography and clean layout make even an error state feel dependable.",
@@ -8284,7 +8314,8 @@
       "Light",
       "Editorial",
       "Gradient",
-      "Playful"
+      "Playful",
+      "YC"
     ],
     "description": "AI-native browser with a calm sky-lit hero, crisp macOS window framing, and clear benchmark storytelling.",
     "observation": "Airy cloud atmosphere and soft pastel feature cards turn dense browser-agent capabilities into an inviting consumer product.",
@@ -8513,5 +8544,656 @@
     "captureSha256": "a4647060f61fedeb39eaf78f8a7cf046e2cc65d4d49db41591d65d22683c5201",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 281
+  },
+  {
+    "id": "datanode",
+    "name": "DataNode",
+    "url": "https://datanodelabs.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Editorial",
+      "Photography"
+    ],
+    "description": "Quantitative models for physical commodity markets.",
+    "observation": "A dotted earth sits in a dark field above the headline “Forecast the physical world,” then a ruled grid of mission copy, satellite stills, and commodity stages.",
+    "image": "assets/datanode.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "DataNode",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "b0830247370066731930b74295042f4678cbf445139214d52bf2681440847481",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 282
+  },
+  {
+    "id": "conifer",
+    "name": "Conifer",
+    "url": "https://www.conifer.build/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Photography",
+      "Editorial"
+    ],
+    "description": "Intelligent decisions for critical AI operations.",
+    "observation": "A black-and-white server-hall photograph carries the headline, with two floating product cards on the right. A white editorial section below explains the decision layer in three panels.",
+    "image": "assets/conifer.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Conifer",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3349
+    },
+    "captureSha256": "bd82f5a0bfbac81ef4c5dbe71c551be919fa4f499f9dc7b8355829c0e743fdea",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 283
+  },
+  {
+    "id": "magma",
+    "name": "Magma",
+    "url": "https://magmahq.ai/",
+    "category": "Developer tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Editorial"
+    ],
+    "description": "Monetize an agent’s logs.",
+    "observation": "A cream page sets a large serif headline beside a short paragraph, then a landscape painting labeled “Logs. Interactions. Mistakes.” A pale product table shows what a source has earned.",
+    "image": "assets/magma.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Magma",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "d933b4a47a84e56143d97e50685f0c397f62ed52dde28137f910dfa9fbb3bb4e",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 284
+  },
+  {
+    "id": "dawn-industries",
+    "name": "Dawn Industries",
+    "url": "https://www.dawnxr.com/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Dark",
+      "Editorial",
+      "Grid"
+    ],
+    "description": "Making robots easy to deploy in factories.",
+    "observation": "A white statement card sits on a dark factory field. Below it, a ruled layout introduces Synthesis, with a four-step row for defining, designing, testing, and deploying a cell.",
+    "image": "assets/dawn-industries.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Dawn Industries",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "fdd76378bc0b1ebd4def55b9603e81e19a51349f52eee9861ac030f34759dfa2",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 285
+  },
+  {
+    "id": "colony",
+    "name": "Colony",
+    "url": "https://colony.tech/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Dark",
+      "3D"
+    ],
+    "description": "Autonomous mapping with long-range drones.",
+    "observation": "Two full-viewport renders: a drone skims a striped terrain model, then another flies at night trailing sensor lines. A thin black nav sits over both scenes.",
+    "image": "assets/colony.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Colony",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 1920
+    },
+    "captureSha256": "de104c5242bd9fa41f50fd99feb7c3c4f85ed566205ca5b1bea61d16f192e903",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 286
+  },
+  {
+    "id": "tesser",
+    "name": "Tesser",
+    "url": "https://tesser.sh/",
+    "category": "Developer tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Product-led"
+    ],
+    "description": "Disposable cloud VMs for development.",
+    "observation": "A dark developer page leads with an install command and two actions, then isometric diagrams for port forwarding, local agents, and an existing setup.",
+    "image": "assets/tesser.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Tesser",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "9797f9a9c1936fad779d95c7281ecbd6ede5abafab2c4a4015333f744bc16429",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 287
+  },
+  {
+    "id": "plyxl",
+    "name": "Plyxl",
+    "url": "https://plyxl.com/",
+    "category": "SaaS",
+    "tags": [
+      "YC",
+      "Light",
+      "Product-led"
+    ],
+    "description": "Custom AI software, built around how a company already runs.",
+    "observation": "A white headline sits over a row of product screens. A before-and-after compares a legacy desktop app with a new scheduling system, then a three-step offer.",
+    "image": "assets/plyxl.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Plyxl",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "dfd2125ab4314b8dca7185cad2f9ea35b0252ba8c82934fbf8ed043bbacbbcdb",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 288
+  },
+  {
+    "id": "gatherhq",
+    "name": "GatherHQ",
+    "url": "https://www.gatherhq.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Editorial",
+      "Photography"
+    ],
+    "description": "Buyer intelligence for marketing teams.",
+    "observation": "Portrait photos ring a centered headline and a question field. Below, a research brief turns survey tables into recommended campaign moves.",
+    "image": "assets/gatherhq.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "GatherHQ",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "a6d5475f6192342cd5da194b65dfb72c2322b28bd0d55847c47066301809433b",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 289
+  },
+  {
+    "id": "aikido-technologies",
+    "name": "Aikido Technologies",
+    "url": "https://www.aikidotechnologies.com/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Dark",
+      "Photography"
+    ],
+    "description": "Offshore datacenters powered by the wind.",
+    "observation": "A seascape of floating turbines carries the headline “Clean marine data centers.” Line drawings and three deployment cards follow on a warm paper background.",
+    "image": "assets/aikido-technologies.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Aikido Technologies",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "4f7bb48ea0fe5fe27faa5a2b2602a2c370f2cf694f3a91c2d8389eab10a07324",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 290
+  },
+  {
+    "id": "maritime",
+    "name": "Maritime",
+    "url": "https://maritime.sh/",
+    "category": "Developer tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Editorial"
+    ],
+    "description": "The managed cloud for AI agents.",
+    "observation": "A pale, paper-textured hero states “The cloud for AI agents,” then three quiet diagrams explain long-running work, memory, and machines that act on their own.",
+    "image": "assets/maritime.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Maritime",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "7568dc52d02b21204acd212da56d4a9a0d49bfff8332af0975e45d15fd21c659",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 291
+  },
+  {
+    "id": "contour",
+    "name": "Contour",
+    "url": "https://contourholdings.ai/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Light",
+      "Editorial"
+    ],
+    "description": "AI for the firms behind America’s buildout.",
+    "observation": "A single viewport: an engraved mountain and its reflection, with the Contour wordmark above and a one-line headline along the bottom edge.",
+    "image": "assets/contour.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Contour",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "00477efc02118daa65270b6e3c827586e9b5a43a9625878fa4dd171b890ff1ca",
+    "captureMethod": "Single-viewport capture at 1440×900.",
+    "rank": 292
+  },
+  {
+    "id": "trepo",
+    "name": "Trepo",
+    "url": "https://hellotrepo.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Photography",
+      "Product-led"
+    ],
+    "description": "A kitchen assistant that keeps the grocery list.",
+    "observation": "A product photo of a small counter device leads into a green serif headline, then phone photographs of a receipt, a kitchen list, and a recipe.",
+    "image": "assets/trepo.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Trepo",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "129d60190dd5abbbea1e8db1e1b2a603ff8d8ded90954f810e2387ea155097ac",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 293
+  },
+  {
+    "id": "ageospatial",
+    "name": "Ageospatial",
+    "url": "https://www.ageospatial.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Product-led"
+    ],
+    "description": "Geospatial AI for properties, land, and infrastructure.",
+    "observation": "A black hero draws the Golden Gate Bridge in red over a terrain mesh. An address-search panel follows, then the bridge returns with inspection callouts.",
+    "image": "assets/ageospatial.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Ageospatial",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "b5252ad2bd43276d15b7d5330d61984bb422e59092e89a7054abbf387b6f4354",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 294
+  },
+  {
+    "id": "spine",
+    "name": "Spine",
+    "url": "https://www.joinspine.ai/",
+    "category": "SaaS",
+    "tags": [
+      "YC",
+      "Light",
+      "Product-led",
+      "Photography"
+    ],
+    "description": "Benefits, payroll, and compliance for startups.",
+    "observation": "A portrait and floating task cards sit beside the headline “Offload your HR & benefits work for free.” A dark band lists benefits, people ops, and compliance.",
+    "image": "assets/spine.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Spine",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "f995907e148fa6a4c7eb1c5a0cbcebc5d8e0e582e5c4a7e30acbb72eb56de105",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 295
+  },
+  {
+    "id": "clean",
+    "name": "Clean",
+    "url": "https://www.tryclean.ai/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Product-led"
+    ],
+    "description": "Know which accounts are about to buy.",
+    "observation": "A dark page opens on a video still, then a dense logo wall and a split section that pairs buyer-window copy with a small product diagram.",
+    "image": "assets/clean.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Clean",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "b01bb09b21747589c78e0500c585f63331725135e494c41ad928808524ffdfa0",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 296
+  },
+  {
+    "id": "routerplus",
+    "name": "RouterPlus",
+    "url": "https://routerplus.com/",
+    "category": "Developer tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Colorful"
+    ],
+    "description": "A marketplace for AI inference.",
+    "observation": "A white card with a blue action sits in a field of dotted routes and model marks. A dark banner announces new models, then a catalog of workload options.",
+    "image": "assets/routerplus.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "RouterPlus",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "fea5d410e9f12b91ed8171d31e14e0ec917e40807ec30ac60a37b3ac7a55cfb7",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 297
+  },
+  {
+    "id": "sinter",
+    "name": "Sinter",
+    "url": "https://www.sinter.systems/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Light",
+      "Photography"
+    ],
+    "description": "Expedited domestic plastics manufacturing.",
+    "observation": "A colorful molecular band caps a light page. The headline and three actions sit above customer marks and a wide photograph of a production cell.",
+    "image": "assets/sinter.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Sinter",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "abb3ffaba5bf18b76df66f674fb2b129e3f3426e4d6356422b8c008b261599bb",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 298
+  },
+  {
+    "id": "opera",
+    "name": "OpEra",
+    "url": "https://operatechnologies.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Product-led"
+    ],
+    "description": "AI optimization for logistics and supply chain operations.",
+    "observation": "A dark logistics photograph frames “Your Operations Conductor.” A results band lists cost, route, and margin figures beside a route diagram.",
+    "image": "assets/opera.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "OpEra",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "7eeed93e34e179fd0f94de67bbe2cc6350a2e30f0144a867561b0c2528f20769",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 299
+  },
+  {
+    "id": "antimattr",
+    "name": "antimattr",
+    "url": "https://www.antimattr.one/",
+    "category": "Product",
+    "tags": [
+      "YC",
+      "Light",
+      "Editorial"
+    ],
+    "description": "A voice-first hardware interface.",
+    "observation": "Line drawings of an earpiece and a fingertip control sit on a gray field, annotated in bracketed captions. A red launch bar runs across the top.",
+    "image": "assets/antimattr.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "antimattr",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "2fed7e6b8bb99a3276f420e41255ae3c45a79550a856aa4cb46a23773ddac29f",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 300
+  },
+  {
+    "id": "native",
+    "name": "Native",
+    "url": "https://native.no/",
+    "category": "SaaS",
+    "tags": [
+      "YC",
+      "Light",
+      "Photography"
+    ],
+    "description": "Marketing that writes and publishes in your voice.",
+    "observation": "A lake photograph backs the headline “Native helps you write blog posts,” with a URL field over the water. A second photo and three cards explain voice, design, and publishing.",
+    "image": "assets/native.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Native",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "b432f7633ba72c97d032106f368e3a5b95812bf1db0f7d1f669ffe21d22fec56",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 301
+  },
+  {
+    "id": "covera",
+    "name": "Covera",
+    "url": "https://www.covera-agents.com/",
+    "category": "SaaS",
+    "tags": [
+      "YC",
+      "Dark",
+      "Product-led"
+    ],
+    "description": "AI quoting for insurance agencies.",
+    "observation": "A deep green page sets a serif headline over two product windows that walk a bakery quote from intake to comparison. A logo row and a client-journey section follow.",
+    "image": "assets/covera.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Covera",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "bedd344b308d8b720647e14cbe31433cf84908534c61027bceeeefaa54b42d4b",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 302
+  },
+  {
+    "id": "dreamscale-labs",
+    "name": "Dreamscale Labs",
+    "url": "https://www.dreamscalelabs.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Light",
+      "Minimal"
+    ],
+    "description": "Real-time cloud for robot training and inference.",
+    "observation": "A dotted blue cloud sits beside “The real-time cloud for physical AI.” Later sections use the same stipple for a loss curve, a robot arm, and a grid of open-weight models.",
+    "image": "assets/dreamscale-labs.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Dreamscale Labs",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "6c8fc2d438a509fc7e64a56be8bfc304fc29fcefa55317a433521e04dc8162b4",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 303
+  },
+  {
+    "id": "primordiant",
+    "name": "Primordiant",
+    "url": "https://www.primordiant.com/",
+    "category": "AI tools",
+    "tags": [
+      "YC",
+      "Dark",
+      "Photography",
+      "Editorial"
+    ],
+    "description": "Robotic experimentalists for the real world.",
+    "observation": "Three full-bleed photographs — stained cells, a solar field, and a neuron — each carry the same headline before the page continues into mission, problem, and method.",
+    "image": "assets/primordiant.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-07",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Primordiant",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "c3976a72d63a77ff83b381fc11a71c1642c3c4fae6394836afea7480a8357ceb",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 304
   }
 ]

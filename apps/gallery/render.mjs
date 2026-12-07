@@ -156,6 +156,7 @@ function shell(content, options) {
     <a class="brand" href="/" aria-label="DesignTaste home">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/" ${options.path === "/" ? 'aria-current="page"' : ""}>Explore</a>
+      <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
       <a href="/?saved=1" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/mcp/" ${options.path === "/mcp/" ? 'aria-current="page"' : ""}>MCP</a>
       <a href="/about/" ${options.path === "/about/" ? 'aria-current="page"' : ""}>About</a>
@@ -172,6 +173,7 @@ function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
+      <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">Open MCP</a>
       <a href="/about/">About</a>
       <a href="/submit/" data-open-submit>Submit a site</a>
@@ -321,6 +323,61 @@ export function gallery(sites, { category = null } = {}) {
         name: category || "DesignTaste website inspiration",
         url: ORIGIN + path,
         description: "An independent curated gallery of website design.",
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: list.length,
+          itemListElement: list.map((x, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: ORIGIN + "/sites/" + x.id + "/",
+            name: x.name,
+          })),
+        },
+      },
+    },
+  );
+}
+
+export function ycDirectory(sites) {
+  const list = sites
+    .filter(
+      (s) => (s.tags || []).includes("YC") && s.category !== "404 pages",
+    )
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+  const path = "/y-combinator/";
+  const light = list.filter((s) => s.theme === "light").length;
+  const dark = list.filter((s) => s.theme === "dark").length;
+
+  return shell(
+    `<section class="yc-landing" aria-label="Y Combinator website inspiration">
+  <header class="yc-hero">
+    <p class="eyebrow yc-eyebrow"><span class="yc-mark" aria-hidden="true">Y</span>Y Combinator</p>
+    <h1>Design inspiration from YC-backed websites</h1>
+    <p class="lede">A curated set of company sites from the Y Combinator directory, chosen for layout, type, and motion. Hover a card to scroll the page, then open the original.</p>
+    <div class="yc-meta">
+      <span class="yc-stat">${list.length} websites</span>
+      <span class="yc-stat">${light} light</span>
+      <span class="yc-stat">${dark} dark</span>
+    </div>
+  </header>
+  <div class="gallery">${list.map((s, i) => card(s, i)).join("")}</div>
+  <div class="end-note">
+    <p>Know a YC site that belongs here?</p>
+    <a class="btn btn-ghost btn-sm" href="/submit/" data-open-submit>${plusIcon}<span>Submit a website</span></a>
+  </div>
+</section>`,
+    {
+      title: "Y Combinator website design inspiration — DesignTaste",
+      description:
+        "Design inspiration from Y Combinator company websites. Hover to scroll full pages, save references, and visit the originals.",
+      path,
+      schema: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Y Combinator website design inspiration",
+        url: ORIGIN + path,
+        description:
+          "A curated collection of Y Combinator company websites selected for design craft.",
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: list.length,

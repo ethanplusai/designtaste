@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
-import { gallery, detail, info, escapeHTML } from "../apps/gallery/render.mjs";
+import { gallery, detail, info, escapeHTML, ycDirectory } from "../apps/gallery/render.mjs";
 import { validateSites, safeWebsite } from "../scripts/gallery-catalog.mjs";
 import {
   handleSubmission,
@@ -816,4 +816,37 @@ test("scroll-motion sites expose lazy hover video previews, detail video players
     ),
     /video hash does not match/,
   );
+});
+
+test("Y Combinator page lists directory-matched homepages and leaves unmatched hosts untagged", () => {
+  const resend = sites.find((s) => s.id === "resend");
+  const linear = sites.find((s) => s.id === "linear");
+  const stripe404 = sites.find((s) => s.id === "stripe-404");
+  assert.ok(resend.tags.includes("YC"));
+  assert.equal(linear.tags.includes("YC"), false);
+  assert.ok(stripe404.tags.includes("YC"));
+
+  const html = ycDirectory(sites);
+  const d = dom(html, "https://designtaste.wtf/y-combinator/");
+  const doc = d.window.document;
+  assert.equal(doc.querySelectorAll("h1").length, 1);
+  assert.match(doc.querySelector("h1").textContent, /YC-backed websites/);
+  assert.equal(
+    doc.querySelector("link[rel=canonical]").getAttribute("href"),
+    "https://designtaste.wtf/y-combinator/",
+  );
+  const ids = [...doc.querySelectorAll(".site-card")].map((c) => c.dataset.id);
+  const expected = sites
+    .filter((s) => s.tags.includes("YC") && s.category !== "404 pages")
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+    .map((s) => s.id);
+  assert.deepEqual(ids, expected);
+  assert.equal(ids.includes("stripe-404"), false);
+  assert.ok(ids.includes("resend"));
+  assert.ok(doc.querySelector('nav a[href="/y-combinator/"][aria-current="page"]'));
+  d.window.close();
+
+  const home = dom(gallery(sites));
+  assert.ok(home.window.document.querySelector('a[href="/y-combinator/"]'));
+  home.window.close();
 });

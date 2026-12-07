@@ -9,6 +9,7 @@ import {
   detail,
   info,
   notFound,
+  ycDirectory,
   ORIGIN,
   slug,
 } from "../apps/gallery/render.mjs";
@@ -67,6 +68,7 @@ await page("", gallery(sites));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
+await page("y-combinator", ycDirectory(sites));
 await writeFile(join(out, "404.html"), notFound());
 const categories = [...new Set(sites.map((x) => x.category))];
 for (const category of categories)
@@ -128,6 +130,7 @@ const paths = [
   "/about/",
   "/submit/",
   "/mcp/",
+  "/y-combinator/",
   ...categories.map((c) => `/categories/${slug(c)}/`),
   ...sites.map((s) => `/sites/${s.id}/`),
 ];
@@ -146,7 +149,7 @@ await writeFile(
 await writeFile(join(out, "catalog.json"), JSON.stringify(sites, null, 2));
 await writeFile(
   join(out, "llms.txt"),
-  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
+  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
 );
 await writeFile(
   join(out, "release.json"),

@@ -4,7 +4,12 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import sharp from "sharp";
-import { CATEGORIES, safeWebsite, validateSites } from "./gallery-catalog.mjs";
+import {
+  CATEGORIES,
+  safeWebsite,
+  validateSites,
+  classifyTheme,
+} from "./gallery-catalog.mjs";
 import {
   launchCaptureBrowser,
   captureStitchedWebsite,
@@ -17,6 +22,8 @@ if (!inputPath) {
 }
 const concIdx = process.argv.indexOf("--concurrency");
 const concurrency = concIdx > -1 ? Number(process.argv[concIdx + 1]) : 6;
+const timeoutIdx = process.argv.indexOf("--timeout");
+const timeoutMs = timeoutIdx > -1 ? Number(process.argv[timeoutIdx + 1]) : 22000;
 
 const candidates = JSON.parse(await readFile(inputPath, "utf8"));
 const root = fileURLToPath(new URL("../apps/gallery/", import.meta.url));
@@ -67,7 +74,7 @@ async function worker() {
       if (existsSync(absImage)) {
         const buf = await readFile(absImage);
         const meta = await sharp(buf).metadata();
-        if (meta.width >= 600 && meta.height >= 400) {
+        if (meta.width >= 1000 && meta.height >= 600) {
           result = {
             width: meta.width,
             height: meta.height,
@@ -84,10 +91,11 @@ async function worker() {
       if (!result) {
         result = await captureStitchedWebsite(browser, parsed.toString(), {
           maxHeight: 4200,
-          timeoutMs: 22000,
+          timeoutMs,
         });
         await writeFile(absImage, result.buffer);
       }
+      const theme = await classifyTheme(absImage);
       added.push({
         id: c.id,
         name: c.name,
@@ -97,6 +105,7 @@ async function worker() {
         description: c.description,
         observation: c.observation,
         image: imageRel,
+        theme,
         capturedAt: today,
         viewport: { width: 1440, height: 900 },
         credit: c.credit || c.name,

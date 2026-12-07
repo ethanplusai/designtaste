@@ -19,6 +19,8 @@
 
 **Want to browse it live or connect your agent right now? [designtaste.wtf](https://designtaste.wtf) is free, open, and needs no account.**
 
+**Want your agent to design from it?** Install the [design-taste skill](#the-design-taste-skill): `npx skills add ethanplusai/designtaste`, or in Claude Code `/plugin marketplace add ethanplusai/designtaste` then `/plugin install design-taste@designtaste`.
+
 <p align="center">
   <a href="https://designtaste.wtf">
     <img src="docs/images/demo.gif" alt="Browsing designtaste.wtf: dark-studio 4-column grid of curated websites with hover-to-scroll full-page previews, instant category filters, search, and heart saving." width="100%">
@@ -71,32 +73,36 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
   <img src="docs/images/mcp-page.png" alt="The designtaste.wtf/mcp/ page showing the zero-auth Streamable HTTP endpoint and one-click setup snippets for Cursor, Claude Desktop, Windsurf, Claude Code and Codex." width="100%">
 </p>
 
-## The design-with-taste skill
+## The design-taste skill
 
-The MCP gives your agent references. The [design-with-taste skill](https://github.com/ethanplusai/skills/tree/main/design-with-taste) teaches it what to do with them: the process a good designer follows, written for agents. With it installed, your agent:
+The MCP gives your agent references. The [design-taste skill](skills/design-taste/SKILL.md) makes it design from them. Every font, color, size and layout choice comes from real sites, never from the agent's own defaults. With it installed, your agent:
 
-- **Raises its own bar.** It writes down the obvious version first so it can beat it, names one signature moment before building, and offers a "go further" pass when it's done.
-- **Finds references with you.** It turns what you say into DesignTaste searches, shows you two or three directions as a shareable moodboard, and asks which is closer before building anything big.
-- **Looks at real sites.** It opens references in a browser, scrolls and hovers like a person, and reads the CSS behind the effects it wants to borrow. It takes techniques, never logos or copy.
-- **Checks its work with its eyes.** It screenshots what it built at phone and desktop widths and compares it to the references before calling it done.
-- **Writes your taste down** in a `BRAND.md` or `DESIGN.md` so the next session keeps it.
+- **Finds inspiration with you.** It searches DesignTaste for sites like yours, follows what the best of them do (dark or light, serif or sans), and checks in with a moodboard before building.
+- **Pulls a site's real design system.** A script reads the live page in a browser and lists its fonts, type scale, colors, spacing, buttons and section layout.
+- **Clones it, then makes it yours.** It rebuilds the reference with your content and compares the two by the numbers until they match. Then it reshapes the page around what your product actually is.
+- **Takes just the piece you like.** "I like the hero from this" pulls that one section and rebuilds it in your site.
+- **Writes the brand standard.** A `BRAND.md` (and a `/brand` page) so every later change stays on brand.
 
-It isn't a style. Nothing in it makes your site look like DesignTaste; the result should look like yours.
+It never copies a site's logo, copy, photos or unlicensed fonts.
 
-It lives in [ethanplusai/skills](https://github.com/ethanplusai/skills) with my other skills.
+### Install
 
-Any agent:
-
-```sh
-npx skills add ethanplusai/skills --skill design-with-taste
-```
-
-Claude Code, which installs the skill and connects this MCP in one step:
+Claude Code installs the skill and connects this MCP in one step:
 
 ```sh
-/plugin marketplace add ethanplusai/skills
-/plugin install design-with-taste@ethanplus
+/plugin marketplace add ethanplusai/designtaste
+/plugin install design-taste@designtaste
 ```
+
+Then type `/design-taste`, or just ask for a design.
+
+Codex, Cursor, Gemini CLI, OpenCode and other agents use the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ethanplusai/designtaste
+```
+
+For those agents, also connect the MCP (see [Connect the Open MCP](#connect-the-open-mcp) above). The script that extracts styles needs Node and Playwright.
 
 ## Shareable moodboards, no login
 

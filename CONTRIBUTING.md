@@ -37,7 +37,7 @@ CI runs untrusted PRs with read-only permissions (`contents: read`), no persiste
 
 ## Improving the skill
 
-The `design-with-taste` skill lives in [ethanplusai/skills](https://github.com/ethanplusai/skills/tree/main/design-with-taste). Open issues and pull requests for it there.
+The `design-taste` skill lives in [`skills/design-taste`](skills/design-taste). Keep `SKILL.md` short and put detail in `references/`. Run `npm test` after any change, and `evals/design-taste/run-evals.sh` (needs Claude Code) when you change how the skill behaves.
 
 ## Corrections & removal
 

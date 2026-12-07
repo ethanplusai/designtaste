@@ -3,10 +3,10 @@
   DesignTaste
 </h1>
 
-<p align="center"><strong>Curated website design inspiration for humans and the agents that build for them.</strong></p>
+<p align="center"><strong>Your agent designs from real inspiration, not from its own defaults.</strong></p>
 
 <p align="center">
-274+ hand-picked websites in a fast, dark-studio gallery — paired with an open, zero-auth MCP server and shareable moodboard IDs so Cursor, Claude Code, Codex and ChatGPT can inspect real visual references while they build.
+DesignTaste is two things: the <b>design-taste skill</b>, which makes Claude Code, Codex, Cursor and other agents design the way good designers do, by starting from real websites; and the <b>inspiration library</b> it draws from, 274+ hand-picked sites in an open gallery and MCP server.
 </p>
 
 <p align="center">
@@ -17,9 +17,62 @@
   <a href="https://github.com/ethanplusai/designtaste/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ethanplusai/designtaste?style=flat&logo=github&label=stars&color=18181b&cacheSeconds=3600"></a>
 </p>
 
-**Want to browse it live or connect your agent right now? [designtaste.wtf](https://designtaste.wtf) is free, open, and needs no account.**
+```sh
+npx skills add ethanplusai/designtaste
+```
 
-**Want your agent to design from it?** Install the [design-taste skill](#the-design-taste-skill): `npx skills add ethanplusai/designtaste`, or in Claude Code `/plugin marketplace add ethanplusai/designtaste` then `/plugin install design-taste@designtaste`.
+Or in Claude Code: `/plugin marketplace add ethanplusai/designtaste`, then `/plugin install design-taste@designtaste`. Then ask for a design, or type `/design-taste`.
+
+## The design-taste skill
+
+### Why inspiration
+
+Ask an agent to design a page and it designs from memory: an average of every site it has seen. That is why AI-made sites all look alike, with the same font, the same purple gradient and the same centered hero. Telling it "make it modern" or "make it clean" doesn't help, because adjectives just point back at that average.
+
+Designers with taste don't work from a blank page. They collect work they admire, study exactly how it is built, get close to it, and then make it their own.
+
+The design-taste skill makes your agent work the same way. **Every design decision comes from a real reference.** That covers light or dark, fonts, colors, type sizes, spacing, radii, buttons, imagery and layout. If the agent can't point to the site a value came from, it doesn't use it. The result is a page built on a design that already works, not on the agent's guess about what good looks like.
+
+### How it works
+
+1. **Find the inspiration.** The agent searches the DesignTaste library for the best sites of your kind and follows what they do. If the strongest sites in your category are dark with a serif, yours probably should be too. It picks one site as the anchor for the whole system, names any pieces it borrows from others, and shows you the moodboard before it builds.
+2. **Pull the real design system.** A script opens the anchor in a browser and reads its actual fonts, type scale, colors, spacing, buttons and section layout. These are exact values, not impressions.
+3. **Clone it.** The agent rebuilds the anchor with your content, then measures its build against the original and fixes the gaps until the two match.
+4. **Make it yours.** Now it reshapes the page around what your product actually is: your story, your product as the imagery, and one moment that only your site has. Swap the names and nobody should mistake one for the other.
+5. **Write the brand standard.** A `BRAND.md` (served at `/brand.md`) and a `/brand` page record every rule and where it came from, so later changes stay on brand.
+
+### What you can ask
+
+- "Redesign my homepage. Find the inspiration yourself."
+- "Make it look like linear.app."
+- "I like the hero from stripe.com. Put that on my pricing page."
+- "Use my DesignTaste list dt_k8x4m2p9."
+- "Closer." (another compare pass) or "Go further." (the agent's best next ideas)
+
+Taking just one piece works as well as a whole page: the script can pull a single section from a site and the agent rebuilds it to fit yours.
+
+The skill borrows design systems, not content. It never copies a site's logo, copy, photos or unlicensed fonts.
+
+### Install
+
+Claude Code installs the skill and connects the DesignTaste MCP in one step:
+
+```sh
+/plugin marketplace add ethanplusai/designtaste
+/plugin install design-taste@designtaste
+```
+
+Codex, Cursor, Gemini CLI, OpenCode and other agents use the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ethanplusai/designtaste
+```
+
+For those agents, also [connect the MCP](#connect-the-open-mcp). The style extraction script needs Node and Playwright. Read the skill itself in [skills/design-taste/SKILL.md](skills/design-taste/SKILL.md).
+
+## The inspiration library
+
+The skill is only as good as its references. DesignTaste is a curated library of 274+ standout websites across 8 categories, picked for their layout, type and restraint. Browse it yourself at **[designtaste.wtf](https://designtaste.wtf)** (free, no account), and your agent reads the same library through an open MCP server, so you both look at the same references.
 
 <p align="center">
   <a href="https://designtaste.wtf">
@@ -27,11 +80,7 @@
   </a>
 </p>
 
-## Why it exists
-
-Coding agents can write clean code, but ask them to design a landing page from a blank prompt and you usually get the same generic SaaS template. Describing taste in adjectives rarely works; showing three real websites that nail the layout, pacing and restraint works immediately.
-
-DesignTaste keeps a curated library of 274+ standout websites across 8 categories — and exposes the entire library over an **open remote MCP server** so you and your agent look at the same references:
+The MCP works on its own too, without the skill:
 
 > Search DesignTaste for dark developer tool landing pages with clean typography.
 >
@@ -39,11 +88,11 @@ DesignTaste keeps a curated library of 274+ standout websites across 8 categorie
 >
 > Inspect Linear and Stripe on DesignTaste with their thumbnails and break down their layout hierarchy before writing CSS.
 
-## Connect the Open MCP
+### Connect the Open MCP
 
 No account, no API key, and nothing to install locally. Point any MCP client at `https://designtaste.wtf/api/mcp/`.
 
-### Cursor / Claude Desktop / Windsurf
+#### Cursor / Claude Desktop / Windsurf
 
 ```json
 {
@@ -55,13 +104,13 @@ No account, no API key, and nothing to install locally. Point any MCP client at 
 }
 ```
 
-### Claude Code CLI
+#### Claude Code CLI
 
 ```sh
 claude mcp add --transport http designtaste https://designtaste.wtf/api/mcp/
 ```
 
-### Codex CLI
+#### Codex CLI
 
 ```sh
 codex mcp add designtaste --url https://designtaste.wtf/api/mcp/
@@ -73,37 +122,6 @@ Full setup instructions and live tool docs are also hosted at **[designtaste.wtf
   <img src="docs/images/mcp-page.png" alt="The designtaste.wtf/mcp/ page showing the zero-auth Streamable HTTP endpoint and one-click setup snippets for Cursor, Claude Desktop, Windsurf, Claude Code and Codex." width="100%">
 </p>
 
-## The design-taste skill
-
-The MCP gives your agent references. The [design-taste skill](skills/design-taste/SKILL.md) makes it design from them. Every font, color, size and layout choice comes from real sites, never from the agent's own defaults. With it installed, your agent:
-
-- **Finds inspiration with you.** It searches DesignTaste for sites like yours, follows what the best of them do (dark or light, serif or sans), and checks in with a moodboard before building.
-- **Pulls a site's real design system.** A script reads the live page in a browser and lists its fonts, type scale, colors, spacing, buttons and section layout.
-- **Clones it, then makes it yours.** It rebuilds the reference with your content and compares the two by the numbers until they match. Then it reshapes the page around what your product actually is.
-- **Takes just the piece you like.** "I like the hero from this" pulls that one section and rebuilds it in your site.
-- **Writes the brand standard.** A `BRAND.md` (and a `/brand` page) so every later change stays on brand.
-
-It never copies a site's logo, copy, photos or unlicensed fonts.
-
-### Install
-
-Claude Code installs the skill and connects this MCP in one step:
-
-```sh
-/plugin marketplace add ethanplusai/designtaste
-/plugin install design-taste@designtaste
-```
-
-Then type `/design-taste`, or just ask for a design.
-
-Codex, Cursor, Gemini CLI, OpenCode and other agents use the [skills CLI](https://github.com/vercel-labs/skills):
-
-```sh
-npx skills add ethanplusai/designtaste
-```
-
-For those agents, also connect the MCP (see [Connect the Open MCP](#connect-the-open-mcp) above). The script that extracts styles needs Node and Playwright.
-
 ## Shareable moodboards, no login
 
 You do not need an account to curate a project brief for your agent or team:
@@ -112,7 +130,7 @@ You do not need an account to curate a project brief for your agent or team:
 2. Open **Saved** and click **Create share ID** (with an optional title).
 3. Copy the short ID (`dt_xxxxxxxx`), the clickable link (`https://designtaste.wtf/?list=dt_xxxxxxxx`), or the one-click agent prompt.
 
-Your agent can call `get_saved_list` with `include_images: true` to inspect the editorial notes **and** receive the actual screenshot thumbnails inline as MCP image blocks — or call `create_saved_list` itself to assemble a shortlist and hand you back a link you can review in the browser.
+Your agent can call `get_saved_list` with `include_images: true` to inspect the editorial notes **and** receive the actual screenshot thumbnails inline as MCP image blocks, or call `create_saved_list` itself to assemble a shortlist and hand you back a link you can review in the browser.
 
 ## Available MCP tools (with interactive in-chat UI)
 
@@ -126,7 +144,7 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | --- | --- |
 | `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
 | `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
-| `get_site` | Inspect editorial notes, similar references, tags and URL — pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
+| `get_site` | Inspect editorial notes, similar references, tags and URL. Pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
 | `find_similar_sites` | Match visually similar websites from a reference site ID (e.g. `linear`) or style tags and category. |
 | `discover_random` | Pull a fresh random set of curated sites (optionally by category or tag) with a live **Shuffle** button. |
 | `list_categories` | Explore all 8 design categories with counts, preview thumbnails, and clickable top visual tags. |
@@ -141,7 +159,7 @@ The server also exposes the `ui://designtaste/app.html` MCP App resource, data r
 - **Straight to the websites.** Compact sticky glass pill header, category filter rail, keyboard search (`/`), and a dense grid with zero fluff above the fold.
 - **Full-page hover-to-scroll previews.** 238 of 274 entries carry stitched full-page captures that smoothly pan on desktop hover (`Pause scroll` and `prefers-reduced-motion` are honored).
 - **Mobile-first memory discipline.** Responsive `<picture>` serves tiny `640×400` thumbnails on touch devices with 36-card progressive batching so iOS Safari stays fast and crash-free.
-- **Favorite-weighted ranking without vanity metrics.** Hearts sync anonymously to Upstash Redis so standout sites rise naturally under the default `Popular` sort — without ever cluttering cards with counts.
+- **Favorite-weighted ranking without vanity metrics.** Hearts sync anonymously to Upstash Redis so standout sites rise naturally under the default `Popular` sort, without ever cluttering cards with counts.
 - **Frictionless submissions.** Drop any public HTTPS URL via the in-app **Submit** modal, `/submit/`, or MCP `submit_site`.
 
 ## Run locally
@@ -177,9 +195,9 @@ npm run site:capture -- \
 
 Other curator utilities:
 
-- `npm run site:from-issue -- <issue-number>` — read a `submission` GitHub issue via `gh`, capture the site, and append it to `apps/gallery/sites.json`.
-- `npm run site:recapture` — upgrade viewport-only captures in `apps/gallery/sites.json` to tall stitched screenshots (`--all` refreshes every site).
-- `npm run site:add -- --help` — add an entry from an existing local screenshot without launching a browser.
+- `npm run site:from-issue -- <issue-number>`: read a `submission` GitHub issue via `gh`, capture the site, and append it to `apps/gallery/sites.json`.
+- `npm run site:recapture`: upgrade viewport-only captures in `apps/gallery/sites.json` to tall stitched screenshots (`--all` refreshes every site).
+- `npm run site:add -- --help`: add an entry from an existing local screenshot without launching a browser.
 
 ## Self-hosting & environment variables
 
@@ -194,4 +212,4 @@ The static gallery builds cleanly anywhere (`npm run build` outputs `apps/galler
 
 - **Safe by design.** The MCP server only reads public catalog metadata and validated public list IDs. `include_image` only fetches catalog thumbnails from `designtaste.wtf/images/<validated-id>-thumb.jpg` (zero SSRF surface). Writes are validated against catalog IDs or public HTTPS URLs and rate-limited per IP. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 - **Content & attribution.** Website designs, screenshots, names, logos and trademarks remain the property of their respective creators. See [CONTENT_POLICY.md](CONTENT_POLICY.md) or email **e@ethanplus.ai** for corrections or removal requests.
-- **License.** Original DesignTaste code and documentation are **[MIT licensed](LICENSE)**. Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **License.** Original DesignTaste code and documentation are **[MIT licensed](LICENSE)**. Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

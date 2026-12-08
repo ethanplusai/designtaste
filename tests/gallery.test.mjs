@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
-import { gallery, detail, info, escapeHTML, ycDirectory } from "../apps/gallery/render.mjs";
+import { gallery, detail, info, escapeHTML, ycDirectory, formatRepoStars, setRepoStars } from "../apps/gallery/render.mjs";
 import { validateSites, safeWebsite } from "../scripts/gallery-catalog.mjs";
 import {
   handleSubmission,
@@ -816,6 +816,36 @@ test("scroll-motion sites expose lazy hover video previews, detail video players
     ),
     /video hash does not match/,
   );
+});
+
+test("the github menu shows the repository star count", () => {
+  assert.equal(formatRepoStars(217), "217");
+  assert.equal(formatRepoStars(1204), "1.2k");
+  assert.equal(formatRepoStars(1000), "1k");
+  assert.equal(formatRepoStars(-1), "");
+
+  setRepoStars(217);
+  try {
+    const home = dom(gallery(sites));
+    const link = home.window.document.querySelector("a.nav-github");
+    assert.equal(link.getAttribute("href"), "https://github.com/ethanplusai/designtaste");
+    assert.equal(
+      link.getAttribute("aria-label"),
+      "DesignTaste on GitHub, 217 stars (opens in a new tab)",
+    );
+    assert.equal(link.querySelector(".nav-github-count").textContent, "217");
+    home.window.close();
+  } finally {
+    setRepoStars(null);
+  }
+
+  const plain = dom(gallery(sites));
+  assert.equal(plain.window.document.querySelector(".nav-github-count"), null);
+  assert.match(
+    plain.window.document.querySelector("a.nav-github").getAttribute("aria-label"),
+    /^DesignTaste on GitHub \(opens in a new tab\)$/,
+  );
+  plain.window.close();
 });
 
 test("the menu links to a skill page with the install command", () => {

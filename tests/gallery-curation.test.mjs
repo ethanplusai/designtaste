@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PENDING_SUBMISSIONS_HASH } from "../api/submit.js";
+import { handleSubmission, PENDING_SUBMISSIONS_HASH } from "../api/submit.js";
 import {
+  DECISIONS_HASH,
   DISMISSED_SUBMISSIONS_HASH,
   authorizeCurator,
   decideCuration,
@@ -19,8 +20,9 @@ function memoryRedis(seed = {}) {
   const hashes = {
     [PENDING_SUBMISSIONS_HASH]: new Map(Object.entries(seed.pending || {})),
     [DISMISSED_SUBMISSIONS_HASH]: new Map(Object.entries(seed.dismissed || {})),
+    [DECISIONS_HASH]: new Map(Object.entries(seed.decisions || {})),
   };
-  return async (_url, init) => {
+  const fetchImpl = async (_url, init) => {
     const commands = JSON.parse(init.body);
     const results = commands.map(([op, key, field, value]) => {
       const hash = hashes[key] || new Map();
@@ -31,6 +33,7 @@ function memoryRedis(seed = {}) {
         return { result: flat };
       }
       if (op === "HGET") return { result: hash.get(field) ?? null };
+      if (op === "HLEN") return { result: hash.size };
       if (op === "HSET") {
         hash.set(field, value);
         return { result: 1 };
@@ -43,6 +46,8 @@ function memoryRedis(seed = {}) {
     });
     return { ok: true, json: async () => results };
   };
+  fetchImpl.hashes = hashes;
+  return fetchImpl;
 }
 
 const sample = {
@@ -68,7 +73,10 @@ test("the inbox lists pending sites and hides ones already kept", async () => {
   const fetchImpl = memoryRedis({
     pending: {
       "example.com": JSON.stringify(sample),
-      "kept.com": JSON.stringify({ ...sample, id: "sub_kept1234", normalizedUrl: "kept.com", host: "kept.com", name: "Kept", status: "approved", votes: 1, submittedAt: "2026-12-06T12:00:00.000Z" }),
+      "kept.com": JSON.stringify({ ...sample, id: "sub_kept1234", normalizedUrl: "kept.com", host: "kept.com", name: "Kept", votes: 1, submittedAt: "2026-12-06T12:00:00.000Z" }),
+    },
+    decisions: {
+      "kept.com": JSON.stringify({ id: "sub_kept1234", status: "approved", decidedAt: "2026-12-06T18:00:00.000Z" }),
     },
   });
   const pending = await listCuration("pending", { env, fetchImpl });
@@ -99,6 +107,43 @@ test("approve keeps a submission in the queue and dismiss removes it", async () 
   assert.equal(reopened.body.submission.status, "pending");
   const back = await listCuration("pending", { env, fetchImpl });
   assert.equal(back.body.submissions[0].note, "A quiet homepage.");
+});
+
+test("an anonymous resubmit cannot clear a keep", async () => {
+  const fetchImpl = memoryRedis({
+    pending: {
+      "vote-keep-check.example": JSON.stringify({
+        ...sample,
+        id: "sub_vote1234",
+        url: "https://vote-keep-check.example/",
+        normalizedUrl: "vote-keep-check.example",
+        host: "vote-keep-check.example",
+        name: "Vote Keep",
+      }),
+    },
+  });
+  const approved = await decideCuration("sub_vote1234", "approve", { env, fetchImpl });
+  assert.equal(approved.status, 200);
+
+  const voted = await handleSubmission(
+    { url: "https://vote-keep-check.example/" },
+    { token: "", env, fetchImpl, skipRateLimit: true },
+  );
+  assert.equal(voted.status, 200);
+  assert.equal(voted.body.duplicate, true);
+  assert.equal(voted.body.votes, 3);
+
+  const kept = await listCuration("approved", { env, fetchImpl });
+  const pending = await listCuration("pending", { env, fetchImpl });
+  assert.deepEqual(kept.body.submissions.map((item) => item.id), ["sub_vote1234"]);
+  assert.equal(pending.body.submissions.length, 0);
+
+  const record = JSON.parse(fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].get("vote-keep-check.example"));
+  delete record.status;
+  delete record.decidedAt;
+  fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].set("vote-keep-check.example", JSON.stringify(record));
+  const stillKept = await listCuration("approved", { env, fetchImpl });
+  assert.equal(stillKept.body.submissions[0].id, "sub_vote1234");
 });
 
 test("unknown ids and a missing store fail closed", async () => {

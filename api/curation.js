@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { PENDING_SUBMISSIONS_HASH } from "./submit.js";
 
 export const DISMISSED_SUBMISSIONS_HASH = "designtaste:submissions:dismissed";
+// Moderation lives apart from the submission record. Anonymous resubmits rewrite that record to add a vote.
+export const DECISIONS_HASH = "designtaste:submissions:decisions";
 const TOKEN_ENV = "DESIGN_TASTE_CURATOR_TOKEN";
 
 function redisConfig(env) {
@@ -88,6 +90,16 @@ async function readHash(redis, key, fetchImpl) {
     .filter(Boolean);
 }
 
+async function decisionFields(redis, fetchImpl) {
+  const [raw] = await redisPipeline([["HGETALL", DECISIONS_HASH]], redis, fetchImpl);
+  const kept = new Set();
+  for (const [field, value] of pairs(raw)) {
+    const decision = parseRecord(field, value);
+    if (decision?.status === "approved") kept.add(field);
+  }
+  return kept;
+}
+
 export async function listCuration(status, { env = process.env, fetchImpl = fetch } = {}) {
   const redis = redisConfig(env);
   if (!redis) {
@@ -101,9 +113,12 @@ export async function listCuration(status, { env = process.env, fetchImpl = fetc
       body: { ok: true, status: wanted, submissions: sortItems(rows.map((row) => publicSubmission(row, "dismissed"))) },
     };
   }
-  const rows = await readHash(redis, PENDING_SUBMISSIONS_HASH, fetchImpl);
+  const [rows, kept] = await Promise.all([
+    readHash(redis, PENDING_SUBMISSIONS_HASH, fetchImpl),
+    decisionFields(redis, fetchImpl),
+  ]);
   const filtered = rows.filter((row) =>
-    wanted === "approved" ? row.status === "approved" : row.status !== "approved",
+    wanted === "approved" ? kept.has(row.normalizedUrl) : !kept.has(row.normalizedUrl),
   );
   return {
     status: 200,
@@ -149,6 +164,7 @@ export async function decideCuration(id, action, { env = process.env, fetchImpl 
         [
           ["HSET", PENDING_SUBMISSIONS_HASH, record.normalizedUrl, JSON.stringify(record)],
           ["HDEL", DISMISSED_SUBMISSIONS_HASH, id],
+          ["HDEL", DECISIONS_HASH, record.normalizedUrl],
         ],
         redis,
         fetchImpl,
@@ -157,13 +173,7 @@ export async function decideCuration(id, action, { env = process.env, fetchImpl 
     }
     const pending = await findPending(redis, id, fetchImpl);
     if (!pending) return { status: 404, body: { ok: false, message: "Submission not found." } };
-    delete pending.record.status;
-    delete pending.record.decidedAt;
-    await redisPipeline(
-      [["HSET", PENDING_SUBMISSIONS_HASH, pending.field, JSON.stringify(pending.record)]],
-      redis,
-      fetchImpl,
-    );
+    await redisPipeline([["HDEL", DECISIONS_HASH, pending.field]], redis, fetchImpl);
     return { status: 200, body: { ok: true, submission: publicSubmission(pending.record, "pending") } };
   }
 
@@ -171,10 +181,17 @@ export async function decideCuration(id, action, { env = process.env, fetchImpl 
   if (!pending) return { status: 404, body: { ok: false, message: "Submission not found." } };
 
   if (action === "approve") {
-    pending.record.status = "approved";
-    pending.record.decidedAt = new Date().toISOString();
     await redisPipeline(
-      [["HSET", PENDING_SUBMISSIONS_HASH, pending.field, JSON.stringify(pending.record)]],
+      [[
+        "HSET",
+        DECISIONS_HASH,
+        pending.field,
+        JSON.stringify({
+          id: pending.record.id,
+          status: "approved",
+          decidedAt: new Date().toISOString(),
+        }),
+      ]],
       redis,
       fetchImpl,
     );
@@ -187,6 +204,7 @@ export async function decideCuration(id, action, { env = process.env, fetchImpl 
     [
       ["HSET", DISMISSED_SUBMISSIONS_HASH, id, JSON.stringify(pending.record)],
       ["HDEL", PENDING_SUBMISSIONS_HASH, pending.field],
+      ["HDEL", DECISIONS_HASH, pending.field],
     ],
     redis,
     fetchImpl,

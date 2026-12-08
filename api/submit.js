@@ -297,6 +297,14 @@ async function queueSubmissionInRedis(sub, redis, { fetchImpl = fetch } = {}) {
       submittedAt: existing.submittedAt || new Date().toISOString(),
       lastVotedAt: new Date().toISOString(),
     };
+    // A resubmit only adds a vote. Keep and dismiss live in a separate hash, and any
+    // moderation fields already on this record stay put.
+    if (existing.status === "approved" || existing.status === "dismissed") {
+      updated.status = existing.status;
+    }
+    if (typeof existing.decidedAt === "string" && existing.decidedAt) {
+      updated.decidedAt = existing.decidedAt;
+    }
     await fetchImpl(`${redis.url}/pipeline`, {
       method: "POST",
       headers,

@@ -12,8 +12,25 @@ import {
   ycDirectory,
   ORIGIN,
   slug,
+  setRepoStars,
 } from "../apps/gallery/render.mjs";
 import { validateSites } from "./gallery-catalog.mjs";
+
+async function loadRepoStars() {
+  try {
+    const res = await fetch("https://api.github.com/repos/ethanplusai/designtaste", {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": "designtaste-gallery",
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Number.isInteger(data?.stargazers_count) ? data.stargazers_count : null;
+  } catch {
+    return null;
+  }
+}
 
 const root = fileURLToPath(new URL("../apps/gallery/", import.meta.url)),
   out = join(root, "out");
@@ -63,6 +80,8 @@ async function page(path, html) {
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, "index.html"), html);
 }
+
+setRepoStars(await loadRepoStars());
 
 await page("", gallery(sites));
 await page("about", info("about"));

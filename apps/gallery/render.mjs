@@ -57,6 +57,27 @@ const playIcon = `<svg class="play-svg" viewBox="0 0 12 12" fill="currentColor" 
 
 const githubIcon = `<svg class="gh-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
 
+let repoStars = null;
+
+export function setRepoStars(count) {
+  repoStars = Number.isInteger(count) && count >= 0 ? count : null;
+}
+
+export function formatRepoStars(count) {
+  if (!Number.isInteger(count) || count < 0) return "";
+  if (count < 1000) return String(count);
+  const compact = count < 10000 ? count / 1000 : Math.round(count / 100) / 10;
+  return `${compact.toFixed(1).replace(/\.0$/, "")}k`;
+}
+
+function githubLink() {
+  const count = formatRepoStars(repoStars);
+  const label = count
+    ? `DesignTaste on GitHub, ${repoStars.toLocaleString("en-US")} stars (opens in a new tab)`
+    : "DesignTaste on GitHub (opens in a new tab)";
+  return `<a class="nav-github" href="${REPO}" target="_blank" rel="noopener noreferrer" aria-label="${e(label)}" title="GitHub">${githubIcon}${count ? `<span class="nav-github-count" aria-hidden="true">${e(count)}</span>` : ""}</a>`;
+}
+
 export function card(site, index = 0) {
   const imgPriority =
     index < 4
@@ -164,7 +185,7 @@ function shell(content, options) {
     </nav>
     <div class="nav-actions">
       ${isGallery ? `<form class="search nav-search" role="search"><label for="search" class="sr-only">Search websites</label>${searchIcon}<input id="search" name="q" type="search" placeholder="Search websites…" autocomplete="off" maxlength="120"><kbd aria-hidden="true">/</kbd></form>` : ""}
-      <a class="nav-icon-btn" href="${REPO}" target="_blank" rel="noopener noreferrer" aria-label="DesignTaste on GitHub (opens in a new tab)" title="GitHub">${githubIcon}</a>
+      ${githubLink()}
       <a class="btn btn-primary btn-sm nav-cta" href="/submit/" data-open-submit>${plusIcon}<span>Submit</span></a>
     </div>
   </div>

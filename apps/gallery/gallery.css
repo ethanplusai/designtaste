@@ -427,12 +427,14 @@ textarea:focus-visible {
   margin-left: auto;
 }
 
-.nav-icon-btn {
+.nav-github {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  gap: 6px;
   height: 36px;
+  min-width: 36px;
+  padding: 0 10px 0 9px;
   border-radius: 10px;
   color: var(--text-muted);
   background: transparent;
@@ -443,10 +445,28 @@ textarea:focus-visible {
     border-color 150ms var(--ease);
 }
 
-.nav-icon-btn:hover {
+.nav-github:not(:has(.nav-github-count)) {
+  width: 36px;
+  padding: 0;
+}
+
+.nav-github:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--border);
+}
+
+.nav-github-count {
+  font-size: 12px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.nav-github:hover .nav-github-count {
+  color: var(--text-muted);
 }
 
 .gh-svg {

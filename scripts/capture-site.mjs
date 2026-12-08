@@ -12,6 +12,8 @@ import {
   captureStitchedWebsite,
   captureScrollVideo,
   detectScrollMotion,
+  assertPublicTargetUrl,
+  installRequestGuard,
 } from "./capture-lib.mjs";
 
 const args = process.argv.slice(2);
@@ -86,6 +88,8 @@ try {
     const probeCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const probePage = await probeCtx.newPage();
     try {
+      await assertPublicTargetUrl(parsed.toString());
+      await installRequestGuard(probePage);
       await probePage.goto(parsed.toString(), { waitUntil: "domcontentloaded", timeout: 20000 });
       await probePage.waitForLoadState("load", { timeout: 8000 }).catch(() => {});
       await probePage.waitForTimeout(800);

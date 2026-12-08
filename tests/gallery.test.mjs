@@ -923,3 +923,21 @@ test("the MCP finds YC sites by tag, and YC alone never makes two sites similar"
     byNothing.result.structuredContent.sites.map((s) => s.id),
   );
 });
+
+test("any way of saying YC in a search means the YC sites", async () => {
+  const expected = sites.filter((s) => s.tags.includes("YC")).length;
+  for (const query of ["Y Combinator", "ycombinator", "YC-backed", "a YC startup", "y-combinator companies", "YC"]) {
+    const r = await handleMcpMessage(
+      { jsonrpc: "2.0", id: 50, method: "tools/call", params: { name: "search_sites", arguments: { query, limit: 40 } } },
+      { env: {} },
+    );
+    assert.equal(r.result.structuredContent.totalMatches, expected, query);
+  }
+  const dark = await handleMcpMessage(
+    { jsonrpc: "2.0", id: 51, method: "tools/call", params: { name: "search_sites", arguments: { query: "Y Combinator dark", limit: 40 } } },
+    { env: {} },
+  );
+  const sc = dark.result.structuredContent;
+  assert.ok(sc.totalMatches > 0 && sc.totalMatches < expected);
+  assert.ok(sc.sites.every((s) => s.tags.includes("YC")));
+});

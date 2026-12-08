@@ -479,6 +479,9 @@ function buildCategoryStats() {
 // Tags that say where a site comes from, not how it looks. Two YC companies are not alike
 // because both are YC, so these never count toward similarity. Pass them to search_sites instead.
 const PROVENANCE_TAGS = new Set(["yc"]);
+const YC_PATTERN = /\b(?:y[\s-]?combinator|yc)(?:[\s-]?backed)?\b/gi;
+const YC_MENTION = new RegExp(YC_PATTERN.source, "i");
+const YC_FILLER = /\b(?:startups?|compan(?:y|ies)|founders?|backed|style|like)\b/gi;
 
 function findSimilarCandidates({ referenceSite, tags = [], category = "", limit = 9 }) {
   const refTags = new Set(
@@ -527,7 +530,11 @@ function findSimilarCandidates({ referenceSite, tags = [], category = "", limit 
 }
 
 async function queryGallerySites(args = {}, { env, fetchImpl }) {
-  const query = String(args.query || "").trim().toLowerCase();
+  let query = String(args.query || "").trim().toLowerCase();
+  // "Y Combinator", "YC-backed", "a YC startup": people say YC many ways. Any of them means the
+  // YC tag, and the words around it ("startup", "companies") describe YC, not the design.
+  const mentionsYc = YC_MENTION.test(query);
+  if (mentionsYc) query = query.replace(YC_PATTERN, " ").replace(YC_FILLER, " ");
   const words = query ? query.split(/\s+/).filter(Boolean) : [];
   const category = args.category ? String(args.category).trim() : "";
   const tag = args.tag ? String(args.tag).trim().toLowerCase() : "";
@@ -540,6 +547,7 @@ async function queryGallerySites(args = {}, { env, fetchImpl }) {
 
   let matches = catalogSites.filter((s) => {
     if (category && s.category !== category) return false;
+    if (mentionsYc && !(s.tags || []).includes("YC")) return false;
     if (tag && !(s.tags || []).some((t) => t.toLowerCase() === tag)) {
       return false;
     }

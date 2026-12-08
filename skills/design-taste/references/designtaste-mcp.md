@@ -57,7 +57,7 @@ Translate the person's words into searches. Several narrow searches beat one bro
 - **They named a site that's in the catalog:** `find_similar_sites` with its `id`, then `get_site` on the best three.
 - **They described a feeling:** map it to tags. "Calm and premium" → `Minimal` + `Editorial` + `Light`. "Technical but beautiful" → `Technical` + `Dark` + `Typography`. "Fun" → `Playful` + `Colorful` + `Interactive`.
 - **They described the product:** search the `category` that matches it, then once more outside it. A developer tool can learn a lot from a portfolio or an experimental site.
-- **They're a startup, or said "like a YC company":** `search_sites` with `tag: "YC"` and their category, then the same category without the tag, and pick from both.
+- **They mentioned YC in any form, or they're an early-stage software startup:** `search_sites` with `tag: "YC"` and their category (a query like "Y Combinator" also works), then the same category without the tag, and pick from both.
 - **You keep getting the same sites:** use `discover_random` with a tag, or sort by `newest`.
 - **A specific element:** search for it directly ("pricing", "404", "3D hero", "rotating headline").
 

@@ -23,6 +23,8 @@ import {
 } from "../api/lists.js";
 import { handleMcpMessage } from "../api/mcp.js";
 import { assertPublicTargetUrl } from "../scripts/capture-lib.mjs";
+import { handleRepoStars } from "../api/stars.js";
+import { REPO_STARS_ENDPOINT } from "../apps/gallery/repo-stars.mjs";
 
 const root = fileURLToPath(new URL("../apps/gallery/", import.meta.url));
 const sites = JSON.parse(readFileSync(root + "sites.json", "utf8"));
@@ -846,6 +848,95 @@ test("the github menu shows the repository star count", () => {
     /^DesignTaste on GitHub \(opens in a new tab\)$/,
   );
   plain.window.close();
+});
+
+function mockStarResponse() {
+  const headers = {};
+  return {
+    headers,
+    statusCode: 0,
+    body: null,
+    setHeader(key, value) {
+      headers[key] = value;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+  };
+}
+
+test("the star endpoint returns the current count and ignores extra query traffic", async () => {
+  const calls = [];
+  const ok = mockStarResponse();
+  await handleRepoStars({ method: "GET", url: "/api/stars" }, ok, async (url) => {
+    calls.push(url);
+    return { ok: true, json: async () => ({ stargazers_count: 239 }) };
+  });
+  assert.deepEqual(calls, [REPO_STARS_ENDPOINT]);
+  assert.equal(ok.statusCode, 200);
+  assert.deepEqual(ok.body, { stars: 239 });
+  assert.match(ok.headers["Cache-Control"], /max-age=0/);
+  assert.match(ok.headers["Vercel-CDN-Cache-Control"], /s-maxage=60/);
+
+  const queried = mockStarResponse();
+  await handleRepoStars({ method: "GET", url: "/api/stars?bust=1" }, queried, async () => {
+    throw new Error("query traffic must not reach GitHub");
+  });
+  assert.equal(queried.statusCode, 404);
+
+  const denied = mockStarResponse();
+  await handleRepoStars({ method: "POST", url: "/api/stars" }, denied, async () => {
+    throw new Error("writes must not reach GitHub");
+  });
+  assert.equal(denied.statusCode, 405);
+
+  const down = mockStarResponse();
+  await handleRepoStars({ method: "GET", url: "/api/stars" }, down, async () => {
+    return { ok: false, json: async () => ({}) };
+  });
+  assert.equal(down.statusCode, 502);
+  assert.equal(down.headers["Cache-Control"], "no-store");
+});
+
+test("the github menu replaces the baked star count when the page loads", async () => {
+  setRepoStars(218);
+  try {
+    const d = dom(gallery(sites));
+    d.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+    d.window.fetch = async (url) => {
+      assert.equal(url, "/api/stars");
+      return { ok: true, json: async () => ({ stars: 1204 }) };
+    };
+    let visible = "hidden";
+    Object.defineProperty(d.window.document, "visibilityState", {
+      configurable: true,
+      get: () => visible,
+    });
+    d.window.eval(script);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const link = d.window.document.querySelector("a.nav-github");
+    assert.equal(link.querySelector(".nav-github-count").textContent, formatRepoStars(1204));
+    assert.equal(
+      link.getAttribute("aria-label"),
+      "DesignTaste on GitHub, 1,204 stars (opens in a new tab)",
+    );
+    d.window.fetch = async () => ({ ok: true, json: async () => ({ stars: 239 }) });
+    d.window.document.dispatchEvent(new d.window.Event("visibilitychange"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(link.querySelector(".nav-github-count").textContent, "1.2k");
+    visible = "visible";
+    d.window.document.dispatchEvent(new d.window.Event("visibilitychange"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(link.querySelector(".nav-github-count").textContent, "239");
+    d.window.close();
+  } finally {
+    setRepoStars(null);
+  }
 });
 
 test("the menu links to a skill page with the install command", () => {

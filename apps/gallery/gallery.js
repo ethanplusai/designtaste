@@ -1,5 +1,48 @@
 document.documentElement.classList.add("js");
 
+// Same thresholds as formatRepoStars in render.mjs. The baked count is the first paint.
+function formatLiveStars(count) {
+  if (!Number.isInteger(count) || count < 0) return "";
+  if (count < 1000) return String(count);
+  const compact = count < 10000 ? count / 1000 : Math.round(count / 100) / 10;
+  return `${compact.toFixed(1).replace(/\.0$/, "")}k`;
+}
+
+function applyLiveStars(link, count) {
+  const text = formatLiveStars(count);
+  if (!link || !text) return;
+  let badge = link.querySelector(".nav-github-count");
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "nav-github-count";
+    badge.setAttribute("aria-hidden", "true");
+    link.append(badge);
+  }
+  badge.textContent = text;
+  link.setAttribute(
+    "aria-label",
+    `DesignTaste on GitHub, ${count.toLocaleString("en-US")} stars (opens in a new tab)`,
+  );
+}
+
+async function refreshRepoStars() {
+  const link = document.querySelector("a.nav-github");
+  if (!link || typeof fetch !== "function") return;
+  try {
+    const res = await fetch("/api/stars", { headers: { Accept: "application/json" } });
+    if (!res.ok) return;
+    const data = await res.json();
+    const count = data?.stars;
+    if (!Number.isInteger(count) || count < 0) return;
+    applyLiveStars(link, count);
+  } catch {}
+}
+
+refreshRepoStars();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshRepoStars();
+});
+
 const SAVED_KEY = "designtaste:saved";
 const RANKING_KEY = "designtaste:ranking";
 const MOTION_KEY = "designtaste:motion";

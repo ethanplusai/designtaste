@@ -9195,5 +9195,437 @@
     "captureSha256": "c3976a72d63a77ff83b381fc11a71c1642c3c4fae6394836afea7480a8357ceb",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 304
+  },
+  {
+    "id": "ultione",
+    "name": "ULTIONE",
+    "url": "https://ultionesofa.com/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "The storefront pairs editorial room photography with a modular layout comparison and practical guides for measuring rooms and delivery routes.",
+    "observation": "The storefront pairs editorial room photography with a modular layout comparison and practical guides for measuring rooms and delivery routes.",
+    "image": "assets/ultione.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "ULTIONE",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "7d0eb62a878dd316cab328210311de2e42a8c2be44a5be388debe408348c5ac8",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 305
+  },
+  {
+    "id": "afkclocks-com",
+    "name": "afkclocks.com",
+    "url": "https://afkclocks.com/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Love the hero animations and clocks look sooo cool",
+    "observation": "Love the hero animations and clocks look sooo cool",
+    "image": "assets/afkclocks-com.jpg",
+    "theme": "dark",
+    "video": "assets/afkclocks-com.mp4",
+    "videoSha256": "3e5cbe548f991a77132993de9a76d879273706a4fdcbeb3f7163d7e4a8808747",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "afkclocks.com",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "b06bfbb85472d4d34235d10d15ec7b2c0718e6650222a0e341761e264b7d3f0e",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 306
+  },
+  {
+    "id": "ente-rewind-2026",
+    "name": "Ente Rewind 2026",
+    "url": "https://ente.com/rewind/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Whole design language, animations and interactions, especially the hero intro",
+    "observation": "Whole design language, animations and interactions, especially the hero intro",
+    "image": "assets/ente-rewind-2026.jpg",
+    "theme": "light",
+    "video": "assets/ente-rewind-2026.mp4",
+    "videoSha256": "b7566ec427ac33a7f5facb55ac53da84619db3cc8e4aee635f8cad126b100c5a",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Ente Rewind 2026",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "a7a23c5852c5398f3b9217e256d526af7c2c5656626ec87bc16cdaa947e9bb35",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 307
+  },
+  {
+    "id": "galshaya-work",
+    "name": "galshaya.work",
+    "url": "https://galshaya.work/",
+    "category": "Portfolio",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from galshaya.work.",
+    "observation": "Considered web design from galshaya.work.",
+    "image": "assets/galshaya-work.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "galshaya.work",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "6262a1558cfa96b3dc1d1081ab7e1eef3c9efa9c0dc96280cadc3b48c367c231",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 308
+  },
+  {
+    "id": "paul-idrobo-portfolio",
+    "name": "Paul Idrobo Portfolio",
+    "url": "https://paulidrobo.com/",
+    "category": "Portfolio",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Restrained layout, calm typography and motion used with intent. A designer-engineer's work, from brand and 3D to shipped product and AI tools.",
+    "observation": "Restrained layout, calm typography and motion used with intent. A designer-engineer's work, from brand and 3D to shipped product and AI tools.",
+    "image": "assets/paul-idrobo-portfolio.jpg",
+    "theme": "dark",
+    "video": "assets/paul-idrobo-portfolio.mp4",
+    "videoSha256": "fdb59bfb9f1f9461c68b360c4972f4d42bf3747c08a4738542080e94bbfb68b3",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Paul Idrobo Portfolio",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "33d7a66c520449e5c1570be485a9cb0884cae9b76caac2fbf94dc6d30f0d2a5d",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 309
+  },
+  {
+    "id": "minifundi",
+    "name": "Minifundi",
+    "url": "https://minifundi.coffee/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from Minifundi.",
+    "observation": "Considered web design from Minifundi.",
+    "image": "assets/minifundi.jpg",
+    "theme": "dark",
+    "video": "assets/minifundi.mp4",
+    "videoSha256": "236cfec3abad0364854c9b875435644780d57ae1fc45dcc7aa36049c663d61ee",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Minifundi",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "cd843d791f27f800775b167e875e5c83f3393c329f4dc861080fe17e5468cad1",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 310
+  },
+  {
+    "id": "one-design",
+    "name": "one.design",
+    "url": "https://one.design/",
+    "category": "Design tools",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from one.design.",
+    "observation": "Considered web design from one.design.",
+    "image": "assets/one-design.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "one.design",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "ec52c614e1dcb63bb0d886ae1c903e247c7ae7f4646857b0e5bbe95dc42d21a8",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 311
+  },
+  {
+    "id": "rapidredy",
+    "name": "RapidRedy",
+    "url": "https://www.rapidredy.com/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "The Mumbai studio opens with a project carousel rather than a static hero. As you scroll, gold and emerald 3D illustrations separate its web, app and software capabilities, while the page still gives readers a clear rout",
+    "observation": "The Mumbai studio opens with a project carousel rather than a static hero. As you scroll, gold and emerald 3D illustrations separate its web, app and software capabilities, while the page still gives readers a clear route to each service.",
+    "image": "assets/rapidredy.jpg",
+    "theme": "light",
+    "video": "assets/rapidredy.mp4",
+    "videoSha256": "0d9e51f6bfa2b8ecb81f638aa43093db87162587a40cb3e75dbe68403b9a9be9",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "RapidRedy",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "7c6bbd30bfddec1c8fa95eafe77ee65cb38ee1f343caa6c48ead01b567b5f19c",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 312
+  },
+  {
+    "id": "sumup",
+    "name": "Sumup",
+    "url": "https://www.sumup.com/en-us/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from Sumup.",
+    "observation": "Considered web design from Sumup.",
+    "image": "assets/sumup.jpg",
+    "theme": "light",
+    "video": "assets/sumup.mp4",
+    "videoSha256": "8e1769794e68525bbc4932c7d8d47690a81ffa685a596a021956c19837ab6c34",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Sumup",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "d0ffd35004e123251fba7e4447c46b4118cb29bea9cd97a17c8bd9ebff0aa689",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 313
+  },
+  {
+    "id": "getsparc-app",
+    "name": "getsparc.app",
+    "url": "https://getsparc.app/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from getsparc.app.",
+    "observation": "Considered web design from getsparc.app.",
+    "image": "assets/getsparc-app.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "getsparc.app",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "1436adab5cda4610c1859b4d9095eb1e2af9310c37998c4004d2d666280ad622",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 314
+  },
+  {
+    "id": "parloa",
+    "name": "Parloa",
+    "url": "https://www.parloa.com/",
+    "category": "AI tools",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from Parloa.",
+    "observation": "Considered web design from Parloa.",
+    "image": "assets/parloa.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Parloa",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "5da9feb4874e722f2c6ee7676ede8e64712f4e93d0e9b9c63fad396eaef04896",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 315
+  },
+  {
+    "id": "postiz-com",
+    "name": "postiz.com",
+    "url": "https://postiz.com/",
+    "category": "AI tools",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Considered web design from postiz.com.",
+    "observation": "Considered web design from postiz.com.",
+    "image": "assets/postiz-com.jpg",
+    "theme": "dark",
+    "video": "assets/postiz-com.mp4",
+    "videoSha256": "6216cb37d976c28ac4c294ce39d81b313ed58b1a19303558bb99b555689187f5",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "postiz.com",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "ec73505a739153aa5bb33c0e0181bb5674989b23c2163b4b1d51de0ecc4b4023",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 316
+  },
+  {
+    "id": "ardholt",
+    "name": "Ardholt",
+    "url": "https://ardholt.com/",
+    "category": "Portfolio",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Dark-ground London studio site pairing crisp typographic hierarchy with interactive system demos and direct scope contact.",
+    "observation": "Dark-ground London studio site pairing crisp typographic hierarchy with interactive system demos and direct scope contact.",
+    "image": "assets/ardholt.jpg",
+    "theme": "dark",
+    "video": "assets/ardholt.mp4",
+    "videoSha256": "0d81479a58ef892841f56e27fc15947457924de060d24bb60f105ed0a888d565",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Ardholt",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "a4ffb2891d761030f17afba96fa95ef71a229f1ae6296bac020dec00f79210e7",
+    "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
+    "rank": 318
+  },
+  {
+    "id": "clark-darcey",
+    "name": "Clark & Darcey",
+    "url": "https://www.clarkanddarcey.com/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Independent UK online shop for archival giclée art prints, printed to order. Quiet editorial design: Cormorant Garamond serif headings, warm off-white palette and large artwork images.",
+    "observation": "Independent UK online shop for archival giclée art prints, printed to order. Quiet editorial design: Cormorant Garamond serif headings, warm off-white palette and large artwork images.",
+    "image": "assets/clark-darcey.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Clark & Darcey",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "6eb0bda5f748faf0ddd74fefe20de776099e3f9b8be0203ab0bfeb3fcfd101f4",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 319
+  },
+  {
+    "id": "london-leak-specialist",
+    "name": "London Leak Specialist",
+    "url": "https://londonleakspecialist.co.uk/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "A service website that explains how acoustic detection, thermal imaging and tracer gas are used to find hidden water leaks. The homepage pairs its no find, no fee offer with original job photography, published case studi",
+    "observation": "A service website that explains how acoustic detection, thermal imaging and tracer gas are used to find hidden water leaks. The homepage pairs its no find, no fee offer with original job photography, published case studies and practical guides for London property owners.",
+    "image": "assets/london-leak-specialist.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "London Leak Specialist",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "3bd83173ddc8079df20bd1061e47cd8a42c316e728d97f3526699adfcef74ec4",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 320
+  },
+  {
+    "id": "activetheory-net",
+    "name": "activetheory.net",
+    "url": "https://activetheory.net/",
+    "category": "Product",
+    "tags": [
+      "Curated"
+    ],
+    "description": "Motion",
+    "observation": "Motion",
+    "image": "assets/activetheory-net.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-08",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "activetheory.net",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "captureSha256": "d6af9698c2c52118b8d4c8506d3f92080cd2da52a87e89cc9404a8d72f09f407",
+    "captureMethod": "Single-viewport capture at 1440×900.",
+    "rank": 320
   }
 ]

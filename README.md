@@ -6,7 +6,7 @@
 <p align="center"><strong>Your agent designs from real inspiration, not from its own defaults.</strong></p>
 
 <p align="center">
-DesignTaste is two things: the <b>design-taste skill</b>, which makes Claude Code, Codex, Cursor and other agents design the way good designers do, by starting from real websites; and the <b>inspiration library</b> it draws from, 274+ hand-picked sites in an open gallery and MCP server.
+DesignTaste is two things: the <b>design-taste skill</b>, which makes Claude Code, Codex, Cursor and other agents design the way good designers do, by starting from real websites; and the <b>inspiration library</b> it draws from, 320+ hand-picked sites in an open gallery and MCP server.
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ The design-taste skill makes your agent work the same way. **Every design decisi
 
 ### How it works
 
-1. **Find the inspiration.** The agent searches the DesignTaste library for the best sites of your kind and follows what they do. If the strongest sites in your category are dark with a serif, yours probably should be too. It picks one site as the anchor for the whole system, names any pieces it borrows from others, and shows you the moodboard before it builds.
+1. **Find the inspiration.** The agent starts from sites you love. If you don't name any, it searches the DesignTaste library for the best sites of your kind and follows what they do. If the strongest sites in your category are dark with a serif, yours probably should be too. It picks one site as the anchor for the whole system, names any pieces it borrows from others, and shows you the moodboard before it builds. If the library has nothing that fits, it asks you for sites you love rather than guessing.
 2. **Pull the real design system.** A script opens the anchor in a browser and reads its actual fonts, type scale, colors, spacing, buttons and section layout. These are exact values, not impressions.
 3. **Clone it.** The agent rebuilds the anchor with your content, then measures its build against the original and fixes the gaps until the two match.
 4. **Make it yours.** Now it reshapes the page around what your product actually is: your story, your product as the imagery, and one moment that only your site has. Swap the names and nobody should mistake one for the other.
@@ -72,7 +72,7 @@ For those agents, also [connect the MCP](#connect-the-open-mcp). The style extra
 
 ## The inspiration library
 
-The skill is only as good as its references. DesignTaste is a curated library of 274+ standout websites across 8 categories, picked for their layout, type and restraint. Browse it yourself at **[designtaste.wtf](https://designtaste.wtf)** (free, no account), and your agent reads the same library through an open MCP server, so you both look at the same references.
+The skill is only as good as its references. DesignTaste is a curated library of 320+ standout websites, including a [Y Combinator collection](https://designtaste.wtf/y-combinator/) of 50+ YC company sites, across 8 categories, picked for their layout, type and restraint. Browse it yourself at **[designtaste.wtf](https://designtaste.wtf)** (free, no account), and your agent reads the same library through an open MCP server, so you both look at the same references.
 
 <p align="center">
   <a href="https://designtaste.wtf">
@@ -143,7 +143,7 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | Tool | What it does |
 | --- | --- |
 | `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
-| `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
+| `search_sites` | Filter all 320+ curated websites by keyword, category, tag (a style, or `YC` for Y Combinator companies), or `popular` / `curated` / `newest` / `az` order. |
 | `get_site` | Inspect editorial notes, similar references, tags and URL. Pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
 | `find_similar_sites` | Match visually similar websites from a reference site ID (e.g. `linear`) or style tags and category. |
 | `discover_random` | Pull a fresh random set of curated sites (optionally by category or tag) with a live **Shuffle** button. |
@@ -157,7 +157,7 @@ The server also exposes the `ui://designtaste/app.html` MCP App resource, data r
 ## The gallery
 
 - **Straight to the websites.** Compact sticky glass pill header, category filter rail, keyboard search (`/`), and a dense grid with zero fluff above the fold.
-- **Full-page hover-to-scroll previews.** 238 of 274 entries carry stitched full-page captures that smoothly pan on desktop hover (`Pause scroll` and `prefers-reduced-motion` are honored).
+- **Full-page hover-to-scroll previews.** Most entries carry stitched full-page captures that smoothly pan on desktop hover (`Pause scroll` and `prefers-reduced-motion` are honored).
 - **Mobile-first memory discipline.** Responsive `<picture>` serves tiny `640×400` thumbnails on touch devices with 36-card progressive batching so iOS Safari stays fast and crash-free.
 - **Favorite-weighted ranking without vanity metrics.** Hearts sync anonymously to Upstash Redis so standout sites rise naturally under the default `Popular` sort, without ever cluttering cards with counts.
 - **Frictionless submissions.** Drop any public HTTPS URL via the in-app **Submit** modal, `/submit/`, or MCP `submit_site`.

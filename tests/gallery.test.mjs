@@ -899,3 +899,27 @@ test("Y Combinator page lists directory-matched homepages and leaves unmatched h
   assert.ok(home.window.document.querySelector('a[href="/y-combinator/"]'));
   home.window.close();
 });
+
+test("the MCP finds YC sites by tag, and YC alone never makes two sites similar", async () => {
+  const call = (id, name, args) =>
+    handleMcpMessage(
+      { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } },
+      { env: {} },
+    );
+  const yc = await call(41, "search_sites", { tag: "YC", sort: "curated", limit: 40 });
+  const expected = sites.filter((s) => s.tags.includes("YC")).length;
+  assert.equal(yc.result.structuredContent.totalMatches, expected);
+  assert.ok(yc.result.structuredContent.sites.every((s) => s.tags.includes("YC")));
+
+  const tools = await handleMcpMessage({ jsonrpc: "2.0", id: 42, method: "tools/list" }, { env: {} });
+  const search = tools.result.tools.find((t) => t.name === "search_sites");
+  assert.match(search.inputSchema.properties.tag.description, /YC/);
+
+  // With only the YC tag to go on, the ranking matches having no tags at all.
+  const byYc = await call(43, "find_similar_sites", { tags: ["YC"], limit: 6 });
+  const byNothing = await call(44, "find_similar_sites", { tags: [], limit: 6 });
+  assert.deepEqual(
+    byYc.result.structuredContent.sites.map((s) => s.id),
+    byNothing.result.structuredContent.sites.map((s) => s.id),
+  );
+});

@@ -77,7 +77,7 @@ const TOOLS = [
         tag: {
           type: "string",
           description:
-            "Optional visual style tag (e.g. Dark, Minimal, Typography, Motion, Editorial).",
+            "Optional tag: a visual style (e.g. Dark, Minimal, Typography, Motion, Editorial), or YC for websites of Y Combinator-backed companies.",
         },
         sort: {
           type: "string",
@@ -131,7 +131,7 @@ const TOOLS = [
         tag: {
           type: "string",
           description:
-            "Optional visual style tag (e.g. Dark, Minimal, Typography, Motion, Editorial).",
+            "Optional tag: a visual style (e.g. Dark, Minimal, Typography, Motion, Editorial), or YC for websites of Y Combinator-backed companies.",
         },
         sort: {
           type: "string",
@@ -259,7 +259,7 @@ const TOOLS = [
         },
         tag: {
           type: "string",
-          description: "Optional visual style tag filter.",
+          description: "Optional tag filter: a visual style, or YC for Y Combinator-backed companies.",
         },
       },
       additionalProperties: false,
@@ -476,6 +476,10 @@ function buildCategoryStats() {
   }));
 }
 
+// Tags that say where a site comes from, not how it looks. Two YC companies are not alike
+// because both are YC, so these never count toward similarity. Pass them to search_sites instead.
+const PROVENANCE_TAGS = new Set(["yc"]);
+
 function findSimilarCandidates({ referenceSite, tags = [], category = "", limit = 9 }) {
   const refTags = new Set(
     [
@@ -483,7 +487,7 @@ function findSimilarCandidates({ referenceSite, tags = [], category = "", limit 
       ...tags,
     ]
       .map((t) => String(t || "").trim().toLowerCase())
-      .filter(Boolean),
+      .filter((t) => t && !PROVENANCE_TAGS.has(t)),
   );
   const targetCategory = category || referenceSite?.category || "";
   const refWords = new Set(

@@ -46,7 +46,9 @@ Treat the notes as a curator's starting point. Extract the anchor's real styles 
 
 Categories: AI tools, Design tools, Developer tools, SaaS, Product, Portfolio, Experimental, 404 pages.
 
-Common tags: Product-led, Dark, Minimal, Editorial, Light, Clean, Colorful, Technical, Playful, Grid, Typography, Typographic, Motion, Interactive, Photographic, Bold, Visual, 3D, Monochrome, Hardware, Experimental, Gradient, Illustrative, WebGL. Call `list_categories` for the current set, since the catalog grows.
+Common style tags: Product-led, Dark, Minimal, Editorial, Light, Clean, Colorful, Technical, Playful, Grid, Typography, Typographic, Motion, Interactive, Photographic, Bold, Visual, 3D, Monochrome, Hardware, Experimental, Gradient, Illustrative, WebGL. Call `list_categories` for the current set, since the catalog grows.
+
+One tag is about where a site comes from, not how it looks: **`YC`**, the websites of Y Combinator-backed companies (about 50, mostly AI tools, developer tools and SaaS; browse them at `https://designtaste.wtf/y-combinator/`). Use it with `search_sites` or `discover_random`, together with a category or a style tag. `find_similar_sites` ignores it, because two YC companies aren't alike just for being YC.
 
 ## Search recipes
 
@@ -55,10 +57,15 @@ Translate the person's words into searches. Several narrow searches beat one bro
 - **They named a site that's in the catalog:** `find_similar_sites` with its `id`, then `get_site` on the best three.
 - **They described a feeling:** map it to tags. "Calm and premium" → `Minimal` + `Editorial` + `Light`. "Technical but beautiful" → `Technical` + `Dark` + `Typography`. "Fun" → `Playful` + `Colorful` + `Interactive`.
 - **They described the product:** search the `category` that matches it, then once more outside it. A developer tool can learn a lot from a portfolio or an experimental site.
+- **They're a startup, or said "like a YC company":** `search_sites` with `tag: "YC"` and their category, then the same category without the tag, and pick from both.
 - **You keep getting the same sites:** use `discover_random` with a tag, or sort by `newest`.
 - **A specific element:** search for it directly ("pricing", "404", "3D hero", "rotating headline").
 
 Look at the images before choosing. Never pick references from text alone.
+
+## When the library has nothing that fits
+
+The library is websites, mostly software and studios. If two or three searches turn up nothing for their kind of product (a restaurant, a law firm, a game, a slide deck, an email), don't stretch a poor match and don't fill the gap from memory. Tell the person what you searched, and ask for two or three sites or screenshots they love from anywhere. Their links are references like any other: extract them the same way. Suggest they submit the good ones (`submit_site`) only if they want to.
 
 ## Making a moodboard for a check-in
 

@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Covers finding references through the DesignTaste MCP, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
+description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. References come from the person or from the DesignTaste library (designtaste.wtf, including its Y Combinator collection), never from memory. Covers finding them, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
 ---
 
 # Design taste
@@ -8,6 +8,8 @@ description: Inspiration-led design. Every font, color, size, theme and layout d
 Agents design generic things because they design from memory, an average of everything they have seen. Designers with taste start from work they admire, get very close to it, and then make it about their own product.
 
 **The rule: every design decision comes from a reference.** That covers light or dark theme, fonts, colors, type sizes, spacing, radii, buttons, imagery and layout. Each one comes from a reference the person chose or approved, or from their own brand. If you can't point to where a value came from, don't use it. Your own taste in fonts and colors is exactly the average this skill exists to avoid.
+
+The reference also beats generic taste rules. If the anchor uses Inter, a centered hero or a cream page, so do you. "AI slop" lists are about defaults nobody chose; a choice copied from a site the person loves is not a default.
 
 Pick the job:
 
@@ -17,14 +19,19 @@ Pick the job:
 
 ## 1. Find the inspiration, and check in
 
-**Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. Their current look is not a source unless they say they like it.
+Inspiration comes from exactly two places, in this order. Never a third: not sites you remember, not a web search for "best SaaS sites".
 
-**Otherwise find references with the DesignTaste MCP** (`https://designtaste.wtf/api/mcp/`):
+**1. The person.** Links, sites they named, screenshots, a `dt_...` DesignTaste moodboard (`get_saved_list`), their own brand, or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. Their current look is not a source unless they say they like it.
+
+**2. The DesignTaste library**, through the MCP (`https://designtaste.wtf/api/mcp/`): hand-picked websites with curator notes.
 
 - `search_sites` and `find_similar_sites` in the category that matches their product: AI tools, developer tools, SaaS, product and so on. Then `get_site` with `include_image: true` on the best, reading the `observation`, `lesson` and `caution` notes.
+- For a startup, or when they say "like a YC company", also search `tag: "YC"`: the sites of Y Combinator-backed companies. It says who made the site, not how it looks, so pair it with a category or a style tag.
 - Look at what the best sites of their kind do and follow the majority. Are they dark or light? Serif or sans? Product UI or photography in the hero? That is how you decide the theme and the feel, not by preference.
 
 See [references/designtaste-mcp.md](references/designtaste-mcp.md) for search recipes.
+
+**When neither gives you enough, ask.** The library is websites, mostly software. If nothing in it fits their kind of product or medium (a bakery, a law firm, a game, a deck, an email, a mobile app), or the person turns down everything you show, say so plainly and ask for two or three sites or screenshots they love, from anywhere. Taste is theirs, so the inspiration has to be something they love. If they're away, use the closest library references, and put the gap at the top of your report.
 
 **Pick the system anchor.** One reference supplies the whole system: type, color, spacing, components. Others can each supply one named piece (a hero layout, a pricing table), rebuilt in the anchor's system. If the person gave several references, decide which one should drive the system and say which piece you'll take from each.
 
@@ -76,7 +83,9 @@ node <skill-dir>/scripts/extract-style.mjs index.html --out refs/build
 node <skill-dir>/scripts/extract-style.mjs --compare refs/anchor/style.json refs/build/style.json
 ```
 
-Fix the gaps it lists, then put your screens next to the anchor's crops and fix what still differs by eye. The clone is done when someone who knows the anchor would say it's built on the same system.
+Fix the gaps it lists, then put your screens next to the anchor's crops, at desktop and phone widths, and fix what still differs by eye. The clone is done when someone who knows the anchor would say it's built on the same system.
+
+Some things no reference overrides: text contrast of at least 4.5:1 (3:1 for large text) in their colors, a visible keyboard focus style, a `prefers-reduced-motion` fallback for anything that moves, and a layout that works at 390px. When the anchor misses one, fix it in the anchor's style and list it under Decisions for you.
 
 Never copy the anchor's logo, wordmark, written copy, photos, illustrations or font files you have no license for.
 
@@ -136,5 +145,7 @@ When they want one part of a site ("the hero from this", "that pricing table"):
 - **"Make it look like <site>."** That site is the anchor.
 - **"I like the <part> from <site>."** Build that piece.
 - **"Use my list dt_..."** Choose the references from that moodboard.
+- **"Like a YC startup."** Search the library with `tag: "YC"`.
+- **"None of these."** Ask for sites they love instead of searching wider.
 - **"Closer."** Another compare pass.
 - **"Go further."** Build the best ideas from step 6.

@@ -1,9 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
-import { PENDING_SUBMISSIONS_HASH } from "./submit.js";
+import { DECISIONS_HASH, PENDING_SUBMISSIONS_HASH } from "./submit.js";
 
 export const DISMISSED_SUBMISSIONS_HASH = "designtaste:submissions:dismissed";
-// Moderation lives apart from the submission record. Anonymous resubmits rewrite that record to add a vote.
-export const DECISIONS_HASH = "designtaste:submissions:decisions";
+export { DECISIONS_HASH };
+
+// Drop the queue row and the keep. The CLI and the API both use this.
+export function queueRemovalCommands(normalizedUrl) {
+  return [
+    ["HDEL", DECISIONS_HASH, normalizedUrl],
+    ["HDEL", PENDING_SUBMISSIONS_HASH, normalizedUrl],
+  ];
+}
 const TOKEN_ENV = "DESIGN_TASTE_CURATOR_TOKEN";
 
 function redisConfig(env) {
@@ -92,12 +99,16 @@ async function readHash(redis, key, fetchImpl) {
 
 async function decisionFields(redis, fetchImpl) {
   const [raw] = await redisPipeline([["HGETALL", DECISIONS_HASH]], redis, fetchImpl);
-  const kept = new Set();
+  const kept = new Map();
   for (const [field, value] of pairs(raw)) {
     const decision = parseRecord(field, value);
-    if (decision?.status === "approved") kept.add(field);
+    if (decision?.status === "approved" && decision.id) kept.set(field, String(decision.id));
   }
   return kept;
+}
+
+function isKept(row, kept) {
+  return kept.get(row.normalizedUrl) === String(row.id || "");
 }
 
 export async function listCuration(status, { env = process.env, fetchImpl = fetch } = {}) {
@@ -117,9 +128,7 @@ export async function listCuration(status, { env = process.env, fetchImpl = fetc
     readHash(redis, PENDING_SUBMISSIONS_HASH, fetchImpl),
     decisionFields(redis, fetchImpl),
   ]);
-  const filtered = rows.filter((row) =>
-    wanted === "approved" ? kept.has(row.normalizedUrl) : !kept.has(row.normalizedUrl),
-  );
+  const filtered = rows.filter((row) => (wanted === "approved" ? isKept(row, kept) : !isKept(row, kept)));
   return {
     status: 200,
     body: {

@@ -7,6 +7,7 @@ import {
   authorizeCurator,
   decideCuration,
   listCuration,
+  queueRemovalCommands,
 } from "../api/curation.js";
 
 const TOKEN = "test-curator-token-0123456789abcdef";
@@ -144,6 +145,59 @@ test("an anonymous resubmit cannot clear a keep", async () => {
   fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].set("vote-keep-check.example", JSON.stringify(record));
   const stillKept = await listCuration("approved", { env, fetchImpl });
   assert.equal(stillKept.body.submissions[0].id, "sub_vote1234");
+});
+
+test("a cli dismissal cannot approve a later resubmit", async () => {
+  const key = "cli-dismiss-check.example";
+  const fetchImpl = memoryRedis({
+    pending: {
+      [key]: JSON.stringify({
+        ...sample,
+        id: "sub_clid1234",
+        url: `https://${key}/`,
+        normalizedUrl: key,
+        host: key,
+        name: "CLI Dismiss",
+      }),
+    },
+  });
+  assert.equal((await decideCuration("sub_clid1234", "approve", { env, fetchImpl })).status, 200);
+
+  // The old CLI deleted only the submission and left the keep behind.
+  await fetchImpl("https://redis.example/pipeline", {
+    method: "POST",
+    body: JSON.stringify([["HDEL", PENDING_SUBMISSIONS_HASH, key]]),
+  });
+  fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].set(
+    key,
+    JSON.stringify({
+      ...sample,
+      id: "sub_fresh123",
+      url: `https://${key}/`,
+      normalizedUrl: key,
+      host: key,
+      name: "CLI Dismiss",
+    }),
+  );
+  assert.equal((await listCuration("approved", { env, fetchImpl })).body.submissions.length, 0);
+  assert.equal((await listCuration("pending", { env, fetchImpl })).body.submissions[0].id, "sub_fresh123");
+
+  fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].delete(key);
+  const created = await handleSubmission(
+    { url: `https://${key}/` },
+    { token: "", env, fetchImpl, skipRateLimit: true },
+  );
+  assert.equal(created.status, 201);
+  assert.equal(fetchImpl.hashes[DECISIONS_HASH].has(key), false);
+  assert.equal((await listCuration("approved", { env, fetchImpl })).body.submissions.length, 0);
+  assert.equal((await listCuration("pending", { env, fetchImpl })).body.submissions[0].id, created.body.submissionId);
+
+  await fetchImpl("https://redis.example/pipeline", {
+    method: "POST",
+    body: JSON.stringify(queueRemovalCommands(key)),
+  });
+  assert.equal(fetchImpl.hashes[DECISIONS_HASH].has(key), false);
+  assert.equal(fetchImpl.hashes[PENDING_SUBMISSIONS_HASH].has(key), false);
 });
 
 test("unknown ids and a missing store fail closed", async () => {

@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { CATEGORIES, safeWebsite } from "./gallery-catalog.mjs";
 import { assertPublicTargetUrl } from "./capture-lib.mjs";
+import { queueRemovalCommands } from "../api/curation.js";
 import { PENDING_SUBMISSIONS_HASH } from "../api/submit.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -59,21 +60,29 @@ function getRedis() {
   return { url, token };
 }
 
-async function redisCommand(redis, command) {
+async function redisCommands(redis, commands) {
   const res = await fetch(`${redis.url}/pipeline`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${redis.token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify([command]),
+    body: JSON.stringify(commands),
   });
   if (!res.ok) {
     throw new Error(`Upstash Redis HTTP ${res.status}`);
   }
   const data = await res.json();
-  if (data?.[0]?.error) throw new Error(data[0].error);
-  return data?.[0]?.result;
+  if (!Array.isArray(data)) throw new Error("Invalid Redis response");
+  for (const entry of data) {
+    if (entry?.error) throw new Error(entry.error);
+  }
+  return data.map((entry) => entry?.result);
+}
+
+async function redisCommand(redis, command) {
+  const [result] = await redisCommands(redis, [command]);
+  return result;
 }
 
 async function fetchAllPending(redis) {
@@ -167,11 +176,7 @@ async function main() {
       execFileSync(process.execPath, cliArgs, { stdio: "inherit" });
     }
 
-    await redisCommand(redis, [
-      "HDEL",
-      PENDING_SUBMISSIONS_HASH,
-      target.normalizedUrl,
-    ]);
+    await redisCommands(redis, queueRemovalCommands(target.normalizedUrl));
     console.log(
       cmd === "approve"
         ? `Approved ${target.name} (${target.url}) and removed ${target.id} from pending queue.`

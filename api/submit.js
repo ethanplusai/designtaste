@@ -4,6 +4,7 @@ import sites from "../apps/gallery/sites.json" with { type: "json" };
 const DEFAULT_REPO = "ethanplusai/designtaste";
 const SITE_ORIGIN = "https://designtaste.wtf";
 export const PENDING_SUBMISSIONS_HASH = "designtaste:submissions:pending";
+export const DECISIONS_HASH = "designtaste:submissions:decisions";
 
 export const CATEGORIES = [
   "AI tools",
@@ -355,6 +356,7 @@ async function queueSubmissionInRedis(sub, redis, { fetchImpl = fetch } = {}) {
     headers,
     body: JSON.stringify([
       ["HSET", PENDING_SUBMISSIONS_HASH, sub.normalizedUrl, JSON.stringify(record)],
+      ["HDEL", DECISIONS_HASH, sub.normalizedUrl],
     ]),
   });
   if (!writeRes?.ok) return null;

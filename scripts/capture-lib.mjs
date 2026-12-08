@@ -110,29 +110,50 @@ function startPublicEgressProxy() {
   });
 }
 
+export function relayProxiedHttp(req, res, upstream) {
+  const fail = (status) => {
+    upstream.destroy();
+    if (status && !res.headersSent) res.writeHead(status);
+    if (!res.writableEnded) res.end();
+  };
+  upstream.on("error", () => fail(502));
+  req.on("error", () => fail());
+  req.on("aborted", () => upstream.destroy());
+  res.on("error", () => upstream.destroy());
+  res.on("close", () => {
+    if (!res.writableEnded) upstream.destroy();
+  });
+  upstream.on("response", (up) => {
+    up.on("error", () => {
+      if (!res.writableEnded) res.end();
+    });
+    up.on("aborted", () => {
+      if (!res.writableEnded) res.end();
+    });
+    try {
+      res.writeHead(up.statusCode || 502, up.headers);
+    } catch {
+      fail(502);
+      return;
+    }
+    up.pipe(res);
+  });
+  req.pipe(upstream);
+}
+
 async function forwardHttp(req, res) {
   const target = new URL(req.url);
   const address = await resolvePublicHost(target.hostname);
   const headers = { ...req.headers, host: target.host };
   delete headers["proxy-connection"];
-  const upstream = http.request(
-    {
-      host: address,
-      port: target.port || 80,
-      method: req.method,
-      path: `${target.pathname}${target.search}`,
-      headers,
-    },
-    (up) => {
-      res.writeHead(up.statusCode || 502, up.headers);
-      up.pipe(res);
-    },
-  );
-  upstream.on("error", () => {
-    if (!res.headersSent) res.writeHead(502);
-    res.end();
+  const upstream = http.request({
+    host: address,
+    port: target.port || 80,
+    method: req.method,
+    path: `${target.pathname}${target.search}`,
+    headers,
   });
-  req.pipe(upstream);
+  relayProxiedHttp(req, res, upstream);
 }
 
 export async function installRequestGuard(page) {

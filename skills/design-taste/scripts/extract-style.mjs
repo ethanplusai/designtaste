@@ -484,6 +484,37 @@ async function resolvePublicHost(host) {
   return records[0].address
 }
 
+function relayProxiedHttp(req, res, upstream) {
+  const fail = (status) => {
+    upstream.destroy()
+    if (status && !res.headersSent) res.writeHead(status)
+    if (!res.writableEnded) res.end()
+  }
+  upstream.on('error', () => fail(502))
+  req.on('error', () => fail())
+  req.on('aborted', () => upstream.destroy())
+  res.on('error', () => upstream.destroy())
+  res.on('close', () => {
+    if (!res.writableEnded) upstream.destroy()
+  })
+  upstream.on('response', (up) => {
+    up.on('error', () => {
+      if (!res.writableEnded) res.end()
+    })
+    up.on('aborted', () => {
+      if (!res.writableEnded) res.end()
+    })
+    try {
+      res.writeHead(up.statusCode || 502, up.headers)
+    } catch {
+      fail(502)
+      return
+    }
+    up.pipe(res)
+  })
+  req.pipe(upstream)
+}
+
 function startPublicEgressProxy() {
   const server = http.createServer((req, res) => {
     const target = new URL(req.url)
@@ -496,12 +527,8 @@ function startPublicEgressProxy() {
         method: req.method,
         path: target.pathname + target.search,
         headers,
-      }, (up) => {
-        res.writeHead(up.statusCode || 502, up.headers)
-        up.pipe(res)
       })
-      upstream.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end() })
-      req.pipe(upstream)
+      relayProxiedHttp(req, res, upstream)
     }).catch(() => { if (!res.headersSent) res.writeHead(403); res.end() })
   })
   server.on('connect', (req, clientSocket, head) => {

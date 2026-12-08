@@ -140,20 +140,34 @@ async function checkCreateRate(
       const gWin = Math.floor(Date.now() / GLOBAL_WINDOW_MS);
       const key = `designtaste:lists:rate:${safeKey}:${win}`;
       const gKey = `designtaste:lists:global:${gWin}`;
-      const [count, , globalCount] = await redisPipeline(
-        [
-          ["INCR", key],
-          ["EXPIRE", key, String(Math.ceil(RATE_WINDOW_MS / 1000) + 60)],
-          ["INCR", gKey],
-          ["EXPIRE", gKey, String(Math.ceil(GLOBAL_WINDOW_MS / 1000) + 60)],
-        ],
+      const [decision] = await redisPipeline(
+        [[
+          "EVAL",
+          `local n = redis.call('INCR', KEYS[1])
+           redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1]))
+           if n > tonumber(ARGV[3]) then
+             return {0, n, 0}
+           end
+           local g = redis.call('INCR', KEYS[2])
+           redis.call('EXPIRE', KEYS[2], tonumber(ARGV[2]))
+           if g > tonumber(ARGV[4]) then
+             return {0, n, g}
+           end
+           return {1, n, g}`,
+          "2",
+          key,
+          gKey,
+          String(Math.ceil(RATE_WINDOW_MS / 1000) + 60),
+          String(Math.ceil(GLOBAL_WINDOW_MS / 1000) + 60),
+          String(RATE_MAX_CREATES),
+          String(GLOBAL_MAX_CREATES),
+        ]],
         redis,
         fetchImpl,
       );
-      if (Number(globalCount) > GLOBAL_MAX_CREATES) {
-        return { allowed: false, retryAfter: 300 };
-      }
-      if (Number(count) > RATE_MAX_CREATES) {
+      const allowed = Array.isArray(decision) ? Number(decision[0]) === 1 : false;
+      const shared = Array.isArray(decision) ? Number(decision[2]) : 0;
+      if (!allowed || shared > GLOBAL_MAX_CREATES) {
         return { allowed: false, retryAfter: 300 };
       }
       return { allowed: true, retryAfter: 0 };

@@ -16,6 +16,7 @@ import { CATEGORIES, safeWebsite } from "./gallery-catalog.mjs";
 import { assertPublicTargetUrl } from "./capture-lib.mjs";
 import { queueRemovalCommands } from "../api/curation.js";
 import { PENDING_SUBMISSIONS_HASH } from "../api/submit.js";
+import { terminalText } from "./terminal-text.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -131,9 +132,9 @@ async function main() {
     for (const item of items) {
       const date = item.submittedAt ? item.submittedAt.slice(0, 10) : "—";
       const votes = item.votes > 1 ? ` [${item.votes} votes]` : "";
-      console.log(`  ${item.id}${votes}  ${item.name} (${item.category || "Uncategorized"}) — ${date}`);
-      console.log(`    URL:  ${item.url}`);
-      if (item.note) console.log(`    Note: ${item.note}`);
+      console.log(`  ${terminalText(item.id)}${votes}  ${terminalText(item.name)} (${terminalText(item.category || "Uncategorized")}) — ${date}`);
+      console.log(`    URL:  ${terminalText(item.url)}`);
+      if (item.note) console.log(`    Note: ${terminalText(item.note)}`);
       console.log("");
     }
     console.log("Approve: npm run submissions -- approve <id>");
@@ -179,8 +180,8 @@ async function main() {
     await redisCommands(redis, queueRemovalCommands(target.normalizedUrl));
     console.log(
       cmd === "approve"
-        ? `Approved ${target.name} (${target.url}) and removed ${target.id} from pending queue.`
-        : `Dismissed ${target.id} (${target.url}) from pending queue.`,
+        ? `Approved ${terminalText(target.name)} (${terminalText(target.url)}) and removed ${terminalText(target.id)} from pending queue.`
+        : `Dismissed ${terminalText(target.id)} (${terminalText(target.url)}) from pending queue.`,
     );
     return;
   }

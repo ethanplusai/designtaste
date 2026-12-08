@@ -12,6 +12,7 @@
  * catalog thumbnails from apps/gallery/assets/ (zero network access).
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -516,10 +517,10 @@ window.setProgress(0);
   await page.evaluate(() => document.fonts.ready);
 
   // Direct lossless RGB PNG frames -> zero H.264/YUV420 noise on dark areas
-  const tmpDir = "/tmp/designtaste-sp-frames";
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-  fs.mkdirSync(tmpDir, { recursive: true });
-
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "designtaste-sp-"));
+  const outGif = path.join(DOCS_IMG_DIR, "social-preview.gif");
+  let chosen = null;
+  try {
   for (let frame = 0; frame < SP_FRAMES; frame++) {
     await page.evaluate((p) => window.setProgress(p), frame / SP_FRAMES);
     const framePath = path.join(tmpDir, `f_${String(frame).padStart(3, "0")}.png`);
@@ -529,7 +530,6 @@ window.setProgress(0);
 
   const tmpPal = path.join(tmpDir, "pal.png");
   const tmpGif = path.join(tmpDir, "raw.gif");
-  const outGif = path.join(DOCS_IMG_DIR, "social-preview.gif");
 
   // Pick highest visual quality preset (128-144 rich colors + near-lossless) strictly < 990KB decimal
   const presets = [
@@ -539,7 +539,6 @@ window.setProgress(0);
     { colors: 112, lossy: 20 },
   ];
 
-  let chosen = null;
   for (const preset of presets) {
     await runCmd("ffmpeg", [
       "-y",
@@ -579,7 +578,9 @@ window.setProgress(0);
     }
   }
 
-  fs.rmSync(tmpDir, { recursive: true, force: true });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 
   if (!chosen) {
     throw new Error("Could not fit social-preview.gif under 990KB.");
@@ -683,20 +684,24 @@ async function main() {
   );
 
   // 3. Create crisp seamless looping GIF from the 60fps MP4 (16fps, 720x378, gifsicle-optimized <10MB)
-  const rawGif = "/tmp/designtaste-og-raw.gif";
+  const gifWork = fs.mkdtempSync(path.join(os.tmpdir(), "designtaste-og-"));
+  const rawGif = path.join(gifWork, "raw.gif");
   const gifPath = path.join(DOCS_IMG_DIR, "og-motion.gif");
-  await runCmd("ffmpeg", [
-    "-y",
-    "-i",
-    mp4Path,
-    "-vf",
-    "fps=16,scale=720:378:flags=lanczos,format=rgb24,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
-    "-loop",
-    "0",
-    rawGif,
-  ]);
-  await runCmd("gifsicle", ["-O3", "--lossy=85", rawGif, "-o", gifPath]);
-  fs.rmSync(rawGif, { force: true });
+  try {
+    await runCmd("ffmpeg", [
+      "-y",
+      "-i",
+      mp4Path,
+      "-vf",
+      "fps=16,scale=720:378:flags=lanczos,format=rgb24,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+      "-loop",
+      "0",
+      rawGif,
+    ]);
+    await runCmd("gifsicle", ["-O3", "--lossy=85", rawGif, "-o", gifPath]);
+  } finally {
+    fs.rmSync(gifWork, { recursive: true, force: true });
+  }
 
   console.log(
     `Wrote seamless GIF: ${gifPath} (${(fs.statSync(gifPath).size / 1024 / 1024).toFixed(2)} MB)`,

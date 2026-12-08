@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import http from "node:http";
+import net, { isIP } from "node:net";
 import sharp from "sharp";
 import { chromium } from "playwright-core";
 
@@ -32,7 +33,26 @@ function isPrivateIp(address) {
   return true;
 }
 
-const hostSafetyCache = new Map();
+export async function resolvePublicHost(host) {
+  const name = String(host || "")
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
+  if (
+    !name ||
+    name === "localhost" ||
+    name.endsWith(".local") ||
+    name.endsWith(".internal") ||
+    name.endsWith(".localhost") ||
+    isIP(name)
+  ) {
+    throw new Error(`Disallowed private or direct-IP host: ${name || host}`);
+  }
+  const records = await lookup(name, { all: true, verbatim: true });
+  if (!records.length || records.some((rec) => isPrivateIp(rec.address))) {
+    throw new Error(`Host resolves to private network: ${name}`);
+  }
+  return records[0].address;
+}
 
 export async function assertPublicTargetUrl(rawUrl) {
   let u;
@@ -44,31 +64,118 @@ export async function assertPublicTargetUrl(rawUrl) {
   if (u.protocol !== "https:" && u.protocol !== "http:") {
     throw new Error(`Disallowed protocol: ${u.protocol}`);
   }
-  const host = u.hostname.toLowerCase();
-  if (
-    !host ||
-    host === "localhost" ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host.endsWith(".localhost") ||
-    isIP(host)
-  ) {
-    throw new Error(`Disallowed private or direct-IP host: ${host}`);
-  }
-  if (hostSafetyCache.has(host)) {
-    if (!hostSafetyCache.get(host)) {
-      throw new Error(`Host resolves to private network: ${host}`);
-    }
-    return u;
-  }
-  const records = await lookup(host, { all: true, verbatim: true });
-  const safe =
-    records.length > 0 && records.every((rec) => !isPrivateIp(rec.address));
-  hostSafetyCache.set(host, safe);
-  if (!safe) {
-    throw new Error(`Host resolves to private network: ${host}`);
-  }
+  await resolvePublicHost(u.hostname);
   return u;
+}
+
+function startPublicEgressProxy() {
+  const server = http.createServer((req, res) => {
+    forwardHttp(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(403);
+      res.end();
+    });
+  });
+  server.on("connect", (req, clientSocket, head) => {
+    clientSocket.on("error", () => {});
+    const [host, portText] = String(req.url || "").split(":");
+    resolvePublicHost(host)
+      .then(
+        (address) =>
+          new Promise((resolve, reject) => {
+            const socket = net.connect(Number(portText) || 443, address, () => resolve(socket));
+            socket.once("error", reject);
+          }),
+      )
+      .then((socket) => {
+        clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+        if (head?.length) socket.write(head);
+        socket.pipe(clientSocket);
+        clientSocket.pipe(socket);
+        socket.on("error", () => clientSocket.destroy());
+        clientSocket.on("error", () => socket.destroy());
+      })
+      .catch(() => {
+        clientSocket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+      });
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({
+        server: `http://127.0.0.1:${port}`,
+        close: () => new Promise((done) => server.close(() => done())),
+      });
+    });
+  });
+}
+
+export function relayProxiedHttp(req, res, upstream) {
+  const fail = (status) => {
+    upstream.destroy();
+    if (status && !res.headersSent) res.writeHead(status);
+    if (!res.writableEnded) res.end();
+  };
+  upstream.on("error", () => fail(502));
+  req.on("error", () => fail());
+  req.on("aborted", () => upstream.destroy());
+  res.on("error", () => upstream.destroy());
+  res.on("close", () => {
+    if (!res.writableEnded) upstream.destroy();
+  });
+  upstream.on("response", (up) => {
+    up.on("error", () => {
+      if (!res.writableEnded) res.end();
+    });
+    up.on("aborted", () => {
+      if (!res.writableEnded) res.end();
+    });
+    try {
+      res.writeHead(up.statusCode || 502, up.headers);
+    } catch {
+      fail(502);
+      return;
+    }
+    up.pipe(res);
+  });
+  req.pipe(upstream);
+}
+
+async function forwardHttp(req, res) {
+  const target = new URL(req.url);
+  const address = await resolvePublicHost(target.hostname);
+  const headers = { ...req.headers, host: target.host };
+  delete headers["proxy-connection"];
+  const upstream = http.request({
+    host: address,
+    port: target.port || 80,
+    method: req.method,
+    path: `${target.pathname}${target.search}`,
+    headers,
+  });
+  relayProxiedHttp(req, res, upstream);
+}
+
+export async function installRequestGuard(page) {
+  await page.route("**/*", async (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.startsWith("data:") || reqUrl.startsWith("blob:")) {
+      return route.continue().catch(() => {});
+    }
+    try {
+      let current = route.request();
+      while (current) {
+        const currentUrl = current.url();
+        if (!currentUrl.startsWith("data:") && !currentUrl.startsWith("blob:")) {
+          await assertPublicTargetUrl(currentUrl);
+        }
+        current = current.redirectedFrom();
+      }
+      return route.continue().catch(() => {});
+    } catch {
+      return route.abort("blockedbyclient").catch(() => {});
+    }
+  });
 }
 
 export function findChromiumExecutable() {
@@ -121,15 +228,26 @@ export function findChromiumExecutable() {
 
 export async function launchCaptureBrowser() {
   const executablePath = findChromiumExecutable();
-  return chromium.launch({
+  const egress = await startPublicEgressProxy();
+  const browser = await chromium.launch({
     executablePath,
     headless: true,
+    proxy: { server: egress.server },
     args: [
       "--disable-blink-features=AutomationControlled",
       "--no-sandbox",
       "--disable-dev-shm-usage",
     ],
   });
+  const close = browser.close.bind(browser);
+  browser.close = async (...args) => {
+    try {
+      return await close(...args);
+    } finally {
+      await egress.close();
+    }
+  };
+  return browser;
 }
 
 const BLOCKED_TITLE_RE =
@@ -424,19 +542,7 @@ export async function captureStitchedWebsite(
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
   page.setDefaultNavigationTimeout(timeoutMs);
-  // Block redirects or subresource requests targeting private/loopback networks.
-  await page.route("**/*", async (route) => {
-    const reqUrl = route.request().url();
-    if (reqUrl.startsWith("data:") || reqUrl.startsWith("blob:")) {
-      return route.continue().catch(() => {});
-    }
-    try {
-      await assertPublicTargetUrl(reqUrl);
-      return route.continue().catch(() => {});
-    } catch {
-      return route.abort("blockedbyclient").catch(() => {});
-    }
-  });
+  await installRequestGuard(page);
 
   let hardTimer;
   const hardTimeout = new Promise((_, reject) => {
@@ -721,18 +827,7 @@ export async function captureScrollVideo(
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
   page.setDefaultNavigationTimeout(timeoutMs);
-  await page.route("**/*", async (route) => {
-    const reqUrl = route.request().url();
-    if (reqUrl.startsWith("data:") || reqUrl.startsWith("blob:")) {
-      return route.continue().catch(() => {});
-    }
-    try {
-      await assertPublicTargetUrl(reqUrl);
-      return route.continue().catch(() => {});
-    } catch {
-      return route.abort("blockedbyclient").catch(() => {});
-    }
-  });
+  await installRequestGuard(page);
 
   let hardTimer;
   const hardTimeout = new Promise((_, reject) => {

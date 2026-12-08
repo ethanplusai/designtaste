@@ -13,6 +13,9 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import http from 'node:http'
+import net, { isIP } from 'node:net'
+import { lookup } from 'node:dns/promises'
 
 const args = process.argv.slice(2)
 const flag = (name, def) => {
@@ -37,9 +40,8 @@ try {
 const out = resolve(flag('--out', 'style'))
 mkdirSync(out, { recursive: true })
 const width = Number(flag('--width', 1440))
-const browser = await chromium.launch()
-
 if (args.includes('--image')) {
+  const browser = await chromium.launch()
   const file = resolve(flag('--image'))
   const page = await browser.newPage()
   const data = 'data:image/' + (file.endsWith('png') ? 'png' : 'jpeg') + ';base64,' + readFileSync(file).toString('base64')
@@ -57,6 +59,13 @@ if (!target) {
   process.exit(1)
 }
 const url = /^https?:|^file:/.test(target) ? target : pathToFileURL(resolve(target)).href
+const remote = /^https?:/i.test(url)
+const egress = remote ? await startPublicEgressProxy() : null
+const browser = await chromium.launch(egress ? { proxy: { server: egress.server } } : {})
+const closeBrowser = async () => {
+  await browser.close().catch(() => {})
+  if (egress) await egress.close()
+}
 
 const page = await browser.newPage({ viewport: { width, height: 900 } })
 await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => page.waitForTimeout(3000))
@@ -75,7 +84,7 @@ const sectionCount = await page.evaluate(markSections)
 const scope = flag('--select') || (flag('--section') ? `[data-xs-section="${flag('--section')}"]` : null)
 if (scope && !(await page.$(scope))) {
   console.error(`Nothing matches ${scope}. The page has ${sectionCount} sections; run without --section to see them.`)
-  await browser.close()
+  await closeBrowser()
   process.exit(1)
 }
 const style = await page.evaluate(readStyle, scope)
@@ -129,11 +138,12 @@ await page.setViewportSize({ width: 390, height: 844 })
 await page.evaluate(() => window.scrollTo(0, 0))
 await page.waitForTimeout(800)
 await page.screenshot({ path: join(out, 'phone.png') })
-await browser.close()
+await closeBrowser()
 
+const report = terminalText(summary(style))
 writeFileSync(join(out, 'style.json'), JSON.stringify(style, null, 2))
-writeFileSync(join(out, 'style.md'), summary(style))
-console.log(summary(style))
+writeFileSync(join(out, 'style.md'), report)
+console.log(report)
 console.log(`\nWrote ${out}/style.json, style.md,${scope ? ' part.png (the scoped part),' : ''} full.png, screen-01..${String(n).padStart(2, '0')}.png and phone.png`)
 
 // ---------------------------------------------------------------- in the page
@@ -430,47 +440,162 @@ function summary(s) {
   return L.join('\n') + '\n'
 }
 
+function terminalText(value) {
+  return String(value ?? '').replace(/[\u0000-\u001F\u007F-\u009F]/g, (ch) => {
+    const code = ch.charCodeAt(0)
+    if (code === 0x1b) return '^['
+    if (code < 32) return '^' + String.fromCharCode(code + 64)
+    return '\\u' + code.toString(16).padStart(4, '0')
+  })
+}
+
+function say(text) {
+  console.log(terminalText(text))
+}
+
+function isPrivateAddress(address) {
+  const ip = String(address || '').toLowerCase()
+  if (!ip) return true
+  if (ip.startsWith('::ffff:')) return isPrivateAddress(ip.slice(7))
+  if (isIP(ip) === 4) {
+    const [a, b] = ip.split('.').map(Number)
+    if (a === 0 || a === 10 || a === 127) return true
+    if (a === 169 && b === 254) return true
+    if (a === 172 && b >= 16 && b <= 31) return true
+    if (a === 192 && b === 168) return true
+    if (a === 100 && b >= 64 && b <= 127) return true
+    if (a >= 224) return true
+    return false
+  }
+  if (isIP(ip) === 6) {
+    if (ip === '::' || ip === '::1') return true
+    return /^(fc|fd|fe8|fe9|fea|feb)/i.test(ip)
+  }
+  return true
+}
+
+async function resolvePublicHost(host) {
+  const name = String(host || '').toLowerCase().replace(/^\[|\]$/g, '')
+  if (!name || name === 'localhost' || name.endsWith('.local') || name.endsWith('.internal') || name.endsWith('.localhost') || isIP(name)) {
+    throw new Error('Disallowed host')
+  }
+  const records = await lookup(name, { all: true, verbatim: true })
+  if (!records.length || records.some((rec) => isPrivateAddress(rec.address))) throw new Error('Private host')
+  return records[0].address
+}
+
+function relayProxiedHttp(req, res, upstream) {
+  const fail = (status) => {
+    upstream.destroy()
+    if (status && !res.headersSent) res.writeHead(status)
+    if (!res.writableEnded) res.end()
+  }
+  upstream.on('error', () => fail(502))
+  req.on('error', () => fail())
+  req.on('aborted', () => upstream.destroy())
+  res.on('error', () => upstream.destroy())
+  res.on('close', () => {
+    if (!res.writableEnded) upstream.destroy()
+  })
+  upstream.on('response', (up) => {
+    up.on('error', () => {
+      if (!res.writableEnded) res.end()
+    })
+    up.on('aborted', () => {
+      if (!res.writableEnded) res.end()
+    })
+    try {
+      res.writeHead(up.statusCode || 502, up.headers)
+    } catch {
+      fail(502)
+      return
+    }
+    up.pipe(res)
+  })
+  req.pipe(upstream)
+}
+
+function startPublicEgressProxy() {
+  const server = http.createServer((req, res) => {
+    const target = new URL(req.url)
+    resolvePublicHost(target.hostname).then((address) => {
+      const headers = { ...req.headers, host: target.host }
+      delete headers['proxy-connection']
+      const upstream = http.request({
+        host: address,
+        port: target.port || 80,
+        method: req.method,
+        path: target.pathname + target.search,
+        headers,
+      })
+      relayProxiedHttp(req, res, upstream)
+    }).catch(() => { if (!res.headersSent) res.writeHead(403); res.end() })
+  })
+  server.on('connect', (req, clientSocket, head) => {
+    clientSocket.on('error', () => {})
+    const [host, portText] = String(req.url || '').split(':')
+    resolvePublicHost(host).then((address) => new Promise((resolve, reject) => {
+      const socket = net.connect(Number(portText) || 443, address, () => resolve(socket))
+      socket.once('error', reject)
+    })).then((socket) => {
+      clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+      if (head?.length) socket.write(head)
+      socket.pipe(clientSocket)
+      clientSocket.pipe(socket)
+      socket.on('error', () => clientSocket.destroy())
+      clientSocket.on('error', () => socket.destroy())
+    }).catch(() => clientSocket.end('HTTP/1.1 403 Forbidden\r\n\r\n'))
+  })
+  return new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address()
+      resolve({ server: `http://127.0.0.1:${port}`, close: () => new Promise((done) => server.close(() => done())) })
+    })
+  })
+}
+
 function compare(a, b) {
   const rgb = (h) => (h || '').match(/#(..)(..)(..)/)?.slice(1).map((x) => parseInt(x, 16))
   const dist = (x, y) => { const p = rgb(x), q = rgb(y); return p && q ? Math.round(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])) : 999 }
   const gaps = []
-  console.log('# Reference vs build\n')
-  console.log('## Fonts')
+  say('# Reference vs build\n')
+  say('## Fonts')
   const fa = a.fonts.slice(0, 3).map((f) => f.family), fb = b.fonts.slice(0, 3).map((f) => f.family)
-  console.log(`reference: ${fa.join(', ')}\nbuild:     ${fb.join(', ')}`)
+  say(`reference: ${fa.join(', ')}\nbuild:     ${fb.join(', ')}`)
   if (fa[0] !== fb[0]) gaps.push(`Main font differs: ${fa[0]} vs ${fb[0]}.`)
-  console.log('\n## Type scale, rank by rank (size / weight / line height / tracking)')
+  say('\n## Type scale, rank by rank (size / weight / line height / tracking)')
   const n = Math.max(a.typeScale.length, b.typeScale.length)
   for (let i = 0; i < Math.min(n, 10); i++) {
     const x = a.typeScale[i], y = b.typeScale[i]
     const f = (t) => (t ? `${t.size}px ${t.weight} ${t.lineHeight} ${t.tracking} ${t.family}` : '-')
-    console.log(`${String(i + 1).padStart(2)}. ${f(x).padEnd(48)} | ${f(y)}`)
+    say(`${String(i + 1).padStart(2)}. ${f(x).padEnd(48)} | ${f(y)}`)
   }
   const big = (s) => s.typeScale.filter((t) => t.chars > 8)[0]
   const ba = big(a), bb = big(b)
   if (ba && bb && Math.abs(ba.size - bb.size) / ba.size > 0.12) gaps.push(`Largest type is ${bb.size}px, reference ${ba.size}px.`)
   if (ba && bb && Math.abs(Number(ba.weight) - Number(bb.weight)) >= 200) gaps.push(`Display weight is ${bb.weight}, reference ${ba.weight}.`)
-  console.log('\n## Colors (nearest build color, and distance; under 20 is a match)')
+  say('\n## Colors (nearest build color, and distance; under 20 is a match)')
   for (const c of a.colors.backgrounds.filter((c) => c.hex !== 'image').slice(0, 5)) {
     const near = b.colors.backgrounds.map((d) => [d.hex, dist(c.hex, d.hex)]).sort((p, q) => p[1] - q[1])[0] || ['-', 999]
-    console.log(`bg   ${c.hex} ${String(c.share).padStart(5)}%  -> ${near[0]} (${near[1]})`)
+    say(`bg   ${c.hex} ${String(c.share).padStart(5)}%  -> ${near[0]} (${near[1]})`)
     if (c.share > 8 && near[1] > 20) gaps.push(`Reference background ${c.hex} (${c.share}% of area) has no match.`)
   }
   for (const c of a.colors.text.slice(0, 3)) {
     const near = b.colors.text.map((d) => [d.hex, dist(c.hex, d.hex)]).sort((p, q) => p[1] - q[1])[0] || ['-', 999]
-    console.log(`text ${c.hex} ${String(c.share).padStart(5)}%  -> ${near[0]} (${near[1]})`)
+    say(`text ${c.hex} ${String(c.share).padStart(5)}%  -> ${near[0]} (${near[1]})`)
     if (c.share > 15 && near[1] > 20) gaps.push(`Reference text color ${c.hex} has no match.`)
   }
-  console.log(`\n## Layout\ncontent width: ${a.contentWidth} vs ${b.contentWidth}`)
+  say(`\n## Layout\ncontent width: ${a.contentWidth} vs ${b.contentWidth}`)
   if (a.contentWidth && b.contentWidth && Math.abs(a.contentWidth - b.contentWidth) > 48) gaps.push(`Content width ${b.contentWidth}px, reference ${a.contentWidth}px.`)
-  console.log(`radii: ${a.radii.map((r) => r.value).slice(0, 3).join(', ')} vs ${b.radii.map((r) => r.value).slice(0, 3).join(', ')}`)
-  console.log(`page height: ${a.pageHeight} vs ${b.pageHeight}; sections: ${a.sections.length} vs ${b.sections.length}`)
-  console.log('\n## Sections side by side (height / background / columns / image %)')
+  say(`radii: ${a.radii.map((r) => r.value).slice(0, 3).join(', ')} vs ${b.radii.map((r) => r.value).slice(0, 3).join(', ')}`)
+  say(`page height: ${a.pageHeight} vs ${b.pageHeight}; sections: ${a.sections.length} vs ${b.sections.length}`)
+  say('\n## Sections side by side (height / background / columns / image %)')
   for (let i = 0; i < Math.max(a.sections.length, b.sections.length); i++) {
     const x = a.sections[i], y = b.sections[i]
     const f = (s) => (s ? `${String(s.height).padStart(5)} ${s.background.padEnd(9)} ${s.columns}c ${String(s.imageShare).padStart(3)}%` : '-'.padEnd(26))
-    console.log(`${String(i + 1).padStart(2)}. ${f(x)} | ${f(y)}  ${y?.heading?.slice(0, 40) || ''}`)
+    say(`${String(i + 1).padStart(2)}. ${f(x)} | ${f(y)}  ${y?.heading?.slice(0, 40) || ''}`)
   }
-  console.log('\n## Gaps to fix')
-  console.log(gaps.length ? gaps.map((g) => '- ' + g).join('\n') : '- None found by the numbers. Now compare the screenshots by eye.')
+  say('\n## Gaps to fix')
+  say(gaps.length ? gaps.map((g) => '- ' + g).join('\n') : '- None found by the numbers. Now compare the screenshots by eye.')
 }

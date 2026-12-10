@@ -68,7 +68,23 @@ export async function assertPublicTargetUrl(rawUrl) {
   return u;
 }
 
-function startPublicEgressProxy() {
+const TUNNEL_DEADLINE_MS = 180_000;
+
+function destroySocket(socket) {
+  if (socket && !socket.destroyed) socket.destroy();
+}
+
+export function startPublicEgressProxy(options = {}) {
+  const resolveHost = options.resolveHost || resolvePublicHost;
+  const deadlineMs = options.tunnelDeadlineMs ?? TUNNEL_DEADLINE_MS;
+  const open = new Set();
+  let stopped = false;
+  const track = (socket) => {
+    open.add(socket);
+    socket.once("close", () => open.delete(socket));
+    return socket;
+  };
+
   const server = http.createServer((req, res) => {
     forwardHttp(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(403);
@@ -76,26 +92,55 @@ function startPublicEgressProxy() {
     });
   });
   server.on("connect", (req, clientSocket, head) => {
+    track(clientSocket);
     clientSocket.on("error", () => {});
+    let upstream = null;
+    let finished = false;
+    const deadline = setTimeout(finish, deadlineMs);
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(deadline);
+      destroySocket(upstream);
+      destroySocket(clientSocket);
+    }
+    clientSocket.on("end", finish);
+    clientSocket.on("close", finish);
+
     const [host, portText] = String(req.url || "").split(":");
-    resolvePublicHost(host)
-      .then(
-        (address) =>
-          new Promise((resolve, reject) => {
-            const socket = net.connect(Number(portText) || 443, address, () => resolve(socket));
-            socket.once("error", reject);
-          }),
-      )
+    resolveHost(host)
+      .then((address) => {
+        if (stopped || finished || clientSocket.destroyed) return null;
+        return new Promise((resolve, reject) => {
+          upstream = track(net.connect(Number(portText) || 443, address));
+          if (stopped || finished) {
+            destroySocket(upstream);
+            reject(new Error("closed"));
+            return;
+          }
+          upstream.once("connect", () => resolve(upstream));
+          upstream.once("error", reject);
+        });
+      })
       .then((socket) => {
+        if (!socket || stopped || finished || clientSocket.destroyed) {
+          destroySocket(socket);
+          return;
+        }
+        socket.on("error", finish);
+        socket.on("end", finish);
+        socket.on("close", finish);
         clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
         if (head?.length) socket.write(head);
         socket.pipe(clientSocket);
         clientSocket.pipe(socket);
-        socket.on("error", () => clientSocket.destroy());
-        clientSocket.on("error", () => socket.destroy());
       })
       .catch(() => {
-        clientSocket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+        destroySocket(upstream);
+        if (!finished && !clientSocket.destroyed) {
+          clientSocket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+        }
+        finish();
       });
   });
   return new Promise((resolve, reject) => {
@@ -104,7 +149,23 @@ function startPublicEgressProxy() {
       const { port } = server.address();
       resolve({
         server: `http://127.0.0.1:${port}`,
-        close: () => new Promise((done) => server.close(() => done())),
+        close: () =>
+          new Promise((done) => {
+            stopped = true;
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              done();
+            };
+            for (const socket of open) destroySocket(socket);
+            const timer = setTimeout(() => {
+              server.closeAllConnections?.();
+              finish();
+            }, 500);
+            server.close(() => finish());
+          }),
       });
     });
   });

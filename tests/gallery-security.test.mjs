@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import net from "node:net";
 import { createSavedList } from "../api/lists.js";
 import { terminalText } from "../scripts/terminal-text.mjs";
-import { relayProxiedHttp } from "../scripts/capture-lib.mjs";
+import { relayProxiedHttp, startPublicEgressProxy } from "../scripts/capture-lib.mjs";
 
 test("terminal text keeps control characters from reaching the console", () => {
   assert.equal(terminalText("Cafe\u001b]52;c;Zm9v\u0007"), "Cafe^[]52;c;Zm9v^G");
@@ -126,4 +127,56 @@ test("a browser disconnect cancels the proxied request", async () => {
   origin.close();
   proxy.close();
   assert.equal(aborted, true);
+});
+
+function connectRequest(port, payload) {
+  return new Promise((resolve, reject) => {
+    const client = net.connect(port, "127.0.0.1", () => client.write(payload));
+    client.once("error", reject);
+    client.once("data", () => resolve(client));
+  });
+}
+
+test("a held HTTPS tunnel cannot stall proxy shutdown", async () => {
+  const held = [];
+  const origin = net.createServer((socket) => {
+    held.push(socket);
+  });
+  const originPort = await listen(origin);
+  const proxy = await startPublicEgressProxy({
+    resolveHost: async () => "127.0.0.1",
+    tunnelDeadlineMs: 50,
+  });
+  const proxyPort = Number(new URL(proxy.server).port);
+  const client = await connectRequest(
+    proxyPort,
+    `CONNECT example.com:${originPort} HTTP/1.1\r\nHost: example.com:${originPort}\r\n\r\n`,
+  );
+  client.end();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  const started = Date.now();
+  await proxy.close();
+  assert.ok(Date.now() - started < 1000);
+  assert.ok(held.length >= 1);
+  assert.equal(held.every((socket) => socket.destroyed), true);
+  origin.close();
+});
+
+test("proxy shutdown drops a tunnel that is still connecting", async () => {
+  let release = () => {};
+  const proxy = await startPublicEgressProxy({
+    resolveHost: () => new Promise((resolve) => {
+      release = () => resolve("127.0.0.1");
+    }),
+  });
+  const proxyPort = Number(new URL(proxy.server).port);
+  const client = net.connect(proxyPort, "127.0.0.1", () => {
+    client.write("CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n");
+  });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  const started = Date.now();
+  await proxy.close();
+  assert.ok(Date.now() - started < 1000);
+  release();
+  client.destroy();
 });

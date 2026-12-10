@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Covers finding references through the DesignTaste MCP, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
+description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. If the project already has a design system, match that system instead of gathering new references. Use for a new design or a redesign when there is no system to follow (a website, landing page, app screen, portfolio, email, or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this", or "in the style of X", when they want it "better" or "impressive", or give you creative control. Covers finding references through the DesignTaste MCP, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
 ---
 
 # Design taste
@@ -13,7 +13,7 @@ Pick the job:
 
 - **A whole page or site** (new or redesign): do every step below.
 - **A piece** ("I like the hero from this", "their pricing table", "that nav"): see [Pieces](#pieces).
-- **A small change to an existing design:** the existing site is the reference. Extract its system (step 2) and match it.
+- **A small change, or a project that already has a design system:** that system is the reference. Extract it (step 2) and match it. Do not gather a new moodboard.
 
 ## 1. Find the inspiration, and check in
 

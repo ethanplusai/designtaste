@@ -36,6 +36,17 @@ test("SKILL.md has a valid name and description", () => {
   assert.equal(fm.name, "design-taste", "name matches the folder");
   assert.match(fm.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
   assert.ok(fm.description.length > 100 && fm.description.length < 1024, "description is under 1024 characters");
+  assert.match(
+    fm.description,
+    /If the project already has a design system, match that system instead of gathering new references/,
+  );
+});
+
+test("SECURITY.md says search text is not stored and how long an IP is kept", () => {
+  const policy = readFileSync(join(root, "SECURITY.md"), "utf8");
+  assert.match(policy, /Search text, including a description of a product that is not public yet, is not stored/);
+  assert.match(policy, /16 minutes per address, 61 minutes for the shared hourly cap/);
+  assert.match(policy, /salted hash on a favorite until that vote is removed/);
 });
 
 test("every relative link in the skill points at a real file", () => {

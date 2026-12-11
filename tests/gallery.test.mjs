@@ -21,7 +21,7 @@ import {
   getSavedList,
   resetListsState,
 } from "../api/lists.js";
-import { handleMcpMessage } from "../api/mcp.js";
+import mcpHandler, { handleMcpMessage } from "../api/mcp.js";
 import { assertPublicTargetUrl } from "../scripts/capture-lib.mjs";
 import { handleRepoStars } from "../api/stars.js";
 import { REPO_STARS_ENDPOINT } from "../apps/gallery/repo-stars.mjs";
@@ -603,6 +603,33 @@ test("shared lists API validates catalog IDs, sanitizes titles, and loads saved 
   assert.equal(loaded.body.list.sites[0].id, "linear");
   assert.equal((await getSavedList("dt_doesnotexist", { env: {} })).status, 404);
   assert.equal((await getSavedList("../bad", { env: {} })).status, 400);
+});
+
+test("MCP GET returns 405 so stream clients stop reconnecting", async () => {
+  const headers = {};
+  let statusCode = 0;
+  let body = null;
+  const res = {
+    setHeader(key, value) {
+      headers[key] = value;
+    },
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    json(payload) {
+      body = payload;
+      return this;
+    },
+  };
+  await mcpHandler(
+    { method: "GET", url: "/api/mcp/", headers: { accept: "text/event-stream" } },
+    res,
+  );
+  assert.equal(statusCode, 405);
+  assert.match(headers.Allow, /POST/);
+  assert.match(headers["Cache-Control"], /no-store/);
+  assert.match(body.error.message, /POST/);
 });
 
 test("open MCP server handles initialize, icons, MCP Apps UI, tools, saved lists, and resources", async () => {

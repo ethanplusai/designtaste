@@ -1042,31 +1042,22 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
+  // A finished GET is not an MCP response. Claude Code treats it as a dropped
+  // SSE stream and reconnects immediately, which billed tens of millions of
+  // CDN requests. Streamable HTTP says a server with no SSE channel returns
+  // 405, and the client continues with POST only.
   if (req.method === "GET") {
-    res.setHeader(
-      "Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=600",
-    );
-    return res.status(200).json({
-      name: "DesignTaste MCP",
-      description:
-        "Open, zero-auth Model Context Protocol server with interactive MCP Apps in-chat UI for browsing designtaste.wtf, reading shared saved lists (dt_...), and submitting websites.",
-      endpoint: `${ORIGIN}/api/mcp/`,
-      docs: `${ORIGIN}/mcp/`,
-      icons: SERVER_ICONS,
-      transport: "streamable-http",
-      auth: "none",
-      mcpApps: true,
-      totalSites: catalogSites.length,
-      tools: TOOLS.map((t) => ({ name: t.name, description: t.description })),
-      configExample: {
-        mcpServers: {
-          designtaste: {
-            url: `${ORIGIN}/api/mcp/`,
-          },
-        },
-      },
-    });
+    res.setHeader("Allow", "POST, OPTIONS");
+    res.setHeader("Cache-Control", "no-store");
+    return res
+      .status(405)
+      .json(
+        rpcError(
+          null,
+          -32601,
+          "This server does not offer an SSE stream. Send JSON-RPC with POST.",
+        ),
+      );
   }
 
   res.setHeader("Cache-Control", "no-store");

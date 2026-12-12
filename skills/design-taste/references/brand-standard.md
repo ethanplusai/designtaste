@@ -24,7 +24,7 @@ Use these sections, in this order. Leave out any that don't apply, and never pad
 8. **The signature element.** The one thing that makes it recognizable: what it is, how it's made, where it's used, and the rules for using it.
 9. **Components.** Each component by its class or component name: what it looks like, its variants, its states and when to use each. Include limits like "two buttons side by side at most".
 10. **Motion.** What moves and why, the easing and durations, how much ambient motion there is, and what reduced motion does.
-11. **Imagery.** What kind is allowed, how it's framed, and what is never used.
+11. **Imagery.** Document one product example, the framing and cues that explain it, the phone and reduced-motion treatments, permitted assets and unsupported claims to avoid.
 12. **Accessibility.** Contrast, focus style, keyboard and reduced motion.
 13. **Checklist before you ship.** Six to ten checkboxes that catch the common ways work drifts off brand.
 14. **Where things live.** A table from each part (tokens, fonts, components, motion) to its file in the code.

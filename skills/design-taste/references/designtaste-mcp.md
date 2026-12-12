@@ -62,9 +62,9 @@ Look at the images before choosing. Never pick references from text alone.
 
 ## Making a moodboard for a check-in
 
-1. Pick 4 to 8 sites that fall into 2 or 3 clearly different directions.
+1. For an open brief, pick 4 to 8 sites. Group the strongest visual techniques into 2 or 3 ways to explain this product. One direction can draw on several sites.
 2. `create_saved_list` with their ids in a sensible order and a title like "Directions for <project>".
-3. Send the link, the directions with one line each on what you'd take, and one question.
+3. Send the link and describe what the viewer will see in each approach. Name the source of each useful technique and ask which scene communicates the value most clearly.
 
 If they edit the moodboard in the browser and share a new `dt_...` ID back, read it with `get_saved_list` and treat it as the brief.
 

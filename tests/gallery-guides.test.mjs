@@ -1,0 +1,164 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { guides } from "../apps/gallery/guide-data.mjs";
+import { guide, guideIndex } from "../apps/gallery/guides.mjs";
+import { ORIGIN, gallery } from "../apps/gallery/render.mjs";
+import { studies } from "../apps/gallery/color-data.mjs";
+import { colorIndex, colorStudy } from "../apps/gallery/colors.mjs";
+
+import { fontDirectory, faces } from "../apps/gallery/guides.mjs";
+
+const sites = JSON.parse(readFileSync("apps/gallery/sites.json", "utf8"));
+test("BrandSweets migration is finite and maps to canonical, linked guides", () => {
+  const paths = new Set(guides.map((g) => g.path));
+  assert.equal(paths.size, 16);
+  const map = readFileSync("docs/brandsweets-redirects.csv", "utf8")
+    .trim()
+    .split("\n")
+    .slice(1);
+  assert.deepEqual(
+    map,
+    Array.from(
+      paths,
+      (p) => "https://brandsweets.com" + p.slice(0, -1) + "," + ORIGIN + p,
+    ),
+  );
+  const index = new JSDOM(guideIndex()).window.document;
+  const home = new JSDOM(gallery(sites)).window.document;
+  assert.ok(home.querySelector('footer a[href="/guides/"]'));
+  assert.equal(home.querySelector('header a[href="/guides/"]'), null);
+  assert.equal(home.querySelector('script[src="/guides.js"]'), null);
+  for (const g of guides) {
+    if (!g.palette)
+      assert.ok(index.querySelector('main a[href^="' + g.path + '"]'));
+    const doc = new JSDOM(guide(g, sites)).window.document;
+    assert.equal(
+      doc.querySelector("link[rel=canonical]").href,
+      ORIGIN + g.path,
+    );
+    assert.equal(doc.querySelectorAll("article").length, 3);
+    assert.equal(doc.querySelectorAll(".gd-notes>button[data-clip]").length, 3);
+    assert.ok(!doc.querySelector("main").textContent.includes("undefined"));
+    if (g.palette)
+      assert.equal(doc.querySelectorAll(".gd-chips button").length, 15);
+  }
+});
+test("posters cover every face and use distinct slots for every shuffle", () => {
+  const doc = new JSDOM(guideIndex(), { url: ORIGIN }).window.document;
+  const panels = [...doc.querySelectorAll("[data-art]")];
+  const expected = guides
+    .filter((g) => g.choices)
+    .flatMap((g) =>
+      g.pair ? g.choices.map(([a, b]) => [a, b]) : [g.choices.map(([a]) => a)],
+    );
+  assert.deepEqual(
+    panels.map((el) =>
+      [...el.querySelectorAll("[data-face]")].map((face) => face.textContent),
+    ),
+    expected,
+  );
+  for (let offset = 0; offset < 24; offset++)
+    assert.equal(
+      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 24)).size,
+      panels.length,
+    );
+  for (const g of guides.filter((g) => g.pair)) {
+    const page = new JSDOM(guide(g, sites)).window.document;
+    for (const link of doc.querySelectorAll('a[href^="' + g.path + '"]')) {
+      assert.ok(page.querySelector(link.hash));
+    }
+  }
+});
+test("font and color directories stay separate and out of the main menu", () => {
+  const home = new JSDOM(gallery(sites)).window.document;
+  assert.ok(home.querySelector('footer a[href="/colors/"]'));
+  assert.equal(home.querySelector('header a[href="/colors/"]'), null);
+  const fonts = new JSDOM(guideIndex()).window.document;
+  assert.equal(fonts.querySelector('main a[href^="/palettes/"]'), null);
+  assert.ok(fonts.querySelector('main a[href="/fonts/"]'));
+  const tester = new JSDOM(fontDirectory()).window.document;
+  assert.equal(
+    tester.querySelectorAll("main [data-face]").length,
+    faces.length + 1,
+  );
+});
+import {
+  getFavoritesRanking,
+  recordFavoriteToggle,
+  resetFavoritesState,
+} from "../api/favorites.js";
+test("palette pages have independent links, gradient presets, hearts and five distinct colors", () => {
+  const index = new JSDOM(colorIndex()).window.document;
+  assert.equal(index.querySelectorAll("[data-palette]").length, studies.length);
+  assert.equal(new Set(studies.map((s) => s.id)).size, studies.length);
+  for (const study of studies) {
+    assert.match(study.path, /^\/colors\/[a-z0-9-]+\/$/);
+    assert.equal(new Set(study.samples.map((s) => s.hex)).size, 5);
+    assert.ok(index.querySelector('main a[href="' + study.path + '"]'));
+    assert.ok(index.querySelector('[data-palette-like="' + study.id + '"]'));
+    const doc = new JSDOM(colorStudy(study)).window.document;
+    assert.equal(doc.querySelectorAll("[data-pattern]").length, 9);
+    assert.equal(doc.querySelectorAll(".study-swatches button").length, 5);
+    assert.equal(doc.querySelectorAll("main a[href^='/sites/']").length, 0);
+    assert.equal(
+      doc.querySelector("link[rel=canonical]").href,
+      ORIGIN + study.path,
+    );
+  }
+});
+test("palette likes are idempotent, ranked, reversible and isolated from sites", async () => {
+  resetFavoritesState();
+  const vote = (id, clientKey, action = "add") =>
+    recordFavoriteToggle(
+      { kind: "palette", id, action },
+      { env: {}, clientKey },
+    );
+  assert.equal((await vote("linear", "1")).status, 400);
+  assert.equal(
+    (await recordFavoriteToggle({ id: "lagoon", action: "add" }, { env: {} }))
+      .status,
+    400,
+  );
+  await vote("lagoon", "a");
+  await vote("lagoon", "a");
+  await vote("lagoon", "a");
+  await vote("oxide", "a");
+  const result = await vote("oxide", "b");
+  assert.deepEqual(result.body.ranking, ["oxide", "lagoon"]);
+  assert.ok(!("counts" in result.body));
+  assert.deepEqual((await getFavoritesRanking({ env: {} })).body.ranking, []);
+  await vote("lagoon", "a", "remove");
+  assert.deepEqual(
+    (await getFavoritesRanking({ env: {}, palette: true })).body.ranking,
+    ["oxide"],
+  );
+});
+test("preview palette writes and reads share a separate key", async () => {
+  const calls = [];
+  const options = {
+    env: {
+      VERCEL_ENV: "preview",
+      KV_REST_API_URL: "https://example.test",
+      KV_REST_API_TOKEN: "test",
+    },
+    fetchImpl: async (url, init) => {
+      calls.push(JSON.parse(init.body)[0]);
+      return {
+        ok: true,
+        json: async () => [{ result: ["lagoon", "unknown"] }],
+      };
+    },
+  };
+  const saved = await recordFavoriteToggle(
+    { kind: "palette", id: "lagoon", action: "add" },
+    options,
+  );
+  const list = await getFavoritesRanking({ ...options, palette: true });
+  assert.deepEqual(saved.body.ranking, ["lagoon"]);
+  assert.deepEqual(list.body.ranking, saved.body.ranking);
+  assert.equal(calls[0][0], "EVAL");
+  assert.equal(calls[0][4], calls[1][1]);
+  assert.match(calls[1][1], /preview-palettes/);
+});

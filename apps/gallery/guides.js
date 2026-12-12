@@ -1,0 +1,211 @@
+const root = document.querySelector(".gd");
+// A cyclic offset keeps every slot unique, even when the grid reflows.
+const offset = Math.floor(Math.random() * 24);
+for (const el of root.querySelectorAll("[data-art]")) {
+  const slot = (Number(el.dataset.art) + offset) % 24;
+  el.style.setProperty("--x", (slot % 6) * 20 + "%");
+  el.style.setProperty("--y", (Math.floor(slot / 6) * 100) / 3 + "%");
+}
+// Fit the actual glyph advances once. Container units handle later resizes.
+const measure = document.createElement("canvas").getContext("2d");
+document.fonts.ready.then(() => {
+  for (const el of root.querySelectorAll("[data-face]")) {
+    const style = getComputedStyle(el);
+    measure.font = style.fontWeight + " 100px " + style.fontFamily;
+    const width = measure.measureText(el.dataset.face).width;
+    el.style.setProperty("--fit", Math.min(18, 7500 / width) + "cqw");
+  }
+});
+const form = root.querySelector("form");
+if (form) {
+  const [text, size] = form.querySelectorAll("input");
+  const check = form.querySelector("[type=checkbox]");
+  const output = form.querySelector("output");
+  form.onsubmit = (event) => event.preventDefault();
+  text.oninput = () => {
+    root.classList.toggle("gd-editing", !!text.value);
+    root
+      .querySelectorAll(".gd-sample")
+      .forEach((el) => (el.textContent = text.value || el.dataset.face));
+  };
+  size.oninput = () => {
+    output.value = size.value + "px";
+    root.style.setProperty("--sample", output.value);
+  };
+  if (check)
+    check.onchange = () =>
+      root.style.setProperty("--liga", check.checked ? "normal" : "none");
+  form.onreset = () => {
+    root.removeAttribute("style");
+    root.classList.remove("gd-editing");
+    root
+      .querySelectorAll(".gd-sample")
+      .forEach((el) => (el.textContent = el.dataset.face));
+    output.value = "Auto";
+  };
+}
+let timer;
+root.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-clip]");
+  if (!button) return;
+  const status = root.querySelector("[role=status]");
+  clearTimeout(timer);
+  try {
+    await navigator.clipboard.writeText(button.dataset.clip);
+    status.textContent = button.dataset.clip.startsWith("#")
+      ? button.dataset.clip + " copied"
+      : "CSS copied";
+    timer = setTimeout(() => (status.textContent = ""), 1800);
+  } catch {
+    window.prompt("Copy this value", button.dataset.clip);
+  }
+});
+const patterns = root.querySelectorAll("[data-pattern]");
+for (const button of patterns)
+  button.onclick = () => {
+    for (const choice of patterns)
+      choice.setAttribute("aria-pressed", String(choice === button));
+    root.querySelector(".study-stage .study-art").style.background =
+      button.dataset.pattern;
+    root.querySelector("[data-gradient]").dataset.clip =
+      "background: " + button.dataset.pattern + ";";
+  };
+const hearts = [...root.querySelectorAll("[data-palette-like]")];
+if (hearts.length) {
+  const key = "dt.liked-palettes.v1";
+  const grid = root.querySelector("[data-palette-grid]");
+  const cards = grid ? [...grid.children] : [];
+  const filters = root.querySelectorAll("[data-view]");
+  // The write response is fresher than a cached GET for up to 15 + 60 seconds.
+  let liked = new Set(),
+    ranking = [],
+    revision = 0;
+  function restore() {
+    try {
+      const snapshot = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(snapshot?.liked)) liked = new Set(snapshot.liked);
+      if (snapshot?.until > Date.now() && Array.isArray(snapshot.ranking)) {
+        ranking = snapshot.ranking;
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+  function render() {
+    const onlyLiked = new URLSearchParams(location.search).get("liked") === "1";
+    for (const btn of hearts) {
+      const active = liked.has(btn.dataset.paletteLike);
+      btn.setAttribute("aria-pressed", String(active));
+      btn.setAttribute(
+        "aria-label",
+        (active ? "Unlike " : "Like ") + btn.dataset.name,
+      );
+      if (btn.querySelector("span"))
+        btn.querySelector("span").textContent = active ? "Liked" : "Like";
+    }
+    if (!grid) return;
+    for (const btn of filters)
+      btn.setAttribute(
+        "aria-pressed",
+        String((btn.dataset.view === "liked") === onlyLiked),
+      );
+    const order = new Map(ranking.map((id, i) => [id, i]));
+    const score = (el) =>
+      order.get(el.dataset.palette) ??
+      (liked.has(el.dataset.palette) ? ranking.length : ranking.length + 1);
+    const focus = document.activeElement;
+    const sorted = [...cards].sort((a, b) => score(a) - score(b));
+    for (const [i, card] of sorted.entries()) {
+      card.hidden = onlyLiked && !liked.has(card.dataset.palette);
+      if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i]);
+    }
+    root.querySelector("[data-no-likes]").hidden = cards.some(
+      (card) => !card.hidden,
+    );
+    if (grid.contains(focus))
+      (focus.closest("[hidden]")
+        ? root.querySelector('[data-view="liked"]')
+        : focus
+      ).focus({ preventScroll: true });
+  }
+  for (const btn of filters)
+    btn.onclick = () => {
+      const url = new URL(location.href);
+      if (btn.dataset.view === "liked") url.searchParams.set("liked", "1");
+      else url.searchParams.delete("liked");
+      history.replaceState(null, "", url);
+      render();
+    };
+  function refresh() {
+    const fresh = restore();
+    render();
+    const started = revision;
+    if (grid && !fresh)
+      fetch("/api/favorites/?kind=palette")
+        .then((res) => res.json())
+        .then((data) => {
+          if (started === revision && Array.isArray(data.ranking)) {
+            ranking = data.ranking;
+            render();
+          }
+        })
+        .catch(() => {});
+  }
+  refresh();
+  let queue = Promise.resolve();
+  for (const btn of hearts)
+    btn.onclick = () => {
+      if (btn.getAttribute("aria-busy") === "true") return;
+      const id = btn.dataset.paletteLike,
+        add = !liked.has(id);
+      btn.setAttribute("aria-busy", "true");
+      revision++;
+      queue = queue.then(async () => {
+        try {
+          const res = await fetch("/api/favorites/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              kind: "palette",
+              id,
+              action: add ? "add" : "remove",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !Array.isArray(data.ranking))
+            throw Error();
+          ranking = data.ranking;
+          if (add) liked.add(id);
+          else liked.delete(id);
+          try {
+            localStorage.setItem(
+              key,
+              JSON.stringify({
+                liked: [...liked],
+                ranking,
+                until: Date.now() + 75000,
+              }),
+            );
+          } catch {}
+          render();
+        } catch {
+          const status = root.querySelector("[role=status]");
+          clearTimeout(timer);
+          status.textContent = "Couldn’t update like. Try again.";
+          timer = setTimeout(() => (status.textContent = ""), 3200);
+        } finally {
+          btn.removeAttribute("aria-busy");
+        }
+      });
+    };
+  addEventListener("storage", (event) => {
+    if (event.key === key) {
+      refresh();
+    }
+  });
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      refresh();
+    }
+  });
+}

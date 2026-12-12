@@ -1,15 +1,22 @@
 import { shell, slug, escapeHTML as e } from "./render.mjs";
 import { guides, palettes } from "./guide-data.mjs";
 
-const papers = [
-  "#c3c7ff",
-  "#f3c8a9",
-  "#cbdfb3",
-  "#f8dfa0",
-  "#f3b9d0",
-  "#bce2df",
-];
-const number = (i) => String(i + 1).padStart(2, "0");
+const heavy = new Set([
+  "Inter",
+  "Fredoka",
+  "Red Hat Text",
+  "Reddit Sans",
+  "Archivo",
+  "Merriweather",
+  "Raleway",
+  "Oswald",
+  "Roboto",
+  "Fira Code",
+  "League Spartan",
+  "Source Sans 3",
+  "Albert Sans",
+  "PT Sans",
+]);
 const kind = (g) =>
   g.palette ? "Palettes" : g.pair ? "Font pairings" : "Free alternatives";
 const title = (g) =>
@@ -19,7 +26,7 @@ const title = (g) =>
       ? g.name + " font pairings"
       : "Free alternatives to " + g.name;
 const faceId = (name) => slug(name);
-const asset = (name) => faceId(name) + "-latin-400-normal";
+const asset = (name, weight) => faceId(name) + "-latin-" + weight + "-normal";
 export const faces = [
   ...new Set(
     guides.flatMap((g) => g.choices?.flatMap(([a, b]) => [a, b]) || []),
@@ -30,18 +37,53 @@ export async function buildFonts(out) {
   const rules = await Promise.all(
     faces.map(async (name) => {
       const dir = "node_modules/@fontsource/" + faceId(name);
-      await cp(
-        dir + "/files/" + asset(name) + ".woff2",
-        out + "/fonts/" + asset(name) + ".woff2",
-      );
       await cp(dir + "/LICENSE", out + "/fonts/" + faceId(name) + ".txt");
-      return `@font-face{font-family:"${name}";font-weight:400;src:url("/fonts/${asset(name)}.woff2") format("woff2");font-display:swap}`;
+      const rules = [];
+      for (const weight of heavy.has(name) ? [400, 700] : [400]) {
+        const file = asset(name, weight) + ".woff2";
+        await cp(dir + "/files/" + file, out + "/fonts/" + file);
+        rules.push(
+          `@font-face{font-family:"${name}";font-weight:${weight};src:url("/fonts/${file}") format("woff2");font-display:swap}`,
+        );
+      }
+      return rules.join("\n");
     }),
   );
   await writeFile(out + "/guide-fonts.css", rules.join("\n"));
 }
-function print(i) {
-  return `<svg class="gd-print" aria-hidden="true" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width="1.2">${Array.from({ length: 26 }, (_, n) => `<ellipse rx="${92 - n * 0.7}" ry="${26 + (i % 4) * 8}" transform="rotate(${n * (4 + (i % 6))})"/>`).join("")}</svg>`;
+// The grid uses one tile per alternative family and one per pairing.
+function poster(names, index, editable = false) {
+  const labels = names
+    .map(
+      (name) =>
+        `<span class="gd-face${editable ? " gd-sample" : ""}" data-face="${name}" style="font-family:'${name}',${fallback(name)};font-weight:${heavy.has(name) ? 700 : 400};--fit:${Math.min(19, 138 / name.length)}cqw">${name}</span>`,
+    )
+    .join("");
+  return `<div class="gd-poster" data-art="${index}" style="--x:${(index % 6) * 20}%;--y:${(Math.floor(index / 6) * 100) / 3}%">${labels}</div>`;
+}
+function tiles(group) {
+  let position = 0;
+  return guides
+    .flatMap((g) => {
+      const sets = g.palette
+        ? [[]]
+        : g.pair
+          ? g.choices.map(([a, b]) => [a, b])
+          : [g.choices.map(([a]) => a)];
+      return sets.map((names, j) => {
+        const slot = position++;
+        if (kind(g) !== group) return "";
+        const swatches = g.palette
+          ? palettes[0]
+              .slice(1, 5)
+              .map((c) => `<span style="background:${c}"></span>`)
+              .join("")
+          : "";
+        return `<a href="${g.path}${g.pair ? "#pair-" + (j + 1) : ""}">${g.palette ? `<div class="gd-tile">${swatches}</div>` : poster(names, slot)}
+ <div class="gd-caption">${g.pair ? names.join(" + ") : g.name}<span aria-hidden="true">↗</span></div></a>`;
+      });
+    })
+    .join("");
 }
 const wrap = (body, path, heading, description) =>
   shell(`<div class="gd">${body}</div>`, {
@@ -58,20 +100,7 @@ export function guideIndex() {
  ${["Free alternatives", "Font pairings", "Palettes"]
    .map(
      (group) =>
-       `<section><h2>${group}</h2><div class="gd-grid">${guides
-         .map((g, i) =>
-           kind(g) !== group
-             ? ""
-             : `<a href="${g.path}"><div class="gd-tile" style="--paper:${papers[i % 6]}">${
-                 g.palette
-                   ? palettes[0]
-                       .slice(1, 5)
-                       .map((c) => `<span style="background:${c}"></span>`)
-                       .join("")
-                   : `<b style="font-family:'${g.choices[0][0]}'">Aa</b>${print(i)}`
-               }</div><div class="gd-caption">${g.name}<span aria-hidden="true">↗</span></div><small>${g.palette ? "Gallery, Ink &amp; Paper, Slate Workspace" : g.pair ? "With " + g.choices.map(([a, b]) => (a === g.name ? b : a)).join(", ") : g.choices.map(([a]) => a).join(", ")}</small></a>`,
-         )
-         .join("")}</div></section>`,
+       `<section><h2>${group}</h2><div class="gd-grid">${tiles(group)}</div></section>`,
    )
    .join("")}`,
     "/guides/",
@@ -140,8 +169,7 @@ function typeRow(g, [a, b, note], i) {
       .join("\n") +
     "\n\n" +
     `body { font-family: "${b}", ${fallback(b)}; font-weight: 400; }\nh1 { font-family: "${a}", ${fallback(a)}; font-weight: 400; }`;
-  return `<article><div class="gd-sheet" style="--paper:${papers[(guides.indexOf(g) + i) % 6]}"><div class="gd-label">Specimen / ${number(i)}</div>
- <div class="gd-sample" style="font-family:'${a}',${fallback(a)}">${e(g.sample)}</div>
+  return `<article id="pair-${i + 1}"><div class="gd-type">${poster(unique, i, true)}
  <div class="gd-body" style="font-family:'${b}',${fallback(b)}">${e(examples[g.name])}</div>
  <div class="gd-figures" style="font-family:'${b}',${fallback(b)}">0123456789 &amp; @ % ? !</div></div>
  <div class="gd-notes"><h2>${g.pair ? a + " + " + b : a}</h2>${g.pair ? `<small>Heading · ${a} &nbsp; / &nbsp; Body · ${b}</small>` : ""}<p>${note}</p>
@@ -156,13 +184,13 @@ function fallback(face) {
 }
 export function guide(g, sites) {
   const ref = sites.find((s) => s.id === g.site);
-  const tools = `<form class="gd-tools"><label>Sample text<input maxlength="60" value="${e(g.sample)}"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label>${g.name === "MonoLisa" ? '<label><input type="checkbox" checked> Ligatures</label>' : ""}<button type="reset">Reset</button></form>`;
+  const tools = `<form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="${e(g.sample)}"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label>${g.name === "MonoLisa" ? '<label><input type="checkbox" checked> Ligatures</label>' : ""}<button type="reset">Reset</button></form>`;
   return wrap(
     `<a class="gd-label" href="/guides/">← Type &amp; color</a>
  <h1>${title(g)}</h1><p class="gd-intro">${g.intro}</p>
  ${g.palette ? "" : tools}
  ${g.palette ? palettes.map(paletteRow).join("") : g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}
- <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Samples use regular weight and Latin characters. For the CSS imports, install the linked Fontsource packages in your project."}</p>
+ <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Posters use regular and bold Latin type. The body samples and CSS use regular weight. For the CSS imports, install the linked Fontsource packages in your project."}</p>
  <aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)} ↗</a></h2><p>${e(ref.observation)}</p></aside>
  <a class="gd-all" href="/guides/">Browse all type &amp; color guides →</a><div role="status" class="gd-status"></div>`,
     g.path,

@@ -1,14 +1,33 @@
 const root = document.querySelector(".gd");
+// A cyclic offset keeps every slot unique, even when the grid reflows.
+const offset = Math.floor(Math.random() * 24);
+for (const el of root.querySelectorAll("[data-art]")) {
+  const slot = (Number(el.dataset.art) + offset) % 24;
+  el.style.setProperty("--x", (slot % 6) * 20 + "%");
+  el.style.setProperty("--y", (Math.floor(slot / 6) * 100) / 3 + "%");
+}
+// Fit the actual glyph advances once. Container units handle later resizes.
+const measure = document.createElement("canvas").getContext("2d");
+document.fonts.ready.then(() => {
+  for (const el of root.querySelectorAll("[data-face]")) {
+    const style = getComputedStyle(el);
+    measure.font = style.fontWeight + " 100px " + style.fontFamily;
+    const width = measure.measureText(el.dataset.face).width;
+    el.style.setProperty("--fit", Math.min(18, 7500 / width) + "cqw");
+  }
+});
 const form = root.querySelector("form");
 if (form) {
   const [text, size] = form.querySelectorAll("input");
   const check = form.querySelector("[type=checkbox]");
   const output = form.querySelector("output");
   form.onsubmit = (event) => event.preventDefault();
-  text.oninput = () =>
+  text.oninput = () => {
+    root.classList.toggle("gd-editing", !!text.value);
     root
       .querySelectorAll(".gd-sample")
-      .forEach((el) => (el.textContent = text.value || text.defaultValue));
+      .forEach((el) => (el.textContent = text.value || el.dataset.face));
+  };
   size.oninput = () => {
     output.value = size.value + "px";
     root.style.setProperty("--sample", output.value);
@@ -18,9 +37,10 @@ if (form) {
       root.style.setProperty("--liga", check.checked ? "normal" : "none");
   form.onreset = () => {
     root.removeAttribute("style");
+    root.classList.remove("gd-editing");
     root
       .querySelectorAll(".gd-sample")
-      .forEach((el) => (el.textContent = text.defaultValue));
+      .forEach((el) => (el.textContent = el.dataset.face));
     output.value = "Auto";
   };
 }

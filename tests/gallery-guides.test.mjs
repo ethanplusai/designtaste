@@ -26,7 +26,7 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
   assert.equal(home.querySelector('header a[href="/guides/"]'), null);
   assert.equal(home.querySelector('script[src="/guides.js"]'), null);
   for (const g of guides) {
-    assert.ok(index.querySelector('main a[href="' + g.path + '"]'));
+    assert.ok(index.querySelector('main a[href^="' + g.path + '"]'));
     const doc = new JSDOM(guide(g, sites)).window.document;
     assert.equal(
       doc.querySelector("link[rel=canonical]").href,
@@ -37,5 +37,31 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
     assert.ok(!doc.querySelector("main").textContent.includes("undefined"));
     if (g.palette)
       assert.equal(doc.querySelectorAll(".gd-chips button").length, 15);
+  }
+});
+test("posters cover every face and use distinct slots for every shuffle", () => {
+  const doc = new JSDOM(guideIndex(), { url: ORIGIN }).window.document;
+  const panels = [...doc.querySelectorAll("[data-art]")];
+  const expected = guides
+    .filter((g) => g.choices)
+    .flatMap((g) =>
+      g.pair ? g.choices.map(([a, b]) => [a, b]) : [g.choices.map(([a]) => a)],
+    );
+  assert.deepEqual(
+    panels.map((el) =>
+      [...el.querySelectorAll("[data-face]")].map((face) => face.textContent),
+    ),
+    expected,
+  );
+  for (let offset = 0; offset < 24; offset++)
+    assert.equal(
+      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 24)).size,
+      panels.length,
+    );
+  for (const g of guides.filter((g) => g.pair)) {
+    const page = new JSDOM(guide(g, sites)).window.document;
+    for (const link of doc.querySelectorAll('a[href^="' + g.path + '"]')) {
+      assert.ok(page.querySelector(link.hash));
+    }
   }
 });

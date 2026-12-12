@@ -1,3 +1,4 @@
+import { buildTextures } from "./guide-textures.mjs";
 import {guides} from "../apps/gallery/guide-data.mjs";
 import {guideIndex,guide,buildFonts} from "../apps/gallery/guides.mjs";
 import { existsSync } from "node:fs";
@@ -72,6 +73,7 @@ setRepoStars(await fetchRepoStarCount());
 
 await page("", gallery(sites));
 await buildFonts(out);
+await buildTextures(out);
 for (const file of ["guides.css", "guides.js"])
   await cp(join(root, file), join(out, file));
 await page("guides", guideIndex());

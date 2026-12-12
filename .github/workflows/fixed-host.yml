@@ -1,0 +1,17 @@
+name: Fixed-host smoke test
+on:
+  pull_request:
+    paths:
+      - hosting/**
+      - .github/workflows/fixed-host.yml
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh hosting/check.sh

@@ -1,0 +1,46 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: hosting/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["tls:/data"]
+  api:
+    build:
+      context: ..
+      dockerfile: hosting/Dockerfile
+      target: api
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    environment:
+      KV_REST_API_URL: http://bridge:80
+      KV_REST_API_TOKEN: ${DT_STORE_TOKEN:?set a private random store token}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      DT_ACCOUNT_KEY: ${DT_ACCOUNT_KEY:-}
+      DESIGN_TASTE_CURATOR_TOKEN: ${DESIGN_TASTE_CURATOR_TOKEN:-}
+    networks: [default, data]
+  bridge:
+    image: hiett/serverless-redis-http@sha256:5b0bb9239fce53abf87b2018a7a0deb9ec7bd900c5360738fe5fbeeb426f9150
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${DT_STORE_TOKEN:?set a private random store token}
+      SRH_CONNECTION_STRING: redis://store:6379
+    networks: [data]
+    depends_on: [store]
+  store:
+    image: valkey/valkey@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    volumes: ["records:/data"]
+    networks: [data]
+networks:
+  data:
+    internal: true
+volumes:
+  tls:
+  records:

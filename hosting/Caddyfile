@@ -1,0 +1,48 @@
+{$DT_HOST:designtaste.wtf} {
+  root * /srv
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Frame-Options DENY
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://avatars.githubusercontent.com blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+  }
+  @stream {
+    method GET HEAD
+    path /api/mcp /api/mcp/
+  }
+  route {
+    handle @stream {
+      header Allow "POST, OPTIONS"
+      header Access-Control-Allow-Origin "*"
+      header Cache-Control no-store
+      respond "No SSE stream. Send JSON-RPC with POST." 405
+    }
+    handle /api/* {
+      request_body {
+        max_size 32KB
+      }
+      reverse_proxy api:3000 {
+        header_up X-Real-IP {remote_host}
+        header_up -X-Vercel-Forwarded-For
+        transport http {
+          dial_timeout 2s
+          response_header_timeout 25s
+        }
+      }
+    }
+    handle {
+      @media path /images/* /assets/*.mp4
+      header @media Cache-Control "public, max-age=31536000, immutable"
+      @public path /images/* /favicon.svg /icon-*.png /apple-touch-icon.png
+      header @public Access-Control-Allow-Origin "*"
+      header @public Cross-Origin-Resource-Policy cross-origin
+      file_server
+    }
+  }
+  handle_errors 404 {
+    rewrite * /404.html
+    file_server
+  }
+}

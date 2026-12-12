@@ -59,22 +59,8 @@ Use the original font when it's free or licensed. Otherwise:
 3. Pick the one whose width, x-height and weight match best. Then adjust tracking and weight until the line length matches the original within a few percent.
 4. Write the substitution in the spec and under "Decisions for you".
 
-## Mapping sections
+## Comparing the build
 
-Before building, write one line per anchor section:
+For a requested close match, map each relevant section to its crop. Compare the grid, proportions, spacing and behavior on desktop and mobile. For an original page, compare only the shared style rules and the particular technique learned from each crop. Follow [Studying product visuals](product-visuals.md) to test the result.
 
-```
-1. Nav, 60px, logo left, 5 links, two buttons right   -> same, their links
-2. Hero: 80px headline left, product UI below, 690px   -> their headline, their app screen
-3. Logo strip                                           -> drop, they have no customers yet
-4. Three steps with UI previews                         -> their three steps
-...
-```
-
-Keep the anchor's order unless their content clearly needs another one. Keep each section's proportions: height, image share, number of columns.
-
-## What counts as done
-
-- The compare lists no gaps, or only ones you chose and wrote down.
-- Each of your screens sits next to the anchor's matching crop and reads as the same system: same type, same color balance, same density, same image treatment.
-- Nothing is copied that belongs to the anchor's brand: logo, wordmark, copy, photos, illustrations or unlicensed font files.
+Record deliberate differences. Preserve the person's identity and content. Leave out every reference's proprietary copy, marks, assets and unlicensed fonts.

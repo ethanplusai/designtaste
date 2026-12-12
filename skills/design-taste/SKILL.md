@@ -1,38 +1,33 @@
 ---
 name: design-taste
-description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Covers finding references through the DesignTaste MCP, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
+description: Inspiration-led design. Preserve existing brand colors. Ground design decisions in the host brand and real visual references. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Use the DesignTaste MCP to study how several sites explain products. Recreate their techniques in one original visual, check understanding on desktop and phone, and document the brand in BRAND.md. Match an existing design system for scoped edits.
 ---
 
 # Design taste
 
-Agents design generic things because they design from memory, an average of everything they have seen. Designers with taste start from work they admire, get very close to it, and then make it about their own product.
+The first screen should let a stranger see what the product does. Learn how several strong designs explain something, then use those techniques together to show this product at work. Ground the facts in the product, the craft in observed references and the final choices in the person's goals.
 
-**The rule: every design decision comes from a reference.** That covers light or dark theme, fonts, colors, type sizes, spacing, radii, buttons, imagery and layout. Each one comes from a reference the person chose or approved, or from their own brand. If you can't point to where a value came from, don't use it. Your own taste in fonts and colors is exactly the average this skill exists to avoid.
+For a product or service, finish this sentence before looking for styles. “Someone brings ___, does ___, and can now see or do ___.” Identify the most surprising change, constraint or decision. Pick one specific example to carry through the visual. Inspect the actual product, materials and supplied evidence. Mark unknowns. For a writer, portfolio or information site, let an actual excerpt, project or answer do that work. Preserve deliberate simplicity.
 
 Pick the job:
 
-- **A whole page or site** (new or redesign): do every step below.
+- **A whole page or site** (new or redesign): follow the workflow below. Respect an existing design system. If asked to match a specific site exactly, use its layout and visual system within the requested scope.
 - **A piece** ("I like the hero from this", "their pricing table", "that nav"): see [Pieces](#pieces).
 - **A small change to an existing design:** the existing site is the reference. Extract its system (step 2) and match it.
 
 ## 1. Find the inspiration, and check in
 
-**Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. Their current look is not a source unless they say they like it.
+**Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. An existing site supplies the brand palette by default. A redesign request, a reference choice or a request to go further does not authorize a rebrand. Change brand colors only with explicit approval.
 
-**Otherwise find references with the DesignTaste MCP** (`https://designtaste.wtf/api/mcp/`):
+**Find examples for the problem you need to explain.** Use the [DesignTaste MCP](references/designtaste-mcp.md) at `https://designtaste.wtf/api/mcp/`. Use `search_sites` and `find_similar_sites` for the product category, then search across categories for a visual technique such as an annotated cutaway, a change over time or a side-by-side comparison. Inspect actual images with `get_site` and `include_image: true`, then study the relevant sections at readable scale. Read the observation, lesson and caution. A thumb or description is only a lead.
 
-- `search_sites` and `find_similar_sites` in the category that matches their product: AI tools, developer tools, SaaS, product and so on. Then `get_site` with `include_image: true` on the best, reading the `observation`, `lesson` and `caution` notes.
-- Look at what the best sites of their kind do and follow the majority. Are they dark or light? Serif or sans? Product UI or photography in the hero? That is how you decide the theme and the feel, not by preference.
+For an open brief, study 4 to 8 sites. Normally synthesize contributions from at least three distinct references in the *same product visual*. Look beyond heroes to editorial diagrams, onboarding, product details and motion sequences. One may teach how to frame the object, another how to direct the eye to an action, a third how to reveal the result. Pick techniques for what they communicate. Avoid voting on popular styles or assigning one source per section. If the person limits the sources, stay inside that set. If access is limited, name the gap and work with the evidence available.
 
-See [references/designtaste-mcp.md](references/designtaste-mcp.md) for search recipes.
-
-**Pick the system anchor.** One reference supplies the whole system: type, color, spacing, components. Others can each supply one named piece (a hero layout, a pricing table), rebuilt in the anchor's system. If the person gave several references, decide which one should drive the system and say which piece you'll take from each.
-
-**Check in.** For a new design or a redesign, show 3 to 6 candidates or your plan for the ones they gave, as a moodboard (`create_saved_list`). Say which you'd use as the anchor and what you'd take from each. Then end your turn and wait. If they're away or said not to ask, decide, say what you decided at the top of your report, and carry on.
+**Check in.** Offer two or three different ways to show the product. Describe the actual scene someone will see in each. Share a moodboard (`create_saved_list`) with the relevant sources and what each teaches. Recommend one direction and ask which explanation works best. Wait before building unless already authorized to proceed, the person is away or they asked you to decide. Keep approved choices. For a specific reference request honor its scope. Never send private product material to the gallery.
 
 ## 2. Extract the design system
 
-Read the real values from the live site. Don't guess them from a screenshot.
+For an existing brand, use its guidelines, tokens and rendered site as the **system anchor**. Record exact values by role before studying references. Preserve the canvas, surfaces, text, links, primary actions, logo, chart and state colors in the product visual and throughout the page. Keep theme variants separate. Resolve conflicts with the owner. Translate reference techniques into these colors. A gallery choice can guide hierarchy, spacing and composition. For a new project without a palette, use one compatible reference as the system anchor. The product determines the composition. Measure the anchor and the relevant part of each contributing reference. Use `--section N` or `--select <css>` for focused studies. Read the real values from the live sites. Distinguish measured values from estimates.
 
 ```bash
 node <skill-dir>/scripts/extract-style.mjs https://anchor.example --out refs/anchor
@@ -49,10 +44,13 @@ It writes `style.md` and `style.json`:
 
 It also saves `full.png`, one-screen crops and `phone.png`. Add `--section N` or `--select <css>` to extract one part. The script needs Playwright. See [references/recreating-a-design.md](references/recreating-a-design.md) for reading the output, the routes without the script, and font matching.
 
-Look at every crop, then write the spec:
+Study each selected crop. Record the visible relationship, why it works and the exact adaptation. For example, a bright mark crosses two aligned traces so a reader can compare the same instant. Reuse that alignment and focus on the product's own evidence. Record what to leave out. See [Studying product visuals](references/product-visuals.md) for examples.
 
 ```
-Anchor: <site>; pieces: <piece from site, piece from site>
+System anchor and brand constraints
+Product example and source of truth
+Reference crop -> technique -> what the viewer learns -> where it appears
+
 Theme: <light or dark, and which references set it>
 Fonts: <family and weights per role> (original, or the free match and why)
 Type scale: <each role: size / weight / line height / tracking / case>
@@ -65,31 +63,37 @@ Motion: <what moves, how, when>
 
 Every line names its source. Use the anchor's fonts when they're free or licensed; otherwise use the closest free match, chosen by comparing them side by side.
 
-## 3. Clone it
+## 3. Recreate the techniques
 
-Rebuild the anchor's page with the person's content: same section order, same layout inside each section, exact type scale, colors, spacing and components, set up as CSS variables first. Build each borrowed piece from its own extraction, in the anchor's system.
+**Carry the original evidence through every pass.** For existing products, keep original desktop and phone screenshots, the relevant component crop, and a role-to-token table with their provenance in the working context. Reattach them at every handoff, critique and repair. A previous generation is a candidate, never the brand source. If context is lost, recover it before revising. A matching page button cannot verify a dashboard. Inspect that component in isolation. Compare its series, legend keys, highlights, active states, surfaces and text with the original by role. A token from the right palette in the wrong role is a mismatch. Document any new role and its rationale. Never imply a new accent treatment came from the original. Report incomplete color coverage explicitly.
 
-Then make sure you got it right. Run the extractor on your page and compare:
+**Measure the object before choosing its container.** For a dashboard or chart, read [Dashboard studies](references/dashboards.md) before building. Inspect readable crops from several sources, including at least two complete examples of the same kind of interface. Measure each full frame and its inner plot separately in pixels and width divided by height. Record the crop boundaries, type scale, internal spacing, data density and vertical space for context, plot and supporting evidence. Reject partial windows as frame references. Derive an acceptable range from comparable examples before drawing. Never stretch a chart into a shallow banner to satisfy a first-screen target. Reduce the width, shorten surrounding copy or put the complete dashboard beside the introduction. Keep the decisive relationship visible. Secondary rows may continue below the fold.
+
+**Study craft at working size.** Combine concrete details from three or more references in one scene. For each, show the crop, the observed detail, how you recreated it and where it appears. Rebuild the hardest detail first. On analytics screens make the period, units, values, scale and comparison internally consistent. Use a real example or plainly labeled illustrative data. Show a specific point of difference with a legible annotation and supporting breakdown that explains it. Count useful samples and rows in the references. Match the level of detail by showing a meaningful pattern, an attached reading and a second insight from the same evidence. Preserve real data exactly. For an illustrative prototype without source numbers, choose a clearly labeled synthetic series with enough resolution to show the pattern. Keep context, values, plot, axes and rows aligned. Treat labels below 11 CSS pixels as a review failure. Recompose for phones. Do not compress desktop labels or use empty space to achieve a ratio.
+
+Start with a small working study of the hardest product visual. Reconstruct each useful technique with your own content. Compare the crops at the same scale. Check focal size, perspective, depth, contrast, density, annotation placement, timing and what stays visible on a phone. Combine them in one visual language. Use one type hierarchy, consistent lighting or line work and one meaning for each state color.
+
+Sketch two genuinely different ways to teach the same example. Make at least one a close study of the result itself, with no enclosing app window. Try changing the viewpoint or the relationship you show. Pick the one that needs less explanation. Build the visual before arranging the page around it. For a requested close match, compare the relevant layout too. Keep the person's assets and identity. Never copy another site's logo, copy, proprietary art, photography or unlicensed fonts.
 
 ```bash
 node <skill-dir>/scripts/extract-style.mjs index.html --out refs/build
 node <skill-dir>/scripts/extract-style.mjs --compare refs/anchor/style.json refs/build/style.json
 ```
 
-Fix the gaps it lists, then put your screens next to the anchor's crops and fix what still differs by eye. The clone is done when someone who knows the anchor would say it's built on the same system.
-
-Never copy the anchor's logo, wordmark, written copy, photos, illustrations or font files you have no license for.
+For redesigns compare against the original site for color. Check computed colors by role on desktop and mobile in both the study and the final page, including the main action and links. Matching a swatch somewhere else is insufficient. Restore unintended changes before writing the brand standard. Flag contrast issues and propose alternatives for approval. Keep deliberate differences in layout and content. A close token match cannot tell you whether the picture explains the product.
 
 ## 4. Make it theirs
 
-For a whole page or site, the clone is scaffolding, not the deliverable. Keep the system and rebuild the page around what their product actually is:
+**Draw the thing the customer gets.** Ask which pixels would be different if the product had never done its work. Spend the largest share of the illustration on that difference. If the service builds something, choose a concrete customer task supported by the brief and depict the finished artifact in use. A miniature of the seller’s own homepage or pricing table is circular unless building that specific page is the task. Keep the seller’s offer outside the demonstration. Status cards, a checkmark or a file name alone only say the work happened. Use a tracker as the main visual only when tracking is itself the product. If the interface is incidental, remove its chrome. If geometry explains the change, draw it directly. Choose the visual medium independently of the reference sites.
 
-- **Story.** Re-plan the sections around what their visitor needs to understand and do, in order. Keep the anchor's sections that serve that, drop the ones that don't, and add what's missing, built from the anchor's components.
-- **Their product as the imagery.** Real screenshots, real product shots or their photography, presented the way the anchor presents its own. For software, build the real interface at the anchor's fidelity. Otherwise generate images (for example with the `generate-image` skill) or use labeled stock.
-- **One signature moment from their product.** Something only this product could have, built in the anchor's language.
-- **Their brand.** Their logo and name. Their color replaces the anchor's accent only if they have one, in the same places and amounts.
+**Show one real product moment at first glance.** Make the object, the action or constraint and its consequence legible together. Use several observed techniques in that same scene, such as a tight crop, a repeated object in two states and an annotation at the point of change. Use the brand's visual system throughout.
 
-Check: put the page next to the anchor. The system should read as the same family, but nobody should mistake one for the other with the names swapped. If they would, it isn't theirs yet.
+- Choose the medium that teaches fastest. Crop real software to the decisive interaction, show a physical detail at working scale, or pair a service request with the resulting deliverable. Preserve genuine screenshots and supplied assets. Label illustrative examples at the object. Omit sample prices, percentages and claims that could be mistaken for the actual offer. Never invent functionality, endorsements or outcomes. Skip decorative dashboards, generic charts and feature cards that could describe any competitor.
+- Keep the example consistent across states. Give it priority in the first viewport alongside a clear next action. On phones recompose around the decisive detail. Show the meaning in a still frame with motion reduced, without hover or scrolling. Use text equivalents, readable labels and cues beyond color.
+- Build the rest of the page around the visitor's next questions. Keep the original content, important controls and behavior. Show evidence where a claim is made. Each later visual should teach something new.
+- **Glance check.** Render at desktop and phone widths. Cover the headline, supporting copy and navigation for five seconds. Keep labels inside the visual. Can a viewer identify the product's job, point to what changed and explain why it matters? Could the same image sell an unrelated product? If the scene fails, revise the visual and render again. Report the visible evidence and any uncertainty. Separate your own inspection from actual viewer feedback. If you cannot render, say it remains unverified.
+
+**Require a rendered comparison before accepting the visual.** Check both the study and final page beside the reference crops at equal displayed width. For dashboards run the [geometry check](references/dashboards.md) on both. Compare proportions, legibility, precision of lines and labels, information density, hierarchy, factual consistency and the specific insight a viewer can extract. Name the weakest difference and show evidence. If a dimension fails, a reference visibly outperforms the build on a material detail, or the example is still generic, revise that detail and render again. Reject a worse revision. If evidence or execution is missing, label the result unverified and state the gap. Report measured checks separately from visual judgment and human feedback. A passing ratio alone cannot establish quality.
 
 **Check in before a big change** that drops something they had or changes their brand.
 
@@ -102,7 +106,7 @@ For a whole page or site, this step is required. Write `BRAND.md` at the project
 - color tokens with hex and use;
 - type;
 - layout;
-- the signature element;
+- how to depict the product, including a worked example, its phone crop, state cues and reduced-motion frame;
 - components;
 - motion;
 - imagery;
@@ -115,7 +119,7 @@ For a website, also serve the file at `/brand.md` and add a `/brand` page that d
 
 ## 6. Show it, then go further
 
-- Lead with the anchor and pieces you used, and the page next to the anchor.
+- Lead with the desktop and phone renders and what someone can learn from the visual alone. Show the reference crops alongside the techniques you recreated. Name the shared styles, the contributions you combined and what you rejected.
 - List **Decisions for you**: substituted fonts, stand-in images, invented details, every departure from the references.
 - Say what you couldn't verify.
 - Offer three to six concrete ideas for a further pass, and say which you'd do first.
@@ -128,12 +132,12 @@ When they want one part of a site ("the hero from this", "that pricing table"):
 
 1. Run the extractor on the whole page to find the part's section number, then again with `--section N` (or `--select <css>`). That gives the part's own fonts, scale, colors and a `part.png`.
 2. Rebuild the piece to match: layout, proportions, type, spacing, every state (hover, open, mobile) and its motion. Read its rules and keyframes as in [references/studying-live-sites.md](references/studying-live-sites.md).
-3. Fit it into the host. On an existing site, translate the piece's layout and mechanics into the host's own fonts and colors, unless they asked for the piece's look too. On a new page, the piece's system can become the anchor.
+3. Fit it into the host. On an existing site, translate the piece's layout and mechanics into the host's own fonts and colors, unless they explicitly approved replacing those brand choices. On a new page, the piece's system can become the anchor.
 4. Compare the piece and the original side by side, at desktop and phone widths, until they match.
 
 ## Words the person can use
 
-- **"Make it look like <site>."** That site is the anchor.
+- **"Make it look like <site>."** Use its composition and techniques. Retain an existing brand palette unless a color change is explicitly requested.
 - **"I like the <part> from <site>."** Build that piece.
 - **"Use my list dt_..."** Choose the references from that moodboard.
 - **"Closer."** Another compare pass.

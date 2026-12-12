@@ -31,15 +31,15 @@ Ask an agent to design a page and it designs from memory: an average of every si
 
 Designers with taste don't work from a blank page. They collect work they admire, study exactly how it is built, get close to it, and then make it their own.
 
-The design-taste skill makes your agent work the same way. **Every design decision comes from a real reference.** That covers light or dark, fonts, colors, type sizes, spacing, radii, buttons, imagery and layout. If the agent can't point to the site a value came from, it doesn't use it. The result is a page built on a design that already works, not on the agent's guess about what good looks like.
+The design-taste skill starts by asking what a visitor should understand from the picture alone. A scheduling app, for example, could borrow the aligned tracks of an audio editor, the highlighted path of a map and the confirmation slip of a booking flow to show three people finding one shared half hour.
 
 ### How it works
 
-1. **Find the inspiration.** The agent searches the DesignTaste library for the best sites of your kind and follows what they do. If the strongest sites in your category are dark with a serif, yours probably should be too. It picks one site as the anchor for the whole system, names any pieces it borrows from others, and shows you the moodboard before it builds.
-2. **Pull the real design system.** A script opens the anchor in a browser and reads its actual fonts, type scale, colors, spacing, buttons and section layout. These are exact values, not impressions.
-3. **Clone it.** The agent rebuilds the anchor with your content, then measures its build against the original and fixes the gaps until the two match.
-4. **Make it yours.** Now it reshapes the page around what your product actually is: your story, your product as the imagery, and one moment that only your site has. Swap the names and nobody should mistake one for the other.
-5. **Write the brand standard.** A `BRAND.md` (served at `/brand.md`) and a `/brand` page record every rule and where it came from, so later changes stay on brand.
+1. **Choose what to show.** The agent studies real sites across categories and offers a moodboard with different ways of explaining your product.
+2. **Learn the techniques.** It measures type, spacing and color, studies relevant crops and works out how each reference guides the eye.
+3. **Build the product visual.** It recreates the strongest techniques with your content, combining them in one scene with a consistent visual system.
+4. **Check the first screen.** It hides the marketing copy and inspects desktop and phone renders. If the picture needs the headline to explain it, it revises the picture.
+5. **Write the brand standard.** A `BRAND.md` and visual `/brand` page record how to keep the system and product imagery consistent.
 
 ### What you can ask
 

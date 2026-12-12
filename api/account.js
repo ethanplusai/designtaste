@@ -1,3 +1,4 @@
+import { manageAccess } from "../lib/mcp-access.js";
 import {
   origin,
   callback,
@@ -68,6 +69,11 @@ export default async function handler(req, res) {
     if (req.method !== "POST") fail(405, "Method not allowed.");
     checkWrite(req);
     const id = await requireUser(req);
+    if (req.body?.action === "mcp") {
+      if (req.body.id !== id)
+        fail(409, "Account changed. Refresh to continue.");
+      return res.status(200).json(await manageAccess(id, req.body.operation));
+    }
     if (req.body?.action === "logout") {
       await redis("DEL", sessionKey(read(req, "dt")));
       res.setHeader("Set-Cookie", [

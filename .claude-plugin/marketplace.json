@@ -17,7 +17,8 @@
       "mcpServers": {
         "designtaste": {
           "type": "http",
-          "url": "https://designtaste.wtf/api/mcp/"
+          "url": "https://designtaste.wtf/api/mcp/",
+          "headers": { "Authorization": "Bearer ${DESIGNTASTE_MCP_TOKEN}" }
         }
       }
     }

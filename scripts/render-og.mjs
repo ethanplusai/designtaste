@@ -306,13 +306,13 @@ html, body {
           <circle cx="29.5" cy="11.5" r="2.7" fill="#ff4d6d"/>
         </svg>
         <span class="brand-name">designtaste<span class="dot">.wtf</span></span>
-        <span class="mcp-pill">Open MCP</span>
+        <span class="mcp-pill">Member MCP</span>
       </div>
       <h1 class="headline">Curated web design taste.</h1>
       <p class="sub">
         <span>${totalSites} standout websites</span>
         <span class="sep">·</span>
-        <span>Zero-auth MCP</span>
+        <span>Free account</span>
         <span class="sep">·</span>
         <span>Shareable moodboards</span>
       </p>
@@ -479,13 +479,13 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#070709;font-fam
           <circle cx="29.5" cy="11.5" r="2.8" fill="#ff4d6d"/>
         </svg>
         <span class="brand-name">designtaste<span class="dot">.wtf</span></span>
-        <span class="mcp-pill">Open MCP</span>
+        <span class="mcp-pill">Member MCP</span>
       </div>
       <h1 class="headline">Curated web design taste.</h1>
       <p class="sub">
         <span>${data.totalSites} standout websites</span>
         <span class="sep">·</span>
-        <span>Zero-auth MCP</span>
+        <span>Free account</span>
         <span class="sep">·</span>
         <span>Shareable moodboards</span>
       </p>

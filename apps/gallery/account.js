@@ -154,7 +154,7 @@ function render(a) {
  <form data-task="profile">${input("Display name", "name", 80, a.name, "text", true)}${input("Bio", "bio", 240, a.bio)}${input("Location", "location", 80, a.location)}${input("Website (https://)", "url", 500, a.url, "url")}
  <label><input type="checkbox" name="public" ${a.public ? "checked" : ""}> Public profile · show my GitHub identity, profile details, likes and outside inspiration</label>
  <p>Boards stay private. Published work stays public.</p>${submit("Save profile")}</form></details>
- ${a.public || a.work.length ? `<a href="${path(a.id)}">View public ${a.public ? "profile" : "work"} ↗</a>${btn("copy", "Copy link")}` : ""}${btn("logout", "Sign out")}</div>`
+ ${a.public || a.work.length ? `<a href="${path(a.id)}">View public ${a.public ? "profile" : "work"} ↗</a>${btn("copy", "Copy link")}` : ""}${btn("access", "MCP access")}${btn("logout", "Sign out")}</div>`
      : ""
  }
  <div class="dt-tabs">${tabs.map(([key, label, n]) => `<button data-do="tab" data-key="${key}" aria-pressed="${key === tab}">${label} <small>${n}</small></button>`).join("")}</div>
@@ -171,6 +171,7 @@ root?.addEventListener("click", async (e) => {
     return;
   }
   if (!owner()) return;
+  if (action === "access") return accessDialog();
   if (action === "copy") {
     try {
       await navigator.clipboard.writeText(location.origin + path(me.id));
@@ -271,3 +272,59 @@ start();
 addEventListener("pageshow", (e) => {
   if (e.persisted && (member || root)) location.reload();
 });
+
+async function accessDialog() {
+  const dialog = document.createElement("dialog");
+  dialog.className = "submit-dialog";
+  dialog.setAttribute("aria-label", "MCP access");
+  dialog.innerHTML = `<div style="padding:24px;color:var(--text);background:var(--bg-raised)">
+ <h2>MCP access</h2>
+ <p>Use a DesignTaste token in your AI client for public references and shared lists. It cannot read private boards or edit your profile.</p>
+ <p>60 messages per minute · 1,000 per UTC day · 90 days per token</p>
+ <div role="status"></div>
+ <p><a href="/mcp/" target="_blank" rel="noopener">Setup instructions ↗</a></p>
+ <button class="btn btn-ghost btn-sm" type="button">Close</button></div>`;
+  document.body.append(dialog);
+  const status = dialog.querySelector("[role=status]");
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+  async function send(operation) {
+    status.textContent = "Checking access…";
+    try {
+      const data = await api("", { action: "mcp", id: me.id, operation });
+      if (!dialog.open) return;
+      if (data.token) {
+        status.innerHTML =
+          '<p>Copy this token now. It is shown once. Keep it out of prompts, URLs and source control.</p><input aria-label="MCP token" readonly type="password" autocomplete="off"><button class="btn btn-primary btn-sm">Copy token</button>';
+        const field = status.querySelector("input"),
+          copy = status.querySelector("button");
+        field.value = data.token;
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(field.value);
+            copy.textContent = "Copied";
+          } catch {
+            field.type = "text";
+            field.select();
+            copy.textContent = "Copy selection manually";
+          }
+        };
+        return;
+      }
+      status.innerHTML = data.active
+        ? '<p>Token active. Disconnecting stops access for every client using it.</p><button class="btn btn-ghost btn-sm">Disconnect token</button>'
+        : '<button class="btn btn-primary btn-sm">Create MCP token</button>';
+      status.querySelector("button").onclick = () => {
+        if (
+          !data.active ||
+          confirm("Disconnect your current MCP token from all clients?")
+        )
+          send(data.active ? "disconnect" : "connect");
+      };
+    } catch (e) {
+      status.textContent = e.message;
+    }
+  }
+  await send("status");
+}

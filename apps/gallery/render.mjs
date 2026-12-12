@@ -198,7 +198,7 @@ function shell(content, options) {
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
       <a href="/y-combinator/">Y Combinator</a>
-      <a href="/mcp/">Open MCP</a>
+      <a href="/mcp/">DesignTaste MCP</a>
       <a href="/skill/">Get the skill</a>
       <a href="/about/">About</a>
       <a href="/submit/" data-open-submit>Submit a site</a>
@@ -285,7 +285,7 @@ export function gallery(sites, { category = null } = {}) {
     <div class="list-banner-main">
       <div class="list-banner-copy">
         <strong>Share saved list with humans or AI agents</strong>
-        <span>Generate a unique list ID (no account required) to drop into Cursor, Claude, Codex, or ChatGPT via the <a href="/mcp/">Open MCP</a>.</span>
+        <span>Create a public list ID without signing in. Agents can read it with an account via the <a href="/mcp/">DesignTaste MCP</a>.</span>
       </div>
       <form id="share-list-form" class="share-list-form" novalidate>
         <label for="share-list-title" class="sr-only">Optional list title</label>
@@ -513,22 +513,22 @@ export function info(kind) {
   if (kind === "mcp") {
     const mcpUrl = `${ORIGIN}/api/mcp/`;
     const jsonSnippet = JSON.stringify(
-      { mcpServers: { designtaste: { url: mcpUrl } } },
+      { mcpServers: { designtaste: { url: mcpUrl, headers: { Authorization: "Bearer ${env:DESIGNTASTE_MCP_TOKEN}" } } } },
       null,
       2,
     );
-    const claudeCmd = `claude mcp add --transport http designtaste ${mcpUrl}`;
-    const codexCmd = `codex mcp add designtaste --url ${mcpUrl}`;
+    const claudeCmd = `claude mcp add --transport http designtaste ${mcpUrl} --header 'Authorization: Bearer \${DESIGNTASTE_MCP_TOKEN}' `;
+    const codexCmd = `codex mcp add designtaste --url ${mcpUrl} --bearer-token-env-var DESIGNTASTE_MCP_TOKEN`;
     return shell(
       `<article class="prose mcp-page">
   <p class="eyebrow">Open Model Context Protocol</p>
   <h1>Give your AI agent real design taste.</h1>
-  <p class="lede">Connect Cursor, Claude Code, Codex, or ChatGPT directly to <strong>designtaste.wtf</strong> with zero account, zero API key, and zero local setup.</p>
+  <p class="lede"><a href="/account/">Sign in with GitHub</a>, open <strong>MCP access</strong> and create a free token. Set <code>DESIGNTASTE_MCP_TOKEN</code> in your client’s environment and restart the client. Never paste the token into a chat or a URL.</p>
 
   <section class="mcp-endpoint-card">
     <div class="mcp-endpoint-row">
       <div>
-        <span class="mcp-label">Remote MCP Endpoint (Streamable HTTP · Open · No Auth)</span>
+        <span class="mcp-label">Remote MCP Endpoint (Streamable HTTP · Bearer token)</span>
         <code class="mcp-url">${e(mcpUrl)}</code>
       </div>
       <button class="btn btn-primary btn-sm" type="button" data-copy-text="${e(mcpUrl)}">Copy URL</button>
@@ -536,11 +536,11 @@ export function info(kind) {
   </section>
 
   <section>
-    <h2>1. Connect in one step</h2>
+    <h2>1. Connect your client</h2>
     <div class="code-stack">
       <div class="code-card">
         <div class="code-head">
-          <span>Cursor / Claude Desktop / Windsurf</span>
+          <span>Cursor</span>
           <button class="btn btn-ghost btn-sm" type="button" data-copy-text="${e(jsonSnippet)}">Copy JSON</button>
         </div>
         <pre><code>${e(jsonSnippet)}</code></pre>
@@ -564,7 +564,7 @@ export function info(kind) {
 
   <section>
     <h2>2. Share your saved moodboard by ID</h2>
-    <p>No accounts needed. Browse the gallery, tap the heart button on 3–6 sites whose craft fits your project, open <a href="/?saved=1">Saved</a>, and click <strong>Create share ID</strong>. You get a compact ID like <code>dt_k8x4m2p9</code> and a shareable link.</p>
+    <p>Anyone can create a share link. MCP clients need a token to read it. Browse the gallery, tap the heart button on 3–6 sites whose craft fits your project, open <a href="/?saved=1">Saved</a>, and click <strong>Create share ID</strong>. You get a compact ID like <code>dt_k8x4m2p9</code> and a shareable link.</p>
     <div class="code-card">
       <div class="code-head">
         <span>Example prompt for your coding agent</span>
@@ -596,9 +596,9 @@ export function info(kind) {
   </section>
 </article>`,
       {
-        title: "Open MCP for AI Agents — DesignTaste",
+        title: "DesignTaste MCP for AI Agents — DesignTaste",
         description:
-          "Connect Cursor, Claude Code, Codex, or ChatGPT to designtaste.wtf with our open, zero-auth MCP server and shareable saved list IDs.",
+          "Connect a client that supports Bearer headers to designtaste.wtf with our account-based MCP server and shareable saved list IDs.",
         path: "/mcp/",
       },
     );
@@ -626,7 +626,7 @@ export function info(kind) {
 
   <section>
     <h2>Claude Code</h2>
-    <p>Claude Code installs the skill and connects the <a href="/mcp/">Open MCP</a> together. Then type <code>/design-taste</code>, or just ask for a design.</p>
+    <p>The plugin installs the skill. Set your <a href="/mcp/">MCP token</a> for gallery tools. Then type <code>/design-taste</code>, or just ask for a design.</p>
     <div class="code-card">
       <div class="code-head">
         <span>Claude Code</span>
@@ -634,7 +634,7 @@ export function info(kind) {
       </div>
       <pre><code>${e(claudePlugin)}</code></pre>
     </div>
-    <p class="quiet">Cursor, Codex, and the rest still need the <a href="/mcp/">Open MCP</a> connected on their own. The style extractor needs Node and Playwright.</p>
+    <p class="quiet">Cursor, Codex, and the rest still need the <a href="/mcp/">DesignTaste MCP</a> connected on their own. The style extractor needs Node and Playwright.</p>
   </section>
 
   <section>
@@ -670,7 +670,7 @@ export function info(kind) {
       : `<article class="prose">
   <p class="eyebrow">About DesignTaste</p>
   <h1>An eye for considered web design.</h1>
-  <p class="lede">DesignTaste is a quiet, curated gallery of websites with a distinct point of view — built to browse fast, scroll previews on hover, save moodboards by ID, and connect directly to AI agents via our <a href="/mcp/">Open MCP</a>.</p>
+  <p class="lede">DesignTaste is a quiet, curated gallery of websites with a distinct point of view — built to browse fast, scroll previews on hover, save moodboards by ID, and connect directly to AI agents via our <a href="/mcp/">DesignTaste MCP</a>.</p>
   <section>
     <h2>Browse, scroll, save, and share.</h2>
     <p>Hover any desktop preview to scroll through the captured page. Tap the circular heart button on any site to save it in your browser or your signed-in profile — and turn your saved collection into a shareable <code>dt_...</code> list ID for teammates or AI coding agents.</p>
@@ -698,7 +698,7 @@ export function info(kind) {
       title: submit ? "Submit a website — DesignTaste" : "About — DesignTaste",
       description: submit
         ? "Submit a website to the DesignTaste inspiration gallery with just a URL."
-        : "An independent gallery of considered websites. Learn about curation, credits, open MCP, and submissions.",
+        : "An independent gallery of considered websites. Learn about curation, credits, member MCP, and submissions.",
       path: `/${kind}/`,
     },
   );

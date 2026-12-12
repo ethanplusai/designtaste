@@ -1,3 +1,4 @@
+import { identity, authorize } from "../lib/mcp-access.js";
 import {
   ORIGIN,
   catalogSites,
@@ -1010,7 +1011,7 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+    "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
   );
 
   if (req.method === "OPTIONS") {
@@ -1041,6 +1042,17 @@ export default async function handler(req, res) {
     return res.status(405).json(rpcError(null, -32600, "Method not allowed."));
   }
 
+  function unauthorized() {
+    res.setHeader("WWW-Authenticate", 'Bearer realm="DesignTaste MCP"');
+    return res
+      .status(401)
+      .json({
+        error:
+          "Create a free MCP token at https://designtaste.wtf/account/ and send it as a Bearer token.",
+      });
+  }
+  const caller = identity(req);
+  if (!caller) return unauthorized();
   const realIp = String(
     req.headers?.["x-real-ip"] ||
       req.headers?.["x-vercel-forwarded-for"] ||
@@ -1053,12 +1065,29 @@ export default async function handler(req, res) {
 
   try {
     const payload = await readJsonBody(req);
+    const cost = Array.isArray(payload) ? payload.length : 1;
+    if (cost === 0 || cost > 20) {
+      return res
+        .status(400)
+        .json(rpcError(null, -32600, "Invalid JSON-RPC batch size."));
+    }
+    let retry;
+    try {
+      retry = await authorize(caller, cost);
+    } catch {
+      res.setHeader("Retry-After", "60");
+      return res
+        .status(503)
+        .json({ error: "MCP authorization temporarily unavailable." });
+    }
+    if (retry < 0) return unauthorized();
+    if (retry > 0) {
+      res.setHeader("Retry-After", String(retry));
+      return res
+        .status(429)
+        .json({ error: "DesignTaste MCP account limit reached." });
+    }
     if (Array.isArray(payload)) {
-      if (payload.length === 0 || payload.length > 20) {
-        return res
-          .status(400)
-          .json(rpcError(null, -32600, "Invalid JSON-RPC batch size."));
-      }
       const responses = (
         await Promise.all(
           payload.map((item) => handleMcpMessage(item, { clientKey })),

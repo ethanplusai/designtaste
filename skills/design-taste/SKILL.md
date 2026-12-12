@@ -19,7 +19,7 @@ Pick the job:
 
 **Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. Their current look is not a source unless they say they like it.
 
-**Otherwise find references with the DesignTaste MCP** (`https://designtaste.wtf/api/mcp/`):
+**Otherwise use the DesignTaste MCP if authenticated** (`https://designtaste.wtf/api/mcp/`):
 
 - `search_sites` and `find_similar_sites` in the category that matches their product: AI tools, developer tools, SaaS, product and so on. Then `get_site` with `include_image: true` on the best, reading the `observation`, `lesson` and `caution` notes.
 - Look at what the best sites of their kind do and follow the majority. Are they dark or light? Serif or sans? Product UI or photography in the hero? That is how you decide the theme and the feel, not by preference.

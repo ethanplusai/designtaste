@@ -1,7 +1,7 @@
 {
   "name": "designtaste",
   "version": "1.0.0",
-  "description": "Curated website design inspiration gallery, open zero-auth MCP server for AI agents, and shareable moodboard lists at designtaste.wtf.",
+  "description": "Curated website design inspiration gallery, authenticated MCP server for AI agents, and shareable moodboard lists at designtaste.wtf.",
   "license": "MIT",
   "homepage": "https://designtaste.wtf",
   "repository": {

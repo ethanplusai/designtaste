@@ -25,6 +25,10 @@ Suppose a scheduler has permission to display only availability. The brief inclu
 
 Compare this with a second approach, such as three translucent schedules that overlap. If the shared time becomes ambiguous, keep the aligned lanes. At phone width show fewer hours around the same interval. Preserve all three people, the time, the outline and the outcome. Keep names and meeting titles private. Only show a confirmed meeting if the product can actually book it.
 
+## Stress test a service example
+
+For a development subscription, a queue communicates capacity. It leaves open what the engineers actually ship. If the brief mentions inventory tools, pair “Flag stock that needs reordering” with a legible stock row, its reorder threshold and the resulting draft order. Keep the same item throughout. Label the example. Leave the seller’s pricing in the surrounding page. A queue with a ticket called “Build inventory tool” still leaves all the visual work to the visitor.
+
 ## Match medium to evidence
 
 - Real interface: use a meaningful crop or working component. Keep enough surrounding context to identify the task. A tiny full-window screenshot usually wastes the hero.

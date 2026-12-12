@@ -48,7 +48,7 @@ let timer;
 root.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-clip]");
   if (!button) return;
-  const status = root.querySelector("[role=status]");
+  const status = root.querySelector(".gd-status");
   clearTimeout(timer);
   try {
     await navigator.clipboard.writeText(button.dataset.clip);
@@ -91,6 +91,31 @@ if (hearts.length) {
     } catch {}
     return false;
   }
+  const search = root.querySelector(".palette-find input");
+  const family = root.querySelector(".palette-find select");
+  function filterCards(onlyLiked) {
+    const query = search.value.trim().toLowerCase();
+    let total = 0;
+    for (const card of cards) {
+      card.hidden =
+        (onlyLiked && !liked.has(card.dataset.palette)) ||
+        !card.dataset.search.includes(query) ||
+        (family.value !== "" &&
+          !card.dataset.colors.split(" ").includes(family.value));
+      if (!card.hidden) total++;
+    }
+    root.querySelector(".palette-find span").textContent =
+      total + " palette" + (total === 1 ? "" : "s");
+    const empty = root.querySelector("[data-no-likes]");
+    empty.hidden = total > 0;
+    empty.textContent =
+      onlyLiked && !liked.size
+        ? "Tap the heart on a palette to keep it here on this browser."
+        : "No matching palettes. Try another name, hex or color.";
+  }
+  if (grid)
+    search.oninput = family.onchange = () =>
+      filterCards(new URLSearchParams(location.search).get("liked") === "1");
   function render() {
     const onlyLiked = new URLSearchParams(location.search).get("liked") === "1";
     for (const btn of hearts) {
@@ -116,12 +141,9 @@ if (hearts.length) {
     const focus = document.activeElement;
     const sorted = [...cards].sort((a, b) => score(a) - score(b));
     for (const [i, card] of sorted.entries()) {
-      card.hidden = onlyLiked && !liked.has(card.dataset.palette);
       if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i]);
     }
-    root.querySelector("[data-no-likes]").hidden = cards.some(
-      (card) => !card.hidden,
-    );
+    filterCards(onlyLiked);
     if (grid.contains(focus))
       (focus.closest("[hidden]")
         ? root.querySelector('[data-view="liked"]')
@@ -189,7 +211,7 @@ if (hearts.length) {
           } catch {}
           render();
         } catch {
-          const status = root.querySelector("[role=status]");
+          const status = root.querySelector(".gd-status");
           clearTimeout(timer);
           status.textContent = "Couldn’t update like. Try again.";
           timer = setTimeout(() => (status.textContent = ""), 3200);

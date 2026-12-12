@@ -58,8 +58,43 @@ const art = (gradient) =>
 export function paletteHeart(study, full = false) {
   return `<button class="palette-heart" type="button" data-palette-like="${study.id}" data-name="${e(study.name)}" aria-pressed="false" aria-label="Like ${e(study.name)}">${heartIcon}${full ? "<span>Like</span>" : ""}</button>`;
 }
+// Filter on the three expressive swatches, excluding ink and paper.
+const families = [
+  "Red",
+  "Orange",
+  "Yellow",
+  "Green",
+  "Teal",
+  "Blue",
+  "Purple",
+  "Pink",
+  "Neutral",
+];
+function family({ hex }) {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((h) => parseInt(h, 16));
+  const max = Math.max(r, g, b),
+    range = max - Math.min(r, g, b);
+  if (range < 27) return "Neutral";
+  const hue =
+    (360 +
+      60 *
+        (max === r
+          ? (g - b) / range
+          : max === g
+            ? 2 + (b - r) / range
+            : 4 + (r - g) / range)) %
+    360;
+  return (
+    families[
+      [16, 45, 72, 160, 191, 252, 292, 345].findIndex((end) => hue < end)
+    ] ?? "Red"
+  );
+}
 function card(study) {
-  return `<div class="palette-card" data-palette="${study.id}"><a href="${study.path}">${art(recipes(study)[study.style][1])}<div class="study-title">${e(study.name)}<span class="study-dots">${study.samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span></div></a>${paletteHeart(study)}</div>`;
+  return `<div class="palette-card" data-palette="${study.id}" data-colors="${study.samples.slice(1, 4).map(family).join(" ")}" data-search="${e(study.name.toLowerCase())} ${study.samples.map((s) => s.hex.toLowerCase()).join(" ")}"><a href="${study.path}">${art(recipes(study)[study.style][1])}<div class="study-title">${e(study.name)}<span class="study-dots">${study.samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span></div></a>${paletteHeart(study)}</div>`;
 }
 export function colorIndex() {
   const description =
@@ -67,6 +102,7 @@ export function colorIndex() {
   return page(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>Color palettes</h1><p class="gd-intro">${description}</p>
  <div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><a href="/palettes/minimal/">Minimal palettes ↗</a></div>
+ <div class="palette-find"><input type="search" placeholder="Search by name or hex" aria-label="Search by palette name or hex" maxlength="60"><select aria-label="Filter by color"><option value="">All colors</option>${families.map((f) => `<option>${f}</option>`).join("")}</select><span role="status">${studies.length} palettes</span></div>
  <div class="gd-grid" data-palette-grid>${studies.map(card).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p>`,
     "/colors/",
     "Color palettes and gradients",

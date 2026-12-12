@@ -92,8 +92,29 @@ import {
 test("palette pages have independent links, gradient presets, hearts and five distinct colors", () => {
   const index = new JSDOM(colorIndex()).window.document;
   assert.equal(index.querySelectorAll("[data-palette]").length, studies.length);
+  assert.ok(studies.length >= 120);
+  assert.equal(
+    new Set(
+      studies.map((s) =>
+        s.samples
+          .map((c) => c.hex)
+          .sort()
+          .join(),
+      ),
+    ).size,
+    studies.length,
+  );
   assert.equal(new Set(studies.map((s) => s.id)).size, studies.length);
+  for (const option of index.querySelectorAll(
+    ".palette-find option:not([value])",
+  )) {
+    assert.ok(
+      index.querySelector('[data-colors~="' + option.textContent + '"]'),
+      option.textContent,
+    );
+  }
   for (const study of studies) {
+    assert.ok(study.samples.every((s) => /^#[0-9A-F]{6}$/.test(s.hex)));
     assert.match(study.path, /^\/colors\/[a-z0-9-]+\/$/);
     assert.equal(new Set(study.samples.map((s) => s.hex)).size, 5);
     assert.ok(index.querySelector('main a[href="' + study.path + '"]'));

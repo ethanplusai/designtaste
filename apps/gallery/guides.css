@@ -166,7 +166,7 @@
   accent-color: var(--text-muted);
   min-width: 0;
 }
-.gd input[maxlength] {
+.gd-tools input[maxlength] {
   flex: 1;
   background: #17171b;
   border: 1px solid #73737a;
@@ -617,5 +617,45 @@
   }
   .palette-heading {
     margin-bottom: 20px;
+  }
+}
+
+.palette-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.palette-find input,
+.palette-find select {
+  height: 44px;
+  padding: 0 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+}
+.palette-find input {
+  flex: 1;
+  max-width: 380px;
+}
+.palette-find span {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.palette-card .study-art {
+  content-visibility: auto;
+}
+@media (max-width: 600px) {
+  .palette-find input {
+    max-width: 100%;
+    flex-basis: 100%;
+    font-size: 16px;
   }
 }

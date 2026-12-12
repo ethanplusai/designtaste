@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!api/**
+!lib/**
+!hosting/Caddyfile
+!hosting/server.mjs
+!scripts/**
+!apps/gallery/**
+apps/gallery/out
+**/.env*
+**/node_modules

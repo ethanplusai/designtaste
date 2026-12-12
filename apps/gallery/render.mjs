@@ -582,7 +582,7 @@ export function info(kind) {
       <div class="mcp-tool-card"><code>browse_gallery</code><p>Open the interactive visual gallery inside chat — search, filter categories, paginate, and heart sites into a moodboard.</p></div>
       <div class="mcp-tool-card"><code>search_fonts</code><p>Browse free typefaces by family or style, compare sample text and sort by likes.</p></div>
       <div class="mcp-tool-card"><code>get_font</code><p>Get a font’s license, family page, preview weight, npm command and CSS import.</p></div>
-      <div class="mcp-tool-card"><code>search_palettes</code><p>Find palettes by name, hex or color family and sort by likes.</p></div>
+      <div class="mcp-tool-card"><code>search_palettes</code><p>Find palettes by name, hex or color family and sort by likes. Set <code>nature</code> to true for <a href="/colors/nature/">AI nature scenes</a> and color maps.</p></div>
       <div class="mcp-tool-card"><code>get_palette</code><p>Inspect five swatches, contrast ratios, CSS variables and nine soft gradients.</p></div>
       <div class="mcp-tool-card"><code>search_sites</code><p>Filter all curated websites by keyword, category, visual tag, or popular/curated/newest/A–Z order.</p></div>
       <div class="mcp-tool-card"><code>get_site</code><p>Inspect full editorial notes, similar references, and optionally receive the screenshot thumbnail directly as an image.</p></div>

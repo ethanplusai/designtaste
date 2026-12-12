@@ -687,3 +687,225 @@
 .type-sources a:hover {
   color: white;
 }
+@font-face {
+  font-family: "Nature Serif";
+  src: url("/specimens/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+.color-tabs {
+  display: flex;
+  gap: clamp(20px, 4vw, 34px);
+  margin: 24px 0;
+  border-bottom: var(--line);
+}
+.color-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  padding: 12px 0;
+  letter-spacing: -0.025em;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+}
+.color-tabs span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.color-tabs a[aria-current],
+.color-tabs a:hover {
+  color: var(--text);
+}
+.color-tabs a[aria-current] {
+  border-color: currentColor;
+}
+.nature-cover,
+.nature-image {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background: #151515;
+  container-type: inline-size;
+}
+.nature-cover {
+  overflow: hidden;
+  color: white;
+}
+.nature-cover img,
+.nature-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.nature-cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0005, transparent 30%, transparent 58%, #000b);
+}
+.nature-name,
+.nature-number {
+  position: absolute;
+  left: 6%;
+  z-index: 1;
+}
+.nature-number {
+  top: 25px;
+  font:
+    12px "Geist Mono",
+    monospace;
+  text-shadow: 0 1px 5px #000;
+}
+.nature-name {
+  bottom: 6%;
+  font:
+    15cqw/1 "Nature Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.nature-cover + .study-title {
+  font-size: 15px;
+  margin-top: 11px;
+}
+.nature-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: clamp(20px, 5vw, 72px);
+  align-items: center;
+}
+.nature-image {
+  width: 100%;
+  min-width: 0;
+}
+.nature-image button[data-pin] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+.nature-image button[data-pin]::before {
+  content: "";
+  background: var(--swatch);
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  border: 2px solid white;
+  box-shadow: 0 1px 6px #000a;
+}
+.nature-image button[aria-pressed="true"]::before {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+  width: 23px;
+  height: 23px;
+}
+.nature-key {
+  min-width: 0;
+}
+.nature-key .gd-label,
+.nature-readout {
+  color: var(--text-muted);
+}
+.nature-key h2 {
+  margin: 10px 0;
+}
+.nature-key p {
+  margin-bottom: 18px;
+}
+.nature-key button[data-tone] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  gap: 12px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.nature-key button[data-tone][aria-pressed="true"] {
+  background: var(--bg-raised);
+  border: var(--line);
+}
+.nature-key i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.nature-key code {
+  margin-left: auto;
+  font:
+    14px "Geist Mono",
+    monospace;
+}
+.nature-readout {
+  font-size: 14px;
+  margin: 18px 0;
+}
+.nature-key [data-nature-copy] {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .nature-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.study:has(.color-tools) {
+  padding-top: clamp(26px, 4vw, 64px);
+}
+.study:has(.color-tools) .gd-intro {
+  margin-bottom: 18px;
+}
+.color-tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.color-tools .palette-find {
+  margin: 0;
+  flex: 1 1 420px;
+  justify-content: flex-end;
+}
+.color-tools .palette-find input {
+  max-width: 280px;
+}
+.color-tools .palette-find span {
+  margin: 0;
+  min-width: 85px;
+  text-align: right;
+}
+.color-tools .palette-filter a {
+  margin-left: 10px;
+}
+@media (max-width: 870px) {
+  .color-tools {
+    gap: 12px;
+  }
+  .color-tools .palette-filter {
+    width: 100%;
+    gap: 3px;
+  }
+  .color-tools .palette-filter a {
+    margin-left: auto;
+    font-size: 12px;
+  }
+  .color-tools .palette-find input {
+    flex: 1;
+    max-width: none;
+  }
+  .color-tools .palette-find span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

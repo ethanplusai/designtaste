@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
@@ -5,7 +6,7 @@ import { handleMcpMessage } from "../api/mcp.js";
 import { APP_HTML, APP_PANEL } from "../api/mcp-app.js";
 import { studies } from "../apps/gallery/color-data.mjs";
 import { typefaces } from "../apps/gallery/typefaces.mjs";
-import { colorStudy } from "../apps/gallery/colors.mjs";
+import { colorStudy, colorIndex } from "../apps/gallery/colors.mjs";
 import { paletteDetails } from "../apps/gallery/palette-data.mjs";
 
 async function rpc(method, params = {}, ctx = { env: {} }) {
@@ -169,5 +170,105 @@ test("MCP app renders palette controls, font previews and installation details",
     } finally {
       d.window.close();
     }
+  }
+});
+test("Nature is a subset of existing palette IDs with verifiable image samples", async () => {
+  const doc = new JSDOM(colorIndex(true)).window.document;
+  const cards = [...doc.querySelectorAll("[data-palette]")];
+  assert.equal(cards.length, 28);
+  assert.equal(new Set(cards.map((c) => c.dataset.palette)).size, 28);
+  assert.equal(
+    doc.querySelector("link[rel=canonical]").href,
+    "https://designtaste.wtf/colors/nature/",
+  );
+  const catalog = studies.map(paletteDetails);
+  assert.equal(catalog.filter((p) => p.nature).length, cards.length);
+  for (const card of cards) {
+    const id = card.dataset.palette;
+    const item = catalog.find((p) => p.id === id);
+    const scene = item.nature;
+    assert.equal(scene.aiGenerated, true);
+    assert.equal(scene.url, item.url + "#nature");
+    assert.equal(
+      card.querySelector("[data-palette-like]").dataset.paletteLike,
+      id,
+    );
+    assert.equal(
+      card.querySelector("a").getAttribute("href"),
+      "/colors/" + id + "/#nature",
+    );
+    const src = card.querySelector("img").getAttribute("src");
+    assert.equal(src, new URL(scene.thumbnailUrl).pathname);
+    assert.equal(
+      card.querySelector("img").loading ||
+        card.querySelector("img").getAttribute("loading"),
+      "lazy",
+    );
+    const local = (url) =>
+      "apps/gallery/nature/" + new URL(url).pathname.split("/").pop();
+    assert.equal(
+      (await sharp(local(scene.thumbnailUrl)).metadata()).width,
+      600,
+    );
+    const { data, info } = await sharp(local(scene.imageUrl))
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, scene.width);
+    assert.equal(info.height, scene.height);
+    assert.equal(scene.markers.length, 5);
+    for (const [i, m] of scene.markers.entries()) {
+      assert.equal(m.paletteHex, item.samples[i].hex);
+      assert.ok(m.x >= 0 && m.x < info.width && m.y >= 0 && m.y < info.height);
+      const k = (m.y * info.width + m.x) * 3;
+      assert.equal(
+        m.sampledHex,
+        "#" +
+          data
+            .subarray(k, k + 3)
+            .toString("hex")
+            .toUpperCase(),
+      );
+    }
+  }
+});
+
+test("MCP filters and paginates Nature with image references and a usable color map", async () => {
+  const first = await call("search_palettes", { nature: true, limit: 24 });
+  const rest = await call("search_palettes", {
+    nature: true,
+    limit: 24,
+    offset: 24,
+  });
+  assert.equal(first.total, 28);
+  assert.equal(rest.palettes.length, 4);
+  assert.equal(
+    new Set([...first.palettes, ...rest.palettes].map((p) => p.id)).size,
+    28,
+  );
+  const search = await call("search_palettes", {
+    nature: true,
+    query: "turtle",
+    color: "teal",
+  });
+  assert.equal(search.total, 1);
+  const { palette } = await call("get_palette", { id: "lagoon" });
+  assert.deepEqual(palette.nature, search.palettes[0].nature);
+  const d = new JSDOM(APP_HTML, {
+    runScripts: "dangerously",
+    beforeParse(w) {
+      w.openai = { toolOutput: search };
+    },
+  });
+  try {
+    const doc = d.window.document;
+    assert.equal(
+      doc.querySelector(".library-art img").src,
+      palette.nature.thumbnailUrl,
+    );
+    assert.match(doc.body.textContent, /AI-generated/);
+    assert.match(doc.body.textContent, /Color map/);
+  } finally {
+    d.window.close();
   }
 });

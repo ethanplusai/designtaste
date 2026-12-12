@@ -90,7 +90,9 @@ await cp(join(root,"specimens"),join(out,"specimens"),{recursive:true});
 await writeFile(join(out, "colors.json"), JSON.stringify(studies.map(paletteDetails)));
 await writeFile(join(out,"fonts.json"),JSON.stringify(typefaces));
 await page("fonts", fontDirectory());
+await cp(join(root,"nature"),join(out,"images/nature"),{recursive:true});
 await page("colors", colorIndex());
+await page("colors/nature", colorIndex(true));
 for (const study of studies) await page(study.path, colorStudy(study));
 for (const entry of guides) await page(entry.path, guide(entry, sites));
 await page("about", info("about"));
@@ -161,6 +163,7 @@ const paths = [
   "/guides/",
   "/fonts/",
   "/colors/",
+  "/colors/nature/",
   ...studies.map((s) => s.path),
   ...guides.map((entry) => entry.path),
   "/",
@@ -187,7 +190,7 @@ await writeFile(
 await writeFile(join(out, "catalog.json"), JSON.stringify(sites, null, 2));
 await writeFile(
   join(out, "llms.txt"),
-  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_fonts, get_font, search_palettes, get_palette, browse_gallery, find_similar_sites, discover_random, search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Colors JSON](${ORIGIN}/colors.json): Five swatches per palette, CSS variables, nine gradient recipes and text contrast ratios.\n- [Fonts JSON](${ORIGIN}/fonts.json): Font families, licenses, download links and CSS imports.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
+  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_fonts, get_font, search_palettes, get_palette, browse_gallery, find_similar_sites, discover_random, search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Nature](${ORIGIN}/colors/nature/): AI-generated scenes mapped to palettes. Use search_palettes with nature=true and get_palette for image URLs and markers.\n- [Colors JSON](${ORIGIN}/colors.json): Five swatches per palette, CSS variables, nine gradient recipes and text contrast ratios.\n- [Fonts JSON](${ORIGIN}/fonts.json): Font families, licenses, download links and CSS imports.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
 );
 await writeFile(
   join(out, "release.json"),

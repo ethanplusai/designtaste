@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. If the project already has a design system, match that system instead of gathering new references. Use for a new design or a redesign when there is no system to follow (a website, landing page, app screen, portfolio, email, or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this", or "in the style of X", when they want it "better" or "impressive", or give you creative control. Covers finding references through the DesignTaste MCP, extracting a live site's real styles with a script, cloning a whole page or just one piece of it, turning the clone into a page about their actual product, and writing the brand standard (BRAND.md) the rest of the work follows.
+description: Inspiration-led design for websites, apps, components, portfolios, emails and decks. If the project already has a design system, match that system instead of gathering new references. Preserve existing brand colors. Use for new designs, redesigns, visual polish, and requests to work from a reference link, a particular section or a named style. Use the DesignTaste MCP to study how real sites explain products. Combine techniques from multiple examples into an original visual for the actual product. Extract styles, check the result on desktop and mobile, and document the brand in BRAND.md.
 ---
 
 # Design taste

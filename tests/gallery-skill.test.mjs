@@ -44,9 +44,9 @@ test("SKILL.md has a valid name and description", () => {
 
 test("SECURITY.md says search text is not stored and how long an IP is kept", () => {
   const policy = readFileSync(join(root, "SECURITY.md"), "utf8");
-  assert.match(policy, /Search text, including a description of a product that is not public yet, is not stored/);
-  assert.match(policy, /16 minutes per address, 61 minutes for the shared hourly cap/);
-  assert.match(policy, /salted hash on a favorite until that vote is removed/);
+  assert.match(policy, /does not persist MCP search text/);
+  assert.match(policy, /16 minutes after the last update per address.*61 minutes/);
+  assert.match(policy, /salted hash of the address until the vote is removed/);
 });
 
 test("every relative link in the skill points at a real file", () => {

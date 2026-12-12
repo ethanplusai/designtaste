@@ -38,6 +38,8 @@ Ask “Find a teal palette, show its soft gradients and give me the CSS for one 
 2. Call `search_fonts` with `{"category":"serif","limit":4}`. Call `get_font` with `{"id":"instrument-serif"}`. The import covers the displayed Latin weight. Check the included license and required scripts before choosing a font.
 3. Both searches support `offset`, `limit` (up to 24), and `sort` (`curated`, `az`, or `popular` for aggregate likes). Both libraries are read-only over MCP. Shared moodboards accept website IDs only.
 
+For [Nature](https://designtaste.wtf/colors/nature/), call `search_palettes` with `{"nature":true,"query":"turtle"}`. Use `get_palette` with a matching ID to access `nature.url`, the interactive color map. The optional `nature` object includes a thumbnail, a full image and five markers. Each marker gives pixel coordinates from the top left of the full image, the original palette hex and the sampled WebP hex. These AI-generated scenes illustrate existing palettes. Credit them as AI studies and use `paletteHex` for design tokens.
+
 MCP Apps can show specimens and gradient choices. Other clients receive structured data and text. Without MCP, use [fonts.json](https://designtaste.wtf/fonts.json) and [colors.json](https://designtaste.wtf/colors.json) for the static catalogs.
 
 

@@ -1161,6 +1161,7 @@ const SCRIPT = `
     }
     function search(offset,sort) {
       var args = {query:d.query || "",sort:sort || d.sort || "curated",offset:offset, limit:d.limit || 12};
+      if (d.nature) args.nature = true;
       if (d.color) args.color = d.color;
       if (d.category) args.category = d.category;
       go("search_" + kind, args, "Browse DesignTaste " + kind);
@@ -1169,6 +1170,9 @@ const SCRIPT = `
     else {
       controls.appendChild(el("span","",d.total + " " + kind));
       button(controls,d.sort === "popular" ? "Curated" : "Most liked", function(){search(0,d.sort === "popular" ? "curated":"popular");});
+      if (!font) button(controls,d.nature ? "All palettes" : "Nature",function(){
+        go("search_palettes",{nature:!d.nature,sort:d.sort,limit:d.limit},"Browse DesignTaste colors");
+      });
       if (d.offset) button(controls,"Previous",function(){search(Math.max(0,d.offset-d.limit));});
       if (d.offset+d.limit<d.total) button(controls,"Next",function(){search(d.offset+d.limit);});
     }
@@ -1178,7 +1182,7 @@ const SCRIPT = `
       var field = el("input");
       field.type = "search";
       field.value = d.query || "";
-      field.placeholder = font ? "Search by family" : "Search by name or hex";
+      field.placeholder = font ? "Search by family" : d.nature ? "Search by scene, name or hex" : "Search by name or hex";
       field.setAttribute("aria-label",field.placeholder);
       filter.appendChild(field);
       var submit = el("button","btn","Search");
@@ -1186,7 +1190,7 @@ const SCRIPT = `
       filter.appendChild(submit);
       filter.onsubmit = function(event){
         event.preventDefault();
-        go("search_"+kind,{query:field.value.trim(),sort:d.sort,limit:d.limit},"Search DesignTaste "+kind);
+        go("search_"+kind,{query:field.value.trim(),sort:d.sort,limit:d.limit,...(d.nature ? {nature:true} : {})},"Search DesignTaste "+kind);
       };
       app.insertBefore(filter,controls);
     }
@@ -1225,6 +1229,16 @@ const SCRIPT = `
         if (detail) code.textContent = item.install + "\\n\\n" + item.css;
       } else {
         art.style.backgroundImage = item.background;
+        if (d.nature && item.nature) {
+          var image = el("img");
+          image.alt = item.nature.alt + " (AI-generated)";
+          image.loading = "lazy";
+          image.src = safeHref(item.nature.thumbnailUrl);
+          image.style.cssText = "width:100%;aspect-ratio:1;border-radius:10px";
+          art.style.padding = "0";
+          art.appendChild(image);
+          card.appendChild(el("small","",item.nature.subject + " · AI-generated"));
+        }
         var strip = el("div","library-strip");
         item.samples.forEach(function(s){
           var chip = el("span");
@@ -1252,6 +1266,7 @@ const SCRIPT = `
         go(font?"get_font":"get_palette",{id:item.id},"Show DesignTaste details for "+item.name);
       });
       button(actions,font?"Get font":"Open palette",function(){openExternal(item.url);});
+      if (item.nature && (d.nature || detail)) button(actions,"Color map",function(){openExternal(item.nature.url);});
       if (font && detail) button(actions,"License",function(){openExternal(item.licenseUrl);});
       card.appendChild(actions);
     });

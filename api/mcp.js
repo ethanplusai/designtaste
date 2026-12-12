@@ -1,6 +1,7 @@
 import { studies } from "../apps/gallery/color-data.mjs";
 import {
   families,
+  natureIds,
   paletteDetails,
   paletteSummary,
 } from "../apps/gallery/palette-data.mjs";
@@ -76,7 +77,7 @@ const libraryTools = [
   [
     "search_palettes",
     "Search color palettes",
-    "Browse five-color palettes by name, hex code or color family. Use get_palette for all nine gradients, contrast and CSS.",
+    "Browse five-color palettes by name, hex code or color family. Set nature=true to search AI-generated nature scenes by subject. Use get_palette for all nine gradients, contrast and CSS.",
   ],
   [
     "get_palette",
@@ -102,6 +103,11 @@ const libraryTools = [
               },
             }
           : {
+              nature: {
+                type: "boolean",
+                description:
+                  "Only palettes with an AI-generated nature scene and color map.",
+              },
               color: {
                 type: "string",
                 enum: families.map((x) => x.toLowerCase()),
@@ -769,7 +775,14 @@ async function queryLibrary(name, args, ctx) {
   }
   const query = clean(args.query);
   const filter = clean(font ? args.category : args.color);
-  const items = font ? catalog : catalog.map(paletteSummary);
+  const nature = !font && args.nature === true;
+  const items = font
+    ? catalog
+    : nature
+      ? natureIds.map((id) =>
+          paletteSummary(studies.find((study) => study.id === id)),
+        )
+      : catalog.map(paletteSummary);
   const matches = items.filter((item) => {
     if (
       filter &&
@@ -781,6 +794,8 @@ async function queryLibrary(name, args, ctx) {
     return (
       clean(item.name).includes(query) ||
       item.id.includes(query) ||
+      (nature &&
+        clean(item.nature.subject + " " + item.nature.alt).includes(query)) ||
       (!font && item.samples.some((s) => clean(s.hex).includes(query)))
     );
   });
@@ -812,6 +827,7 @@ async function queryLibrary(name, args, ctx) {
     query,
     [font ? "category" : "color"]: filter,
     [collection]: page,
+    ...(nature ? { nature: true } : {}),
     ...(args.sort === "popular" && !counts
       ? { notice: "Like counts unavailable. Showing curated order." }
       : {}),
@@ -1120,7 +1136,7 @@ export async function handleMcpMessage(msg, ctx = {}) {
       },
       serverInfo: SERVER_INFO,
       instructions:
-        "DesignTaste is an open curated website design inspiration gallery (designtaste.wtf) with an interactive in-chat browser (MCP Apps). Use search_fonts and get_font for typefaces, licensing and installation. Use search_palettes and get_palette for colors, contrast, CSS variables and gradients. Use sort=popular for community likes. Call browse_gallery when the user wants to browse or pick websites visually, search_sites or find_similar_sites to narrow references, discover_random for sparks, get_site (with include_image=true) to inspect a reference, get_saved_list to load a dt_... moodboard, and create_saved_list to share curated shortlists via designtaste.wtf/?list=<id>. Never copy reference brands or assets.",
+        "DesignTaste is an open curated website design inspiration gallery (designtaste.wtf) with an interactive in-chat browser (MCP Apps). Use search_fonts and get_font for typefaces, licensing and installation. Use search_palettes and get_palette for colors, contrast, CSS variables and gradients. Set nature=true on search_palettes for AI nature scenes. Markers use pixel coordinates from the top left of the full image. Distinguish paletteHex from the sampledHex in the image. Use sort=popular for community likes. Call browse_gallery when the user wants to browse or pick websites visually, search_sites or find_similar_sites to narrow references, discover_random for sparks, get_site (with include_image=true) to inspect a reference, get_saved_list to load a dt_... moodboard, and create_saved_list to share curated shortlists via designtaste.wtf/?list=<id>. Never copy reference brands or assets.",
     });
   }
 
@@ -1170,6 +1186,7 @@ export async function handleMcpMessage(msg, ctx = {}) {
                 fonts: { total: typefaces.length, url: ORIGIN + "/fonts.json" },
                 palettes: {
                   total: studies.length,
+                  nature: natureIds.length,
                   url: ORIGIN + "/colors.json",
                 },
                 categories: buildCategoryStats(),

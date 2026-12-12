@@ -1,3 +1,43 @@
+import nature from "./nature.json" with { type: "json" };
+
+// Each row records a palette ID, content hash, subject, alt and five samples
+// in swatch order. Pixel coordinates refer to the decoded 1200px WebP.
+export const natureIds = nature.map(([id]) => id);
+const scenes = new Map(
+  nature.map(([id, hash, subject, alt, points]) => {
+    const base = "https://designtaste.wtf/images/nature/" + id + "-" + hash;
+    return [
+      id,
+      {
+        subject,
+        alt,
+        aiGenerated: true,
+        url: "https://designtaste.wtf/colors/" + id + "/#nature",
+        thumbnailUrl: base + "-thumb.webp",
+        imageUrl: base + "-full.webp",
+        width: 1200,
+        height: 1200,
+        points,
+      },
+    ];
+  }),
+);
+export function natureScene(study) {
+  const scene = scenes.get(study.id);
+  if (!scene) return null;
+  const { points, ...info } = scene;
+  return {
+    ...info,
+    markers: points.map(([part, x, y, sampledHex], i) => ({
+      part,
+      x,
+      y,
+      sampledHex,
+      paletteHex: study.samples[i].hex,
+    })),
+  };
+}
+
 // Feather each light into the next layer with CSS stops, so the copied
 // background works without a filter, extra element or raster asset.
 export function recipes(study) {
@@ -135,6 +175,7 @@ export function paletteSummary(study) {
     colors: [...new Set(samples.slice(1, 4).map(family))],
     pattern,
     background,
+    ...(scenes.has(id) ? { nature: natureScene(study) } : {}),
   };
 }
 

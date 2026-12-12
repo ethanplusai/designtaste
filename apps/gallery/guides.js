@@ -302,3 +302,52 @@ if (sample) {
     for (const el of active) if (el.dataset.ready === "loaded") fit(el);
   };
 }
+// Load the large image only when a visitor opens its interactive map.
+const scenePanel = root.querySelector(".nature-panel");
+if (scenePanel) {
+  const image = scenePanel.querySelector("img");
+  const back = root.querySelector("[data-color-back]");
+  const modes = root.querySelectorAll("[data-mode]");
+  const pins = scenePanel.querySelectorAll("[data-pin]");
+  const tones = scenePanel.querySelectorAll("[data-tone]");
+  const copy = scenePanel.querySelector("[data-nature-copy]");
+  const readout = scenePanel.querySelector(".nature-readout");
+  function select(index) {
+    const tone = tones[index],
+      hex = tone.querySelector("code").textContent;
+    for (const group of [pins, tones])
+      group.forEach((el, i) =>
+        el.setAttribute("aria-pressed", String(i === index)),
+      );
+    readout.textContent =
+      tone.querySelector("span").textContent +
+      " · Image pixel " +
+      tone.dataset.pixel;
+    copy.dataset.clip = hex;
+    copy.textContent = "Copy " + hex;
+  }
+  for (const group of [pins, tones])
+    group.forEach((el, i) => {
+      el.onclick = () => select(i);
+      el.onfocus = () => select(i);
+      el.onpointerenter = (event) => {
+        if (event.pointerType === "mouse") select(i);
+      };
+    });
+  function display() {
+    const nature = location.hash === "#nature";
+    if (nature && !image.hasAttribute("src")) image.src = image.dataset.src;
+    scenePanel.hidden = !nature;
+    root.querySelector("[data-gradient-panel]").hidden = nature;
+    back.href = nature ? "/colors/nature/" : "/colors/";
+    back.textContent = nature ? "← Nature" : "← Color palettes";
+    for (const mode of modes) {
+      if ((mode.dataset.mode === "nature") === nature)
+        mode.setAttribute("aria-current", "page");
+      else mode.removeAttribute("aria-current");
+    }
+  }
+  select(1);
+  display();
+  window.addEventListener("hashchange", display);
+}

@@ -1,3 +1,5 @@
+import {guides} from "../apps/gallery/guide-data.mjs";
+import {guideIndex,guide,buildFonts} from "../apps/gallery/guides.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, rm, cp, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -69,6 +71,12 @@ async function page(path, html) {
 setRepoStars(await fetchRepoStarCount());
 
 await page("", gallery(sites));
+await buildFonts(out);
+for (const file of ["guides.css", "guides.js"])
+  await cp(join(root, file), join(out, file));
+await page("guides", guideIndex());
+for (const entry of guides)
+  await page(entry.path, guide(entry, sites));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
@@ -131,6 +139,8 @@ if (existsSync(staticOg)) {
   await sharp(cover).jpeg({ quality: 90 }).toFile(join(out, "og.jpg"));
 }
 const paths = [
+  "/guides/",
+  ...guides.map(entry => entry.path),
   "/",
   "/about/",
   "/submit/",

@@ -164,11 +164,11 @@ function head({ title, description, path = "/", image = "/og.jpg", schema }) {
   return `<meta charset="utf-8">${verification}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="${process.env.VERCEL_ENV === "preview" || path === "/404.html" ? "noindex,nofollow" : "index,follow"}"><meta name="theme-color" content="#0b0b0b"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DesignTaste"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORIGIN + image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${ORIGIN + image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/gallery.css"><link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
 }
 
-function shell(content, options) {
+export function shell(content, options) {
   const isGallery = Boolean(options.isGallery);
   return `<!doctype html>
 <html lang="en">
-<head>${head(options)}</head>
+<head>${head(options)}${options.guide ? '<link rel="stylesheet" href="/guide-fonts.css"><link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
 <body>
 <div class="ambient-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -195,6 +195,7 @@ function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
+      <a href="/guides/">Type &amp; color</a>
       <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">Open MCP</a>
       <a href="/skill/">Get the skill</a>

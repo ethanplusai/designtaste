@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design. Preserve existing brand colors. Ground design decisions in the host brand and real visual references. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Use the DesignTaste MCP to study how several sites explain products. Recreate their techniques in one original visual, check understanding on desktop and phone, and document the brand in BRAND.md. Match an existing design system for scoped edits.
+description: Inspiration-led design for websites, apps, components, portfolios, emails and decks. If the project already has a design system, match that system instead of gathering new references. Preserve existing brand colors. Use for new designs, redesigns, visual polish, and requests to work from a reference link, a particular section or a named style. Use the DesignTaste MCP to study how real sites explain products. Combine techniques from multiple examples into an original visual for the actual product. Extract styles, check the result on desktop and mobile, and document the brand in BRAND.md.
 ---
 
 # Design taste

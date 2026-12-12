@@ -37,9 +37,23 @@ export function ranges(refs) {
   )
 }
 
+export function colorIssues(roles) {
+  if (!Array.isArray(roles)) throw Error('Expected colorRoles array')
+  const seen = new Set()
+  const issues = []
+  for (const {role, expected, actual, source} of roles) {
+    if (!role?.trim() || seen.has(role) || !source?.trim() || !/^#[0-9a-f]{6}$/i.test(expected))
+      throw Error('Supply unique color roles, evidence and six-digit hex colors')
+    seen.add(role)
+    if (actual !== expected.toLowerCase())
+      issues.push(role + ': expected ' + expected + ', found ' + (actual || 'no visible match'))
+  }
+  return issues
+}
+
 export function review(sample, limits) {
   const values = metrics(sample)
-  const issues = [...sample.issues]
+  const issues = [...sample.issues, ...colorIssues(sample.colors ?? [])]
   if (limits)
     for (const [key, [lo, hi]] of Object.entries(limits)) {
       if (!Number.isFinite(values[key]) || values[key] < lo || values[key] > hi)
@@ -52,7 +66,7 @@ export function review(sample, limits) {
   return { ...sample, ...values, limits, issues }
 }
 
-function inspect({ frame, plot, focus }) {
+function inspect({ frame, plot, focus, colorRoles = [] }) {
   function one(selector) {
     const nodes = document.querySelectorAll(selector)
     if (nodes.length !== 1) throw Error('Need one element for ' + selector)
@@ -97,6 +111,22 @@ function inspect({ frame, plot, focus }) {
     document.documentElement.scrollWidth > innerWidth + 1
   )
     issues.push('Horizontal overflow')
+  // Check a visible mark in this dashboard, never a token elsewhere on the page.
+  const colors = colorRoles.map(({role, selector, property, expected, source}) => {
+    if (!['color','background-color','border-left-color','border-top-color','border-bottom-color','border-right-color','stroke','fill','outline-color'].includes(property))
+      throw Error('Unsupported computed color property for ' + role)
+    const matches = [...outer.querySelectorAll(selector)].filter(el=>{
+      const b = box(el)
+      return el.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+        (b.width || b.height) && b.right >= f.left && b.left <= f.right &&
+        b.bottom >= f.top && b.top <= f.bottom
+    })
+    if (matches.length !== 1) return {role, expected, source, actual:null}
+    const value = getComputedStyle(matches[0]).getPropertyValue(property)
+    const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(value)
+    const actual = rgb ? '#' + rgb.slice(1).map(n=>Number(n).toString(16).padStart(2,'0')).join('') : value
+    return {role, expected, source, actual}
+  })
   const labels = []
   for (const el of [outer, ...outer.querySelectorAll('*')]) {
     if (
@@ -128,6 +158,7 @@ function inspect({ frame, plot, focus }) {
   const inside = (a, b, max) => Math.max(0, Math.min(b, max) - Math.max(a, 0))
   return {
     width: innerWidth,
+    colors,
     frame: [f.width, f.height],
     plot: [p.width, p.height],
     visible:
@@ -182,6 +213,7 @@ async function main([file, config, out]) {
   }
   const report = {
     manualReviewRequired: true,
+    colorRolesChecked: settings.colorRoles?.length ?? 0,
     measurements: settings,
     phoneRatiosMeasured: Boolean(phone),
     results,
@@ -198,6 +230,7 @@ async function main([file, config, out]) {
     console.log(
       'No phone ratio references. Inspect mobile proportions manually.',
     )
+  console.log(settings.colorRoles?.length ? 'Only listed dashboard color roles tested.' : 'No color roles supplied. Brand colors unverified.')
   console.log('Visual review still required.')
   if (results.some((r) => r.issues.length)) process.exitCode = 1
 }

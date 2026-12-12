@@ -54,3 +54,18 @@ Mark the selected value at the data point. Let the comparison itself teach the r
 Count meaningful samples, series and independently useful rows in the reference crops. Compare how much the reader can learn per screen. If the references demonstrate a month of variation and drill-down but the study contains a few straight segments and prose, passing geometry is insufficient. Return to the evidence. For a real dataset, preserve its observations and choose a better view. For an explicitly illustrative prototype with no supplied measurements, construct one coherent synthetic dataset at the time resolution needed to show a pattern. For example, four weeks of daily observations can show a weekly rhythm and an unusual day. Clearly identify the entire example as illustrative at the point of use. Never invent figures for a real account.
 
 Use those same observations in every layer. Pair the overview with one selected reading and a compact aligned breakdown that answers a second question, such as which week contributed most to the difference. Make the whole plot readable first. Use a small attached callout, hairline leader, aligned dots, restrained highlight or direct labels to connect the reader to the event. Study the reference treatment of strokes, fills and edge spacing at actual size. Keep the point and numeric explanation visibly connected. A second prose explanation, a row of repeated values or a floating tooltip obscuring the series cannot substitute for detail. Remove redundant chrome. Compare the original study and the revision with the source crops, keep the stronger result and record the tradeoff.
+
+## Check the dashboard against its own brand source
+
+Before building or requesting any revisions, attach the original desktop, phone and component crops alongside the candidate. Record the evidence independently of the generated HTML. Preserve this record through follow-up passes. Confirm active and resting states. A chart stroke, its legend swatch, the fill under it and a selected point can legitimately have different values. Inspect each separately. For canvas output inspect source tokens or rendered pixels in solid regions, away from edges and overlays. Distinguish samples from confirmed values. Never infer a stroke from the legend or a chart accent from the site's main button.
+
+Add a `colorRoles` array to the measurement file for each identifiable brand role. For example, with illustrative selectors and values:
+
+```json
+[
+  {"role":"Observed line","source":"Original chart SVG stroke","selector":"path.observed","property":"stroke","expected":"#63d8f5"},
+  {"role":"Legend key","source":"Original legend computed fill","selector":".legend .observed","property":"background-color","expected":"#63d8f5"}
+]
+```
+
+Use one visible element per selector inside the frame. Check solid computed colors as six-digit hex. Supported properties are color, background-color, individual border colors, outline-color, stroke and fill. A missing or ambiguous match requires review. For new roles record the proposed treatment separately from observed evidence. Inspect the isolated dashboard next to the original without the surrounding page. Check that the visible emphasis still reads as the brand. The script only compares specified roles. It cannot prove completeness, token provenance, contrast or visual identity. Without source evidence, or with unexamined canvas, gradients or opacity effects, report the relevant roles as unverified.

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  colorIssues,
   ranges,
   review,
 } from '../skills/design-taste/scripts/check-dashboard.mjs'
@@ -65,4 +66,14 @@ test('responsive ratios use independently measured phone references', () => {
   assert.deepEqual(review(phone, phoneLimits).issues, [])
   assert.ok(review(phone, ranges(refs)).issues.length)
   assert.equal(review({ ...phone, minLabel: 11, visible: 0.75 }, phoneLimits).issues.length, 0)
+})
+
+test('flag a valid text token applied to a chart line or legend', () => {
+  const line = { role: 'Reported line', expected: '#94a3b8', actual: '#697d80', source: 'Canvas' }
+  const key = { role: 'Reported key', expected: '#a4bdc0', actual: '#697d80', source: 'Legend' }
+  assert.equal(review({...sample, colors: [line,key]}, ranges(refs)).issues.length, 2)
+  assert.deepEqual(colorIssues([line,key].map(r=>({...r,actual:r.expected}))), [])
+  assert.equal(colorIssues([{...line,actual:null}]).length,1)
+  assert.throws(()=>colorIssues([line,line]))
+  assert.throws(()=>colorIssues([{...key,source:''}]))
 })

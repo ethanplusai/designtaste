@@ -122,7 +122,8 @@ function submitFormMarkup(idPrefix = "submit") {
   const categoryOptions = CATEGORIES.map(
     (c) => `<option value="${e(c)}">${e(c)}</option>`,
   ).join("");
-  return `<form class="submit-form" data-submit-form novalidate>
+  return `<a class="btn btn-primary" data-login href="/api/account/?login&submit">Sign in with GitHub to submit</a>
+<form class="submit-form" data-submit-form novalidate hidden>
   <div class="field">
     <label for="${idPrefix}-url">Website URL <span class="req" aria-hidden="true">*</span></label>
     <input id="${idPrefix}-url" name="url" type="url" required placeholder="https://example.com" autocomplete="off" inputmode="url">
@@ -150,7 +151,7 @@ function submitFormMarkup(idPrefix = "submit") {
   </div>
   <div class="submit-actions">
     <button class="btn btn-primary" type="submit">Submit website</button>
-    <span class="submit-hint">No account required. Reviewed before publishing.</span>
+    <span class="submit-hint">Reviewed before publishing.</span>
   </div>
   <div class="submit-status" role="status" aria-live="polite" hidden></div>
 </form>`;
@@ -161,7 +162,7 @@ function head({ title, description, path = "/", image = "/og.jpg", schema }) {
   const verification = path === "/"
     ? '<meta name="google-site-verification" content="xsXQ5zByv7mbedTiOYXv4kjx7DHeMM8NVQLALayE2Jg"><meta name="msvalidate.01" content="F44403BDA061D27A918786BE12E4C735">'
     : "";
-  return `<meta charset="utf-8">${verification}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="${process.env.VERCEL_ENV === "preview" || path === "/404.html" ? "noindex,nofollow" : "index,follow"}"><meta name="theme-color" content="#0b0b0b"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DesignTaste"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORIGIN + image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${ORIGIN + image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/gallery.css"><link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
+  return `<meta charset="utf-8">${verification}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="${process.env.VERCEL_ENV === "preview" || path === "/404.html" || path === "/account/" ? "noindex,nofollow" : "index,follow"}"><meta name="theme-color" content="#0b0b0b"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DesignTaste"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORIGIN + image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${ORIGIN + image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/gallery.css"><link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
 }
 
 function shell(content, options) {
@@ -178,7 +179,7 @@ function shell(content, options) {
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/" ${options.path === "/" ? 'aria-current="page"' : ""}>Explore</a>
       <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
-      <a href="/?saved=1" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
+      <a href="/?saved=1" aria-label="Saved" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/mcp/" ${options.path === "/mcp/" ? 'aria-current="page"' : ""}>MCP</a>
       <a href="/skill/" ${options.path === "/skill/" ? 'aria-current="page"' : ""}>Get the skill</a>
       <a href="/about/" ${options.path === "/about/" ? 'aria-current="page"' : ""}>About</a>
@@ -186,7 +187,8 @@ function shell(content, options) {
     <div class="nav-actions">
       ${isGallery ? `<form class="search nav-search" role="search"><label for="search" class="sr-only">Search websites</label>${searchIcon}<input id="search" name="q" type="search" placeholder="Search websites…" autocomplete="off" maxlength="120"><kbd aria-hidden="true">/</kbd></form>` : ""}
       ${githubLink()}
-      <a class="btn btn-primary btn-sm nav-cta" href="/submit/" data-open-submit>${plusIcon}<span>Submit</span></a>
+      <a href="/account/" class="dt-member">Sign in</a>
+      <a aria-label="Submit a site" class="btn btn-primary btn-sm nav-cta" href="/submit/" data-open-submit>${plusIcon}<span>Submit</span></a>
     </div>
   </div>
 </header>
@@ -196,7 +198,7 @@ function shell(content, options) {
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
       <a href="/y-combinator/">Y Combinator</a>
-      <a href="/mcp/">Open MCP</a>
+      <a href="/mcp/">DesignTaste MCP</a>
       <a href="/skill/">Get the skill</a>
       <a href="/about/">About</a>
       <a href="/submit/" data-open-submit>Submit a site</a>
@@ -283,7 +285,7 @@ export function gallery(sites, { category = null } = {}) {
     <div class="list-banner-main">
       <div class="list-banner-copy">
         <strong>Share saved list with humans or AI agents</strong>
-        <span>Generate a unique list ID (no account required) to drop into Cursor, Claude, Codex, or ChatGPT via the <a href="/mcp/">Open MCP</a>.</span>
+        <span>Create a public list ID without signing in. Agents can read it with an account via the <a href="/mcp/">DesignTaste MCP</a>.</span>
       </div>
       <form id="share-list-form" class="share-list-form" novalidate>
         <label for="share-list-title" class="sr-only">Optional list title</label>
@@ -306,7 +308,7 @@ export function gallery(sites, { category = null } = {}) {
       </div>
       <div class="shared-list-actions">
         <button id="export-shared-edition" class="btn btn-primary btn-sm" type="button" data-export-edition="shared">${shareIcon}<span>Export edition</span></button>
-        <button id="shared-list-save-all" class="btn btn-ghost btn-sm" type="button">Save all locally</button>
+        <button id="shared-list-save-all" class="btn btn-ghost btn-sm" type="button">Save all</button>
         <button id="shared-list-copy-prompt" class="btn btn-ghost btn-sm" type="button" data-copy-text="">Copy agent prompt</button>
         <a id="shared-list-exit" class="btn btn-ghost btn-sm" href="/">All websites</a>
       </div>
@@ -504,25 +506,29 @@ export function detail(site, sites) {
 }
 
 export function info(kind) {
+  if (kind === "account") return shell(
+    '<section id="studio" aria-label="DesignTaste profile"><h1>Profile</h1><p role="status">Loading profile…</p></section>',
+    {title:"Profile — DesignTaste",description:"Collect inspiration and publish your work.",path:"/account/"},
+  );
   if (kind === "mcp") {
     const mcpUrl = `${ORIGIN}/api/mcp/`;
     const jsonSnippet = JSON.stringify(
-      { mcpServers: { designtaste: { url: mcpUrl } } },
+      { mcpServers: { designtaste: { url: mcpUrl, headers: { Authorization: "Bearer ${env:DESIGNTASTE_MCP_TOKEN}" } } } },
       null,
       2,
     );
-    const claudeCmd = `claude mcp add --transport http designtaste ${mcpUrl}`;
-    const codexCmd = `codex mcp add designtaste --url ${mcpUrl}`;
+    const claudeCmd = `claude mcp add --transport http designtaste ${mcpUrl} --header 'Authorization: Bearer \${DESIGNTASTE_MCP_TOKEN}' `;
+    const codexCmd = `codex mcp add designtaste --url ${mcpUrl} --bearer-token-env-var DESIGNTASTE_MCP_TOKEN`;
     return shell(
       `<article class="prose mcp-page">
   <p class="eyebrow">Open Model Context Protocol</p>
   <h1>Give your AI agent real design taste.</h1>
-  <p class="lede">Connect Cursor, Claude Code, Codex, or ChatGPT directly to <strong>designtaste.wtf</strong> with zero account, zero API key, and zero local setup.</p>
+  <p class="lede"><a href="/account/">Sign in with GitHub</a>, open <strong>MCP access</strong> and create a free token. Set <code>DESIGNTASTE_MCP_TOKEN</code> in your client’s environment and restart the client. Never paste the token into a chat or a URL.</p>
 
   <section class="mcp-endpoint-card">
     <div class="mcp-endpoint-row">
       <div>
-        <span class="mcp-label">Remote MCP Endpoint (Streamable HTTP · Open · No Auth)</span>
+        <span class="mcp-label">Remote MCP Endpoint (Streamable HTTP · Bearer token)</span>
         <code class="mcp-url">${e(mcpUrl)}</code>
       </div>
       <button class="btn btn-primary btn-sm" type="button" data-copy-text="${e(mcpUrl)}">Copy URL</button>
@@ -530,11 +536,11 @@ export function info(kind) {
   </section>
 
   <section>
-    <h2>1. Connect in one step</h2>
+    <h2>1. Connect your client</h2>
     <div class="code-stack">
       <div class="code-card">
         <div class="code-head">
-          <span>Cursor / Claude Desktop / Windsurf</span>
+          <span>Cursor</span>
           <button class="btn btn-ghost btn-sm" type="button" data-copy-text="${e(jsonSnippet)}">Copy JSON</button>
         </div>
         <pre><code>${e(jsonSnippet)}</code></pre>
@@ -558,7 +564,7 @@ export function info(kind) {
 
   <section>
     <h2>2. Share your saved moodboard by ID</h2>
-    <p>No accounts needed. Browse the gallery, tap the heart button on 3–6 sites whose craft fits your project, open <a href="/?saved=1">Saved</a>, and click <strong>Create share ID</strong>. You get a compact ID like <code>dt_k8x4m2p9</code> and a shareable link.</p>
+    <p>Anyone can create a share link. MCP clients need a token to read it. Browse the gallery, tap the heart button on 3–6 sites whose craft fits your project, open <a href="/?saved=1">Saved</a>, and click <strong>Create share ID</strong>. You get a compact ID like <code>dt_k8x4m2p9</code> and a shareable link.</p>
     <div class="code-card">
       <div class="code-head">
         <span>Example prompt for your coding agent</span>
@@ -580,7 +586,7 @@ export function info(kind) {
       <div class="mcp-tool-card"><code>list_categories</code><p>Explore all 8 design categories with counts, preview thumbnails, and clickable top visual tags.</p></div>
       <div class="mcp-tool-card"><code>get_saved_list</code><p>Render any shared <code>dt_...</code> moodboard visually with optional thumbnail images for vision models.</p></div>
       <div class="mcp-tool-card"><code>create_saved_list</code><p>Assemble a shortlist of valid site IDs into a shareable <code>designtaste.wtf/?list=...</code> moodboard.</p></div>
-      <div class="mcp-tool-card"><code>submit_site</code><p>Recommend a public HTTPS website URL directly into the curated review queue.</p></div>
+      <div class="mcp-tool-card"><code>submit_site</code><p>Get a link to sign in and submit a site for review.</p></div>
     </div>
   </section>
 
@@ -590,9 +596,9 @@ export function info(kind) {
   </section>
 </article>`,
       {
-        title: "Open MCP for AI Agents — DesignTaste",
+        title: "DesignTaste MCP for AI Agents — DesignTaste",
         description:
-          "Connect Cursor, Claude Code, Codex, or ChatGPT to designtaste.wtf with our open, zero-auth MCP server and shareable saved list IDs.",
+          "Connect a client that supports Bearer headers to designtaste.wtf with our account-based MCP server and shareable saved list IDs.",
         path: "/mcp/",
       },
     );
@@ -620,7 +626,7 @@ export function info(kind) {
 
   <section>
     <h2>Claude Code</h2>
-    <p>Claude Code installs the skill and connects the <a href="/mcp/">Open MCP</a> together. Then type <code>/design-taste</code>, or just ask for a design.</p>
+    <p>The plugin installs the skill. Set your <a href="/mcp/">MCP token</a> for gallery tools. Then type <code>/design-taste</code>, or just ask for a design.</p>
     <div class="code-card">
       <div class="code-head">
         <span>Claude Code</span>
@@ -628,7 +634,7 @@ export function info(kind) {
       </div>
       <pre><code>${e(claudePlugin)}</code></pre>
     </div>
-    <p class="quiet">Cursor, Codex, and the rest still need the <a href="/mcp/">Open MCP</a> connected on their own. The style extractor needs Node and Playwright.</p>
+    <p class="quiet">Cursor, Codex, and the rest still need the <a href="/mcp/">DesignTaste MCP</a> connected on their own. The style extractor needs Node and Playwright.</p>
   </section>
 
   <section>
@@ -657,21 +663,26 @@ export function info(kind) {
       ? `<article class="prose submit-page">
   <p class="eyebrow">Submit a website</p>
   <h1>Found something worth keeping?</h1>
-  <p class="lede">Drop the URL below. No GitHub account or pull request required — every submission lands in our curation queue for review.</p>
+  <p class="lede">Sign in with GitHub and send the URL for review. Your profile can stay private.</p>
   <div class="submit-card">${submitFormMarkup("page")}</div>
   <p class="quiet">Looking for the open-source catalog, MCP server, or local capture CLI? It lives in <a href="${REPO}" target="_blank" rel="noopener noreferrer">the repository</a>.</p>
 </article>`
       : `<article class="prose">
   <p class="eyebrow">About DesignTaste</p>
   <h1>An eye for considered web design.</h1>
-  <p class="lede">DesignTaste is a quiet, curated gallery of websites with a distinct point of view — built to browse fast, scroll previews on hover, save moodboards by ID, and connect directly to AI agents via our <a href="/mcp/">Open MCP</a>.</p>
+  <p class="lede">DesignTaste is a quiet, curated gallery of websites with a distinct point of view — built to browse fast, scroll previews on hover, save moodboards by ID, and connect directly to AI agents via our <a href="/mcp/">DesignTaste MCP</a>.</p>
   <section>
     <h2>Browse, scroll, save, and share.</h2>
-    <p>Hover any desktop preview to scroll through the captured page. Tap the circular heart button on any site to save it locally in your browser — and turn your saved collection into a shareable <code>dt_...</code> list ID for teammates or AI coding agents.</p>
+    <p>Hover any desktop preview to scroll through the captured page. Tap the circular heart button on any site to save it in your browser or your signed-in profile — and turn your saved collection into a shareable <code>dt_...</code> list ID for teammates or AI coding agents.</p>
+  </section>
+  <section>
+    <h2>Your account and privacy</h2>
+    <p>Sign in with GitHub to save private boards. Your profile starts private. Making it public shows your profile details, GitHub identity, likes and outside inspiration. Work you publish stays public until you unpublish it. Your boards stay private either way.</p>
+    <p>We keep your profile and collections in encrypted storage and use cookies for sign-in. We discard the GitHub access token after reading your profile. Guest saves stay in this browser. Anyone with a share ID can view that snapshot.</p>
   </section>
   <section>
     <h2>Simple submissions.</h2>
-    <p>Found a site with real craft? Send us the URL on the <a href="/submit/">submit page</a> (no account needed). We review submissions for originality, execution, and attribution before capturing and publishing.</p>
+    <p>Found a site with real craft? Send us the URL on the <a href="/submit/">submit page</a> with your free account. We review submissions for originality, execution, and attribution before capturing and publishing.</p>
   </section>
   <section id="credits">
     <h2>The work belongs to its creators.</h2>
@@ -687,7 +698,7 @@ export function info(kind) {
       title: submit ? "Submit a website — DesignTaste" : "About — DesignTaste",
       description: submit
         ? "Submit a website to the DesignTaste inspiration gallery with just a URL."
-        : "An independent gallery of considered websites. Learn about curation, credits, open MCP, and submissions.",
+        : "An independent gallery of considered websites. Learn about curation, credits, member MCP, and submissions.",
       path: `/${kind}/`,
     },
   );

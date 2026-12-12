@@ -52,7 +52,7 @@ await Promise.all([
 ]);
 await cp(join(root, "gallery.css"), join(out, "gallery.css"));
 await build({
-  entryPoints: [join(root, "gallery.js"), join(root, "share-studio.js")],
+  entryPoints: {gallery: join(root,"main.js"), "share-studio": join(root,"share-studio.js")},
   bundle: true,
   minify: true,
   format: "esm",
@@ -69,6 +69,7 @@ async function page(path, html) {
 setRepoStars(await fetchRepoStarCount());
 
 await page("", gallery(sites));
+await page("account", info("account"));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
@@ -153,9 +154,10 @@ await writeFile(
     : `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`,
 );
 await writeFile(join(out, "catalog.json"), JSON.stringify(sites, null, 2));
+await writeFile(join(out, "account-sites.json"), JSON.stringify(sites.map(({id,name})=>({id,name}))));
 await writeFile(
   join(out, "llms.txt"),
-  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
+  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Member MCP](${ORIGIN}/mcp/): Bearer-authenticated remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Sign in with GitHub to submit for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
 );
 await writeFile(
   join(out, "release.json"),

@@ -2493,3 +2493,222 @@ dd a:hover {
     min-height: 240px;
   }
 }
+.dt-member {
+  color: var(--iris);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 8px 4px;
+}
+#studio {
+  width: min(1100px, 100% - 2 * var(--gutter));
+  margin: clamp(42px, 8vw, 100px) auto;
+  min-height: 58vh;
+  overflow-wrap: anywhere;
+}
+#studio h1 {
+  font-size: clamp(32px, 5vw, 64px);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  margin: 8px 0;
+}
+#studio h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+}
+#studio p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 60ch;
+  margin: 12px 0 20px;
+}
+.dt-intro {
+  max-width: 550px;
+  margin: 10vh auto;
+  text-align: center;
+}
+.dt-head,
+.dt-row,
+.dt-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dt-head {
+  gap: 26px;
+}
+.dt-head > div {
+  flex: 1;
+  min-width: min(290px, 100%);
+}
+.dt-head img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--rim);
+}
+.dt-row {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 18px 0;
+}
+.dt-row a,
+#studio summary,
+#studio p a {
+  color: var(--iris);
+  cursor: pointer;
+}
+.dt-row details[open] {
+  width: 100%;
+}
+#studio summary {
+  padding: 12px 0;
+  font-weight: 550;
+}
+.dt-tabs {
+  border-bottom: 1px solid var(--border-strong);
+  margin: 40px 0 24px;
+  gap: clamp(12px, 3vw, 32px);
+}
+.dt-tabs button {
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-size: clamp(13px, 2vw, 16px);
+  padding: 14px 0;
+  cursor: pointer;
+}
+.dt-tabs [aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--iris);
+}
+#studio small {
+  font:
+    12px "Geist Mono",
+    monospace;
+  color: var(--text-muted);
+}
+#studio form {
+  max-width: 650px;
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0 32px;
+}
+#studio label {
+  display: block;
+  flex: 1 1 220px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+#studio label:has([type="checkbox"]) {
+  flex-basis: 100%;
+  color: var(--text);
+}
+#studio input:not([type="checkbox"]),
+#studio select {
+  display: block;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sunken);
+  color: var(--text);
+  padding: 11px;
+  margin-top: 6px;
+  font: inherit;
+  font-size: 16px;
+}
+#studio form button {
+  min-height: 44px;
+}
+.dt-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  margin: 24px 0;
+}
+.dt-grid article {
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--rim);
+  padding: 18px;
+  border-radius: 16px;
+}
+.dt-grid img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  display: block;
+  border-radius: 9px;
+  margin-bottom: 14px;
+}
+.dt-grid button {
+  display: block;
+  margin-top: 12px;
+}
+.dt-grid a:hover {
+  color: var(--iris);
+}
+#dt-flash {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 14px;
+  z-index: 1000;
+}
+[data-submit-form][hidden],
+[data-login][hidden] {
+  display: none;
+}
+@media (max-width: 1250px) {
+  .nav-links a[href="/about/"] {
+    display: none;
+  }
+}
+@media (max-width: 1140px) {
+  .nav-links a[href="/skill/"] {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .nav-actions .nav-github,
+  .nav-links a[href="/mcp/"] {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .nav-links a[href="/"],
+  .nav-links a[href="/y-combinator/"] {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .nav-cta span,
+  .nav-saved-link span:not(.saved-badge) {
+    display: none;
+  }
+  .nav-actions {
+    gap: 5px;
+  }
+  .dt-tabs small {
+    display: none;
+  }
+}
+.dt-pin {
+  position: absolute;
+  top: 12px;
+  right: 58px;
+  z-index: 5;
+  background: rgba(12,12,16,.86);
+  color: white;
+  border-radius: 20px;
+  font: 500 13px/36px Geist, sans-serif;
+  padding: 0 14px;
+}
+.dt-pin:hover { color: var(--iris); }

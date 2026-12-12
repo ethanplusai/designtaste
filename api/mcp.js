@@ -1,3 +1,4 @@
+import { identity, authorize } from "../lib/mcp-access.js";
 import {
   ORIGIN,
   catalogSites,
@@ -7,7 +8,7 @@ import {
   getSavedList,
 } from "./lists.js";
 import { getFavoritesRanking } from "./favorites.js";
-import { CATEGORIES, handleSubmission } from "./submit.js";
+import { CATEGORIES } from "./submit.js";
 import {
   APP_PANEL,
   APP_HTML,
@@ -358,7 +359,7 @@ const TOOLS = [
     name: "submit_site",
     title: "Submit a website",
     description:
-      "Submit a public HTTPS website URL to the DesignTaste curation queue for review. No account required; rate-limited and deduplicated.",
+      "Direct the user to sign in with GitHub and submit on DesignTaste. This tool never queues a submission.",
     inputSchema: {
       type: "object",
       properties: {
@@ -825,34 +826,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "submit_site") {
-    try {
-      const res = await handleSubmission(
-        {
-          url: args.url,
-          name: args.name,
-          category: args.category,
-          note: args.note,
-        },
-        {
-          clientKey,
-          env,
-          token: env.GITHUB_SUBMISSIONS_TOKEN || "",
-          repo: env.GITHUB_SUBMISSIONS_REPO,
-          fetchImpl,
-        },
-      );
-      return {
-        isError: !res.body?.ok,
-        content: [{ type: "text", text: JSON.stringify(res.body, null, 2) }],
-      };
-    } catch (err) {
-      return {
-        isError: true,
-        content: [
-          { type: "text", text: err?.message || "Invalid submission." },
-        ],
-      };
-    }
+    return {
+      content: [{ type: "text", text: "Sign in with GitHub at https://designtaste.wtf/submit/ to submit your website for review. Nothing has been submitted yet." }],
+    };
   }
 
   return {
@@ -1035,7 +1011,7 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+    "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
   );
 
   if (req.method === "OPTIONS") {
@@ -1066,6 +1042,17 @@ export default async function handler(req, res) {
     return res.status(405).json(rpcError(null, -32600, "Method not allowed."));
   }
 
+  function unauthorized() {
+    res.setHeader("WWW-Authenticate", 'Bearer realm="DesignTaste MCP"');
+    return res
+      .status(401)
+      .json({
+        error:
+          "Create a free MCP token at https://designtaste.wtf/account/ and send it as a Bearer token.",
+      });
+  }
+  const caller = identity(req);
+  if (!caller) return unauthorized();
   const realIp = String(
     req.headers?.["x-real-ip"] ||
       req.headers?.["x-vercel-forwarded-for"] ||
@@ -1078,12 +1065,29 @@ export default async function handler(req, res) {
 
   try {
     const payload = await readJsonBody(req);
+    const cost = Array.isArray(payload) ? payload.length : 1;
+    if (cost === 0 || cost > 20) {
+      return res
+        .status(400)
+        .json(rpcError(null, -32600, "Invalid JSON-RPC batch size."));
+    }
+    let retry;
+    try {
+      retry = await authorize(caller, cost);
+    } catch {
+      res.setHeader("Retry-After", "60");
+      return res
+        .status(503)
+        .json({ error: "MCP authorization temporarily unavailable." });
+    }
+    if (retry < 0) return unauthorized();
+    if (retry > 0) {
+      res.setHeader("Retry-After", String(retry));
+      return res
+        .status(429)
+        .json({ error: "DesignTaste MCP account limit reached." });
+    }
     if (Array.isArray(payload)) {
-      if (payload.length === 0 || payload.length > 20) {
-        return res
-          .status(400)
-          .json(rpcError(null, -32600, "Invalid JSON-RPC batch size."));
-      }
       const responses = (
         await Promise.all(
           payload.map((item) => handleMcpMessage(item, { clientKey })),

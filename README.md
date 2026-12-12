@@ -6,12 +6,12 @@
 <p align="center"><strong>Your agent designs from real inspiration, not from its own defaults.</strong></p>
 
 <p align="center">
-DesignTaste is two things: the <b>design-taste skill</b>, which makes Claude Code, Codex, Cursor and other agents design the way good designers do, by starting from real websites; and the <b>inspiration library</b> it draws from, 274+ hand-picked sites in an open gallery and MCP server.
+DesignTaste is two things: the <b>design-taste skill</b>, which makes Claude Code, Codex, Cursor and other agents design the way good designers do, by starting from real websites; and the <b>inspiration library</b> it draws from, 274+ hand-picked sites in a public gallery with a members-only MCP server.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="https://designtaste.wtf/mcp/"><img alt="MCP: Streamable HTTP (No Auth)" src="https://img.shields.io/badge/MCP-open%20%C2%B7%20no%20auth-6366f1.svg"></a>
+  <a href="https://designtaste.wtf/mcp/"><img alt="MCP: Streamable HTTP (Free account)" src="https://img.shields.io/badge/MCP-free%20account-6366f1.svg"></a>
   <a href="package.json"><img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-informational.svg"></a>
   <a href="https://github.com/ethanplusai/designtaste/actions/workflows/verify.yml"><img alt="Verify gallery" src="https://github.com/ethanplusai/designtaste/actions/workflows/verify.yml/badge.svg"></a>
   <a href="https://github.com/ethanplusai/designtaste/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ethanplusai/designtaste?style=flat&logo=github&label=stars&color=18181b&cacheSeconds=3600"></a>
@@ -55,7 +55,7 @@ The skill borrows design systems, not content. It never copies a site's logo, co
 
 ### Install
 
-Claude Code installs the skill and connects the DesignTaste MCP in one step:
+Set your [MCP token](#connect-the-mcp) before launching Claude Code, then install the skill and server together:
 
 ```sh
 /plugin marketplace add ethanplusai/designtaste
@@ -68,11 +68,11 @@ Codex, Cursor, Gemini CLI, OpenCode and other agents use the [skills CLI](https:
 npx skills add ethanplusai/designtaste
 ```
 
-For those agents, also [connect the MCP](#connect-the-open-mcp). The style extraction script needs Node and Playwright. Read the skill itself in [skills/design-taste/SKILL.md](skills/design-taste/SKILL.md).
+For those agents, also [connect the MCP](#connect-the-mcp). The style extraction script needs Node and Playwright. Read the skill itself in [skills/design-taste/SKILL.md](skills/design-taste/SKILL.md).
 
 ## The inspiration library
 
-The skill is only as good as its references. DesignTaste is a curated library of 274+ standout websites across 8 categories, picked for their layout, type and restraint. Browse it yourself at **[designtaste.wtf](https://designtaste.wtf)** (free, no account), and your agent reads the same library through an open MCP server, so you both look at the same references.
+The skill is only as good as its references. DesignTaste is a curated library of 274+ standout websites across 8 categories, picked for their layout, type and restraint. Browse it yourself at **[designtaste.wtf](https://designtaste.wtf)** (free, no account), and your agent reads the same library through an authenticated MCP server, so you both look at the same references.
 
 <p align="center">
   <a href="https://designtaste.wtf">
@@ -88,39 +88,15 @@ The MCP works on its own too, without the skill:
 >
 > Inspect Linear and Stripe on DesignTaste with their thumbnails and break down their layout hierarchy before writing CSS.
 
-### Connect the Open MCP
+### Connect the MCP
 
-No account, no API key, and nothing to install locally. Point any MCP client at `https://designtaste.wtf/api/mcp/`.
-
-#### Cursor / Claude Desktop / Windsurf
-
-```json
-{
-  "mcpServers": {
-    "designtaste": {
-      "url": "https://designtaste.wtf/api/mcp/"
-    }
-  }
-}
-```
-
-#### Claude Code CLI
+[Sign in with GitHub](https://designtaste.wtf/account/) and open **MCP access** to create your free DesignTaste token. Save it in your client environment as `DESIGNTASTE_MCP_TOKEN` and restart the client. Use the [client setup guide](https://designtaste.wtf/mcp/) for Cursor or Claude Code. For Codex run
 
 ```sh
-claude mcp add --transport http designtaste https://designtaste.wtf/api/mcp/
+codex mcp add designtaste --url https://designtaste.wtf/api/mcp/ --bearer-token-env-var DESIGNTASTE_MCP_TOKEN
 ```
 
-#### Codex CLI
-
-```sh
-codex mcp add designtaste --url https://designtaste.wtf/api/mcp/
-```
-
-Full setup instructions and live tool docs are also hosted at **[designtaste.wtf/mcp/](https://designtaste.wtf/mcp/)**.
-
-<p align="center">
-  <img src="docs/images/mcp-page.png" alt="The designtaste.wtf/mcp/ page showing the zero-auth Streamable HTTP endpoint and one-click setup snippets for Cursor, Claude Desktop, Windsurf, Claude Code and Codex." width="100%">
-</p>
+Clients must send `Authorization: Bearer <DesignTaste token>` with every POST. Existing anonymous connections need reconfiguration. Clients that only support interactive OAuth cannot connect yet. Keep tokens out of chat, URLs, and source control. One token per account expires after 90 days. Disconnect it from your profile at any time. The account allows 60 messages per UTC minute and 1,000 per UTC day, including each batch member. MCP cannot read private boards or change profile details.
 
 ## Shareable moodboards, no login
 
@@ -150,7 +126,7 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | `list_categories` | Explore all 8 design categories with counts, preview thumbnails, and clickable top visual tags. |
 | `get_saved_list` | Render any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
 | `create_saved_list` | Create a shareable `dt_...` moodboard from valid catalog site IDs and return a clickable `designtaste.wtf/?list=...` URL. |
-| `submit_site` | Submit any public HTTPS website URL directly into the curated review queue. |
+| `submit_site` | Get the GitHub sign-in link for submissions. |
 
 The server also exposes the `ui://designtaste/app.html` MCP App resource, data resources (`designtaste://catalog/summary`, `designtaste://categories`), server icons (`icon-192.png` + `favicon.svg`), and the `apply_saved_list` prompt.
 
@@ -160,7 +136,7 @@ The server also exposes the `ui://designtaste/app.html` MCP App resource, data r
 - **Full-page hover-to-scroll previews.** 238 of 274 entries carry stitched full-page captures that smoothly pan on desktop hover (`Pause scroll` and `prefers-reduced-motion` are honored).
 - **Mobile-first memory discipline.** Responsive `<picture>` serves tiny `640×400` thumbnails on touch devices with 36-card progressive batching so iOS Safari stays fast and crash-free.
 - **Favorite-weighted ranking without vanity metrics.** Hearts sync anonymously to Upstash Redis so standout sites rise naturally under the default `Popular` sort, without ever cluttering cards with counts.
-- **Frictionless submissions.** Drop any public HTTPS URL via the in-app **Submit** modal, `/submit/`, or MCP `submit_site`.
+- **Member submissions.** Sign in with GitHub to submit via the modal or `/submit/`. MCP points to the form.
 
 ## Run locally
 
@@ -201,12 +177,16 @@ Other curator utilities:
 
 ## Self-hosting & environment variables
 
-The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). Deploying on Vercel also enables the four serverless endpoints under `api/` (`mcp.js`, `lists.js`, `favorites.js`, `submit.js`):
+The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). The account API uses the existing KV REST store. Configure the GitHub OAuth callback at `https://designtaste.wtf/api/auth/callback/github`. Keep the following account credentials production-only. Sign-in fails closed on previews.
+
+Guest hearts stay in the browser. Signed-in hearts sync across devices and appear with outside inspiration when you make your profile public. Boards always stay private. Work requires an ownership confirmation and remains public until unpublished, even on private profiles. Public list IDs are separate snapshots. Submissions require GitHub sign-in and editorial review.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `KV_REST_API_URL` & `KV_REST_API_TOKEN` | Optional | Upstash Redis REST credentials (`UPSTASH_REDIS_REST_*` also supported) for persistent `dt_...` shared lists, global `Popular` ranking, and cross-instance rate limits. |
-| `GITHUB_SUBMISSIONS_TOKEN` | Optional | Fine-grained PAT scoped only to `Issues: Read and write` on this repo so `/api/submit/` and MCP `submit_site` open `submission` issues directly (falls back to a one-click pre-filled GitHub issue URL if unset). |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Accounts | GitHub OAuth identity. Access tokens are discarded after reading the profile. |
+| `DT_ACCOUNT_KEY` | Accounts | Stable random encryption key, at least 32 random bytes. Losing or changing it makes existing accounts unreadable. |
+| `KV_REST_API_URL` & `KV_REST_API_TOKEN` | Accounts | Upstash Redis REST credentials (`UPSTASH_REDIS_REST_*` also supported) for persistent `dt_...` shared lists, global `Popular` ranking, and cross-instance rate limits. |
+| `GITHUB_SUBMISSIONS_TOKEN` | Optional | Fine-grained PAT scoped only to `Issues: Read and write` on this repo so `/api/submit/` can open `submission` issues directly (falls back to a one-click pre-filled GitHub issue URL if unset). |
 
 ## Security, credits, and license
 

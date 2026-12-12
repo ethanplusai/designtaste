@@ -5,7 +5,7 @@ For security vulnerabilities or accidentally exposed private information, email 
 ## Architecture & Guardrails
 
 - **Static gallery + minimal serverless endpoints**: All gallery pages, fonts, and screenshots are built statically into `apps/gallery/out` with strict CSP (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`).
-- **Open MCP (`/api/mcp/`)**: Read tools only expose public catalog metadata and public shared list IDs (`dt_...`). Optional image previews are fetched strictly from `https://designtaste.wtf/images/<validated-catalog-id>-thumb.jpg` (no user-controlled URLs).
+- **Member MCP (`/api/mcp/`)**: MCP requires an expiring DesignTaste Bearer token issued after GitHub login. Per-account quotas apply to all messages. Read tools only expose public catalog metadata and public shared list IDs (`dt_...`). Optional image previews are fetched strictly from `https://designtaste.wtf/images/<validated-catalog-id>-thumb.jpg` (no user-controlled URLs).
 - **Shared lists (`/api/lists/`)**: Accepts only validated catalog `site.id`s (1–50 sites), strips HTML/control characters from optional titles, uses random unguessable `dt_...` IDs, and enforces per-IP Redis rate limiting.
 - **Favorites ranking (`/api/favorites/`)**: Uses salted hashed per-visitor sets (`SADD`/`SREM`/`SCARD`) to prevent vote stuffing, enforces per-IP rate limiting, and returns only ordered site IDs (never raw counts).
 - **Submissions (`/api/submit/`)**: Validates public HTTPS URLs only, checks Origin/Referer, enforces persistent per-IP and global Redis quotas, deduplicates strictly by structured URL field, and caps the open curation queue at 50 issues.

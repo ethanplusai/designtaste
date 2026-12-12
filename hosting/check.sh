@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 # Isolated project, no host ports or production state.
+export DT_REVISION=local-test
 export DT_STORE_TOKEN=local-smoke-test-only
 compose() {
   docker compose -p "dtcheck12" -f hosting/compose.yaml -f hosting/smoke.yaml "$@"
@@ -13,6 +14,7 @@ fi
 trap 'compose down -v' EXIT
 compose up -d --build
 
+compose exec -T api node --input-type=module < hosting/readiness.mjs
 compose exec -T api node --input-type=module < hosting/smoke.mjs
 compose stop api
 compose exec -T web sh -ec '

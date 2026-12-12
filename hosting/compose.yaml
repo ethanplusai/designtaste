@@ -5,6 +5,9 @@ services:
       dockerfile: hosting/Dockerfile
       target: web
     restart: unless-stopped
+    environment:
+      DT_HOST: ${DT_HOST:-designtaste.wtf}
+      DT_REVISION: ${DT_REVISION:-local}
     ports: ["80:80", "443:443"]
     volumes: ["tls:/data"]
   api:
@@ -16,6 +19,7 @@ services:
     mem_limit: 512m
     cpus: 1
     environment:
+      DT_REVISION: ${DT_REVISION:-local}
       KV_REST_API_URL: http://bridge:80
       KV_REST_API_TOKEN: ${DT_STORE_TOKEN:?set a private random store token}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}

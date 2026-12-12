@@ -1,7 +1,8 @@
-{$DT_HOST:designtaste.wtf} {
+{$DT_HOST:designtaste.wtf}, http://:8080 {
   root * /srv
   encode zstd gzip
   header {
+    X-Design-Revision "{$DT_REVISION:local}"
     X-Content-Type-Options nosniff
     Referrer-Policy strict-origin-when-cross-origin
     X-Frame-Options DENY

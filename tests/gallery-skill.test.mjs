@@ -72,3 +72,11 @@ test("the style extractor parses and its compare mode reports gaps", () => {
   assert.match(out, /Largest type is 96px, reference 64px/);
   assert.match(out, /Content width 960px, reference 1200px/);
 });
+
+test("gallery selection preserves the host palette on redesigns", () => {
+  const text = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+  assert.match(text, /Change brand colors only with explicit approval/);
+  assert.match(text, /Check computed colors by role on desktop and mobile/);
+  assert.match(text, /new project without a palette/);
+  assert.doesNotMatch(text, /current look is not a source/);
+});

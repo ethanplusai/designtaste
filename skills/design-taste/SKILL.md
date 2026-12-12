@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design. Every font, color, size, theme and layout decision comes from real reference sites, never from the agent's own defaults. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Use the DesignTaste MCP to study how several sites explain products. Recreate their techniques in one original visual, check understanding on desktop and phone, and document the brand in BRAND.md. Match an existing design system for scoped edits.
+description: Inspiration-led design. Preserve existing brand colors. Ground design decisions in the host brand and real visual references. Use whenever you design, redesign or restyle anything visual (a website, landing page, app screen, component, portfolio, email or deck), when the person shares an inspiration link or says "make it look like X", "I like the hero from this" or "in the style of X", when they want it "better" or "impressive", or give you creative control. Use the DesignTaste MCP to study how several sites explain products. Recreate their techniques in one original visual, check understanding on desktop and phone, and document the brand in BRAND.md. Match an existing design system for scoped edits.
 ---
 
 # Design taste
@@ -17,7 +17,7 @@ Pick the job:
 
 ## 1. Find the inspiration, and check in
 
-**Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. Their current look is not a source unless they say they like it.
+**Start from what they gave you:** links, a site they named, a `dt_...` DesignTaste moodboard (`get_saved_list`), or what they said about their current site. For a redesign, run the extractor on their current site too (step 2). Note what must survive (logo, product names, content, features) and what they dislike. An existing site supplies the brand palette by default. A redesign request, a reference choice or a request to go further does not authorize a rebrand. Change brand colors only with explicit approval.
 
 **Find examples for the problem you need to explain.** Use the [DesignTaste MCP](references/designtaste-mcp.md) at `https://designtaste.wtf/api/mcp/`. Use `search_sites` and `find_similar_sites` for the product category, then search across categories for a visual technique such as an annotated cutaway, a change over time or a side-by-side comparison. Inspect actual images with `get_site` and `include_image: true`, then study the relevant sections at readable scale. Read the observation, lesson and caution. A thumb or description is only a lead.
 
@@ -27,7 +27,7 @@ For an open brief, study 4 to 8 sites. Normally synthesize contributions from at
 
 ## 2. Extract the design system
 
-Use the existing brand or one compatible reference as the **system anchor** for typography, color, spacing and component finish. The product determines the composition. Measure the anchor and the relevant part of each contributing reference. Use `--section N` or `--select <css>` for focused studies. Read the real values from the live sites. Distinguish measured values from estimates.
+For an existing brand, use its guidelines, tokens and rendered site as the **system anchor**. Record exact values by role before studying references. Preserve the canvas, surfaces, text, links, primary actions, logo, chart and state colors in the product visual and throughout the page. Keep theme variants separate. Resolve conflicts with the owner. Translate reference techniques into these colors. A gallery choice can guide hierarchy, spacing and composition. For a new project without a palette, use one compatible reference as the system anchor. The product determines the composition. Measure the anchor and the relevant part of each contributing reference. Use `--section N` or `--select <css>` for focused studies. Read the real values from the live sites. Distinguish measured values from estimates.
 
 ```bash
 node <skill-dir>/scripts/extract-style.mjs https://anchor.example --out refs/anchor
@@ -74,7 +74,7 @@ node <skill-dir>/scripts/extract-style.mjs index.html --out refs/build
 node <skill-dir>/scripts/extract-style.mjs --compare refs/anchor/style.json refs/build/style.json
 ```
 
-Use this comparison to catch accidental drift in shared styles. Keep deliberate differences in layout and content. A close token match cannot tell you whether the picture explains the product.
+For redesigns compare against the original site for color. Check computed colors by role on desktop and mobile in both the study and the final page, including the main action and links. Matching a swatch somewhere else is insufficient. Restore unintended changes before writing the brand standard. Flag contrast issues and propose alternatives for approval. Keep deliberate differences in layout and content. A close token match cannot tell you whether the picture explains the product.
 
 ## 4. Make it theirs
 
@@ -124,12 +124,12 @@ When they want one part of a site ("the hero from this", "that pricing table"):
 
 1. Run the extractor on the whole page to find the part's section number, then again with `--section N` (or `--select <css>`). That gives the part's own fonts, scale, colors and a `part.png`.
 2. Rebuild the piece to match: layout, proportions, type, spacing, every state (hover, open, mobile) and its motion. Read its rules and keyframes as in [references/studying-live-sites.md](references/studying-live-sites.md).
-3. Fit it into the host. On an existing site, translate the piece's layout and mechanics into the host's own fonts and colors, unless they asked for the piece's look too. On a new page, the piece's system can become the anchor.
+3. Fit it into the host. On an existing site, translate the piece's layout and mechanics into the host's own fonts and colors, unless they explicitly approved replacing those brand choices. On a new page, the piece's system can become the anchor.
 4. Compare the piece and the original side by side, at desktop and phone widths, until they match.
 
 ## Words the person can use
 
-- **"Make it look like <site>."** That site is the anchor.
+- **"Make it look like <site>."** Use its composition and techniques. Retain an existing brand palette unless a color change is explicitly requested.
 - **"I like the <part> from <site>."** Build that piece.
 - **"Use my list dt_..."** Choose the references from that moodboard.
 - **"Closer."** Another compare pass.

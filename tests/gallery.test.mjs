@@ -97,7 +97,8 @@ test("gallery works without scripts, has heart save buttons, and opens sources s
     assert.equal(saveBtn.closest("a"), null, "save button is not nested inside link");
   }
   assert.equal(doc.querySelectorAll("iframe").length, 0);
-  assert.doesNotMatch(doc.body.textContent, /Sign in|Create a brief/);
+  assert.equal(doc.querySelector(".dt-member").pathname, "/account/");
+  assert.doesNotMatch(doc.body.textContent, /Create a brief/);
   d.window.close();
 });
 

@@ -7,7 +7,7 @@ import {
   getSavedList,
 } from "./lists.js";
 import { getFavoritesRanking } from "./favorites.js";
-import { CATEGORIES, handleSubmission } from "./submit.js";
+import { CATEGORIES } from "./submit.js";
 import {
   APP_PANEL,
   APP_HTML,
@@ -358,7 +358,7 @@ const TOOLS = [
     name: "submit_site",
     title: "Submit a website",
     description:
-      "Submit a public HTTPS website URL to the DesignTaste curation queue for review. No account required; rate-limited and deduplicated.",
+      "Direct the user to sign in with GitHub and submit on DesignTaste. This tool never queues a submission.",
     inputSchema: {
       type: "object",
       properties: {
@@ -825,34 +825,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "submit_site") {
-    try {
-      const res = await handleSubmission(
-        {
-          url: args.url,
-          name: args.name,
-          category: args.category,
-          note: args.note,
-        },
-        {
-          clientKey,
-          env,
-          token: env.GITHUB_SUBMISSIONS_TOKEN || "",
-          repo: env.GITHUB_SUBMISSIONS_REPO,
-          fetchImpl,
-        },
-      );
-      return {
-        isError: !res.body?.ok,
-        content: [{ type: "text", text: JSON.stringify(res.body, null, 2) }],
-      };
-    } catch (err) {
-      return {
-        isError: true,
-        content: [
-          { type: "text", text: err?.message || "Invalid submission." },
-        ],
-      };
-    }
+    return {
+      content: [{ type: "text", text: "Sign in with GitHub at https://designtaste.wtf/submit/ to submit your website for review. Nothing has been submitted yet." }],
+    };
   }
 
   return {

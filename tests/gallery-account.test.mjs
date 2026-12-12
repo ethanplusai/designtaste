@@ -1,0 +1,217 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { info } from "../apps/gallery/render.mjs";
+import {
+  initial,
+  update,
+  visible,
+  origin,
+  digest,
+  seal,
+  open,
+} from "../lib/accounts.js";
+import api from "../api/account.js";
+import callback from "../api/auth/callback/github.js";
+import submit from "../api/submit.js";
+import { handleMcpMessage } from "../api/mcp.js";
+
+const github = {
+  id: 24,
+  name: "Lee",
+  login: "lee",
+  bio: "Studio",
+  email: "ignored@example.org",
+};
+function response() {
+  return {
+    headers: {},
+    setHeader(k, v) {
+      this.headers[k] = v;
+    },
+    status(status) {
+      this.code = status;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+    },
+    redirect(code, url) {
+      this.code = code;
+      this.url = url;
+    },
+  };
+}
+const headers = {
+  origin,
+  host: "designtaste.wtf",
+  "content-type": "application/json",
+};
+test("private means only explicitly published work escapes, boards never do", () => {
+  const a = initial(github);
+  const change = (action, data) =>
+    update(a, { action, id: a.id, version: a.version, ...data });
+  assert.equal(a.public, false);
+  assert.throws(() => visible(a), /private/);
+  change("board", { name: "Client" });
+  change("pin", { key: a.boards[0].key, site: "subframe" });
+  assert.deepEqual(a.likes, []);
+  change("likes", { ids: ["subframe"] });
+  const entry = {
+    name: "Design",
+    url: "https://design.example",
+    note: "Made this",
+  };
+  change("links", entry);
+  assert.throws(() => change("work", entry), /Confirm/);
+  assert.throws(
+    () => change("links", { ...entry, url: "javascript:alert()" }),
+    /HTTPS/,
+  );
+  change("work", { ...entry, confirmed: true });
+  assert.deepEqual(Object.keys(visible(a)), ["work"]);
+  change("profile", {
+    name: "Lee",
+    bio: "New",
+    url: "",
+    location: "",
+    public: true,
+  });
+  assert.equal(visible(a).links.length, 1);
+  assert.equal(visible(a).likes[0], "subframe");
+  assert.equal(visible(a).boards, undefined);
+  assert.equal(a.email, undefined);
+  assert.throws(() => change("board", { id: "25", name: "bad" }), /changed/);
+  assert.throws(() => change("likes", { version: 0, ids: [] }), /changed/);
+  change("remove", { section: "work", key: a.work[0].key });
+  assert.equal(visible(a).work.length, 0);
+});
+test("anonymous and cross-site writes are blocked, including the MCP shortcut", async () => {
+  for (const handler of [api, submit]) {
+    for (const [header, status] of [
+      [headers, 401],
+      [{ ...headers, origin: "https://other.vercel.app" }, 403],
+    ]) {
+      const res = response();
+      await handler(
+        { url: "/", method: "POST", headers: header, body: {} },
+        res,
+      );
+      assert.equal(res.code, status);
+    }
+  }
+  const result = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "submit_site", arguments: { url: "https://example.org" } },
+  });
+  assert.match(result.result.content[0].text, /Nothing has been submitted/);
+});
+test("GitHub state, PKCE, encrypted storage, session and sign out", async (t) => {
+  Object.assign(process.env, {
+    GITHUB_CLIENT_ID: "client",
+    GITHUB_CLIENT_SECRET: "test",
+    KV_REST_API_TOKEN: "test",
+    KV_REST_API_URL: "https://redis.invalid",
+    DT_ACCOUNT_KEY: "x".repeat(32),
+  });
+  const db = new Map();
+  const login = response();
+  await api({ method: "GET", url: "/?login&submit", headers }, login);
+  const params = new URL(login.url).searchParams;
+  const cookie = login.headers["Set-Cookie"].split(";")[0];
+  let exchanged = false;
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (url.startsWith("https://github.com/")) {
+      exchanged = true;
+      assert.equal(
+        digest(opts.body.get("code_verifier")),
+        params.get("code_challenge"),
+      );
+      return Response.json({ access_token: "mock" });
+    }
+    if (url === "https://api.github.com/user") return Response.json(github);
+    assert.equal(url, "https://redis.invalid");
+    const [cmd, k, v, key, old, value] = JSON.parse(opts.body);
+    let result = null;
+    if (cmd === "GET") result = db.get(k) ?? null;
+    if (cmd === "SET" && !(key === "NX" && db.has(k))) {
+      db.set(k, v);
+      result = "OK";
+    }
+    if (cmd === "DEL") result = +db.delete(k);
+    if (cmd === "EVAL" && db.get(key) === old) {
+      db.set(key, value);
+      result = 1;
+    }
+    return Response.json({ result });
+  });
+  const auth = async (state) => {
+    const res = response();
+    await callback(
+      { url: "/?code=abc&state=" + state, headers: { cookie }, method: "GET" },
+      res,
+    );
+    return res;
+  };
+  assert.match((await auth("wrong")).url, /error/);
+  assert.equal(exchanged, false);
+  const result = await auth(params.get("state"));
+  assert.equal(result.url, "/submit/");
+  assert.match(result.headers["Set-Cookie"][1], /HttpOnly/);
+  const h = {
+    ...headers,
+    cookie: result.headers["Set-Cookie"][1].split(";")[0],
+  };
+  const call = async (body) => {
+    const r = response();
+    await api({ headers: h, method: body ? "POST" : "GET", url: "/", body }, r);
+    return r;
+  };
+  assert.equal((await call()).body.name, "Lee");
+  assert.equal(
+    (
+      await call({
+        action: "board",
+        id: "24",
+        version: 0,
+        name: "Private client",
+      })
+    ).body.boards.length,
+    1,
+  );
+  assert.doesNotMatch(JSON.stringify([...db]), /Private client/);
+  assert.throws(() => open("other", seal("mine", "secret")));
+  assert.equal((await call({ action: "logout" })).code, 200);
+  assert.equal((await call()).code, 401);
+});
+test("profile UI escapes text and separates public and private views", async () => {
+  const script = readFileSync(
+    new URL("../apps/gallery/account.js", import.meta.url),
+    "utf8",
+  );
+  for (const owner of [true, false]) {
+    const d = new JSDOM(info("account"), {
+      runScripts: "outside-only",
+      url: origin + "/account/" + (owner ? "" : "?profile=24"),
+    });
+    const doc = d.window.document;
+    if (owner) doc.cookie = "__Host-member=1; Secure; Path=/";
+    const a = initial({ ...github, name: "<img onerror=bad>" });
+    a.public = true;
+    d.window.fetch = async (url) =>
+      Response.json(
+        url.includes("account-sites") ? [] : owner ? a : visible(a),
+      );
+    d.window.eval(script);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(doc.querySelector("#studio h1").textContent, a.name);
+    assert.equal(doc.querySelectorAll("[onerror]").length, 0);
+    assert.equal(Boolean(doc.querySelector('[data-key="boards"]')), owner);
+    assert.equal(Boolean(doc.querySelector('[name="confirmed"]')), owner);
+    assert.equal(doc.querySelector("[data-submit-form]").hidden, !owner);
+    d.window.close();
+  }
+});

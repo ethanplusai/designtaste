@@ -150,7 +150,7 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | `list_categories` | Explore all 8 design categories with counts, preview thumbnails, and clickable top visual tags. |
 | `get_saved_list` | Render any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
 | `create_saved_list` | Create a shareable `dt_...` moodboard from valid catalog site IDs and return a clickable `designtaste.wtf/?list=...` URL. |
-| `submit_site` | Submit any public HTTPS website URL directly into the curated review queue. |
+| `submit_site` | Get the GitHub sign-in link for submissions. |
 
 The server also exposes the `ui://designtaste/app.html` MCP App resource, data resources (`designtaste://catalog/summary`, `designtaste://categories`), server icons (`icon-192.png` + `favicon.svg`), and the `apply_saved_list` prompt.
 
@@ -160,7 +160,7 @@ The server also exposes the `ui://designtaste/app.html` MCP App resource, data r
 - **Full-page hover-to-scroll previews.** 238 of 274 entries carry stitched full-page captures that smoothly pan on desktop hover (`Pause scroll` and `prefers-reduced-motion` are honored).
 - **Mobile-first memory discipline.** Responsive `<picture>` serves tiny `640×400` thumbnails on touch devices with 36-card progressive batching so iOS Safari stays fast and crash-free.
 - **Favorite-weighted ranking without vanity metrics.** Hearts sync anonymously to Upstash Redis so standout sites rise naturally under the default `Popular` sort, without ever cluttering cards with counts.
-- **Frictionless submissions.** Drop any public HTTPS URL via the in-app **Submit** modal, `/submit/`, or MCP `submit_site`.
+- **Member submissions.** Sign in with GitHub to submit via the modal or `/submit/`. MCP points to the form.
 
 ## Run locally
 
@@ -201,12 +201,16 @@ Other curator utilities:
 
 ## Self-hosting & environment variables
 
-The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). Deploying on Vercel also enables the four serverless endpoints under `api/` (`mcp.js`, `lists.js`, `favorites.js`, `submit.js`):
+The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). The account API uses the existing KV REST store. Configure the GitHub OAuth callback at `https://designtaste.wtf/api/auth/callback/github`. Keep the following account credentials production-only. Sign-in fails closed on previews.
+
+Guest hearts stay in the browser. Signed-in hearts sync across devices and appear with outside inspiration when you make your profile public. Boards always stay private. Work requires an ownership confirmation and remains public until unpublished, even on private profiles. Public list IDs are separate snapshots. Submissions require GitHub sign-in and editorial review.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `KV_REST_API_URL` & `KV_REST_API_TOKEN` | Optional | Upstash Redis REST credentials (`UPSTASH_REDIS_REST_*` also supported) for persistent `dt_...` shared lists, global `Popular` ranking, and cross-instance rate limits. |
-| `GITHUB_SUBMISSIONS_TOKEN` | Optional | Fine-grained PAT scoped only to `Issues: Read and write` on this repo so `/api/submit/` and MCP `submit_site` open `submission` issues directly (falls back to a one-click pre-filled GitHub issue URL if unset). |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Accounts | GitHub OAuth identity. Access tokens are discarded after reading the profile. |
+| `DT_ACCOUNT_KEY` | Accounts | Stable random encryption key, at least 32 random bytes. Losing or changing it makes existing accounts unreadable. |
+| `KV_REST_API_URL` & `KV_REST_API_TOKEN` | Accounts | Upstash Redis REST credentials (`UPSTASH_REDIS_REST_*` also supported) for persistent `dt_...` shared lists, global `Popular` ranking, and cross-instance rate limits. |
+| `GITHUB_SUBMISSIONS_TOKEN` | Optional | Fine-grained PAT scoped only to `Issues: Read and write` on this repo so `/api/submit/` can open `submission` issues directly (falls back to a one-click pre-filled GitHub issue URL if unset). |
 
 ## Security, credits, and license
 

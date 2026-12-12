@@ -143,6 +143,10 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | Tool | What it does |
 | --- | --- |
 | `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
+| `search_fonts` | Browse free typefaces by family or style, compare sample text and sort by likes. |
+| `get_font` | Get a font’s license, family page, preview weight, npm command and CSS import. |
+| `search_palettes` | Find palettes by name, hex or color family and sort by likes. |
+| `get_palette` | Inspect five swatches, contrast ratios, CSS variables and nine soft gradients. |
 | `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
 | `get_site` | Inspect editorial notes, similar references, tags and URL. Pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
 | `find_similar_sites` | Match visually similar websites from a reference site ID (e.g. `linear`) or style tags and category. |
@@ -151,6 +155,17 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | `get_saved_list` | Render any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
 | `create_saved_list` | Create a shareable `dt_...` moodboard from valid catalog site IDs and return a clickable `designtaste.wtf/?list=...` URL. |
 | `submit_site` | Submit any public HTTPS website URL directly into the curated review queue. |
+
+### Fonts and colors
+
+Ask “Find a teal palette, show its soft gradients and give me the CSS for one with a serif heading.”
+
+1. Call `search_palettes` with `{"color":"teal","sort":"popular"}` or use `query` for a name or hex. Color families match the accent, support or midtone. Call `get_palette` with a returned ID, e.g. `{"id":"lagoon"}`. Each contrast ratio describes text on a solid swatch. Check the final placement separately on a gradient.
+2. Call `search_fonts` with `{"category":"serif","limit":4}`. Call `get_font` with `{"id":"instrument-serif"}`. The import covers the displayed Latin weight. Check the included license and required scripts before choosing a font.
+3. Both searches support `offset`, `limit` (up to 24), and `sort` (`curated`, `az`, or `popular` for aggregate likes). Both libraries are read-only over MCP. Shared moodboards accept website IDs only.
+
+MCP Apps can show specimens and gradient choices. Other clients receive structured data and text. Without MCP, use [fonts.json](https://designtaste.wtf/fonts.json) and [colors.json](https://designtaste.wtf/colors.json) for the static catalogs.
+
 
 The server also exposes the `ui://designtaste/app.html` MCP App resource, data resources (`designtaste://catalog/summary`, `designtaste://categories`), server icons (`icon-192.png` + `favicon.svg`), and the `apply_saved_list` prompt.
 

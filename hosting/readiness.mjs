@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 const base = "http://web:8080";
 for (let i = 0; i < 30; i++) {
@@ -19,7 +20,12 @@ for (let i = 0; i < 30; i++) {
         params: {},
       }),
     });
-    assert.ok((await tools.json()).result.tools.length);
+    if (existsSync("./lib/mcp-access.js")) {
+      assert.equal(tools.status, 401);
+      assert.match(tools.headers.get("www-authenticate"), /^Bearer/);
+    } else {
+      assert.ok((await tools.json()).result.tools.length);
+    }
     const store = await fetch(process.env.KV_REST_API_URL + "/pipeline", {
       method: "POST",
       headers: {

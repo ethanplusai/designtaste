@@ -25,7 +25,9 @@ const m = await get("/api/mcp/", {
   method: "tools/list",
   params: {},
 });
-assert.ok((await m.json()).result.tools.length);
+const gated = existsSync("./lib/mcp-access.js");
+if (gated) assert.equal(m.status, 401);
+else assert.ok((await m.json()).result.tools.length);
 assert.equal((await get("/api/curation/")).status, 401);
 assert.equal((await get("/api/mcp-app")).status, 404);
 for (let i = 0; i < 25; i++) {
@@ -74,6 +76,44 @@ if (existsSync("./api/account.js")) {
     origin,
     "content-type": "application/json",
   };
+  if (gated) {
+    const access = (operation) =>
+      fetch(site + "/api/account/", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: "mcp", operation, id: user.id }),
+      });
+    const { token: bearer } = await (await access("connect")).json();
+    assert.ok(bearer);
+    const rpc = (token) =>
+      fetch(site + "/api/mcp/", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer " + token,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/list",
+          params: {},
+        }),
+      });
+    assert.ok((await (await rpc(bearer)).json()).result.tools.length);
+    await redis(
+      "SET",
+      "dt:mcp:quota:54:86400:" + Math.floor(Date.now() / 86400000),
+      "1000",
+      "EX",
+      60,
+    );
+    assert.equal((await rpc(bearer)).status, 429);
+    assert.equal((await access("disconnect")).status, 200);
+    assert.equal((await rpc(bearer)).status, 401);
+    const fresh = await (await access("connect")).json();
+    assert.equal((await rpc(fresh.token)).status, 429);
+    console.log("MCP auth, revocation and account quota passed");
+  }
   const response = await fetch(site + "/api/account/", {
     method: "POST",
     headers,

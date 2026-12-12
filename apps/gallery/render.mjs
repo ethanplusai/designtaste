@@ -573,10 +573,17 @@ export function info(kind) {
   </section>
 
   <section>
+    <h2>Try fonts and colors</h2>
+    <p>Ask your agent to “Show me the Lagoon palette, use its Mist gradient, and pair it with Instrument Serif. Give me the CSS and the font install command.”</p>
+    <p>Explore <a href="/colors/">Colors</a> and <a href="/fonts/">Fonts</a> or read the <a href="/colors.json">palette JSON</a> and <a href="/fonts.json">font JSON</a>. Likes are public totals. Shared lists contain websites only.</p>
     <h2>Available MCP tools (with in-chat UI)</h2>
     <p>In hosts that support <strong>MCP Apps</strong> (Claude Desktop, Claude.ai, Claude Code, ChatGPT, and Cursor), DesignTaste renders an interactive dark-studio website browser right inside your chat — with live category pills, search, hover cards, heart moodboarding, and one-click direction prompts.</p>
     <div class="mcp-tools-grid">
       <div class="mcp-tool-card"><code>browse_gallery</code><p>Open the interactive visual gallery inside chat — search, filter categories, paginate, and heart sites into a moodboard.</p></div>
+      <div class="mcp-tool-card"><code>search_fonts</code><p>Browse free typefaces by family or style, compare sample text and sort by likes.</p></div>
+      <div class="mcp-tool-card"><code>get_font</code><p>Get a font’s license, family page, preview weight, npm command and CSS import.</p></div>
+      <div class="mcp-tool-card"><code>search_palettes</code><p>Find palettes by name, hex or color family and sort by likes.</p></div>
+      <div class="mcp-tool-card"><code>get_palette</code><p>Inspect five swatches, contrast ratios, CSS variables and nine soft gradients.</p></div>
       <div class="mcp-tool-card"><code>search_sites</code><p>Filter all curated websites by keyword, category, visual tag, or popular/curated/newest/A–Z order.</p></div>
       <div class="mcp-tool-card"><code>get_site</code><p>Inspect full editorial notes, similar references, and optionally receive the screenshot thumbnail directly as an image.</p></div>
       <div class="mcp-tool-card"><code>find_similar_sites</code><p>Find websites matching the aesthetic of any reference site ID or set of visual tags.</p></div>

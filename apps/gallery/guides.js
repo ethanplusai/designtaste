@@ -60,3 +60,25 @@ root.addEventListener("click", async (event) => {
     window.prompt("Copy this value", button.dataset.clip);
   }
 });
+const pin = root.querySelector(".study-image i");
+for (const button of root.querySelectorAll("[data-x]")) {
+  const locate = () => {
+    pin.hidden = false;
+    pin.style.left = button.dataset.x;
+    pin.style.top = button.dataset.y;
+  };
+  button.onpointerenter = button.onfocus = button.onclick = locate;
+  button.onpointerleave = button.onblur = () => {
+    pin.hidden = true;
+  };
+}
+const patterns = root.querySelectorAll("[data-pattern]");
+for (const button of patterns)
+  button.onclick = () => {
+    for (const choice of patterns)
+      choice.setAttribute("aria-pressed", String(choice === button));
+    root.querySelector(".study-stage .study-art").style.background =
+      button.dataset.pattern;
+    root.querySelector("[data-gradient]").dataset.clip =
+      "background: " + button.dataset.pattern + ";";
+  };

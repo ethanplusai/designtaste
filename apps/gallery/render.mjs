@@ -1,3 +1,4 @@
+import { studies } from "./color-data.mjs";
 import { CATEGORIES } from "../../scripts/gallery-catalog.mjs";
 
 export const ORIGIN = "https://designtaste.wtf";
@@ -168,7 +169,7 @@ export function shell(content, options) {
   const isGallery = Boolean(options.isGallery);
   return `<!doctype html>
 <html lang="en">
-<head>${head(options)}${options.guide ? '<link rel="stylesheet" href="/guide-fonts.css"><link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
+<head>${head(options)}${options.guide && !options.color ? '<link rel="stylesheet" href="/guide-fonts.css">' : ""}${options.guide ? '<link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
 <body>
 <div class="ambient-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -195,7 +196,8 @@ export function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
-      <a href="/guides/">Type &amp; color</a>
+      <a href="/guides/">Fonts</a>
+      <a href="/colors/">Color</a>
       <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">Open MCP</a>
       <a href="/skill/">Get the skill</a>
@@ -418,6 +420,7 @@ export function ycDirectory(sites) {
 }
 
 export function detail(site, sites) {
+  const study = studies.find(s => s.id === site.id);
   const related = sites
     .filter((x) => x.id !== site.id && x.category === site.category)
     .slice(0, 6);
@@ -457,6 +460,7 @@ export function detail(site, sites) {
       <section class="aside-card">
         <h2>What caught our eye</h2>
         <p>${e(site.observation || site.description)}</p>
+        ${study ? `<a class="text-link" href="${study.path}">Explore the ${e(site.name)} color palette →</a>` : ""}
       </section>
       <section class="aside-card">
         <h2>Details</h2>

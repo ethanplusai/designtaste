@@ -1,6 +1,13 @@
+import { studies } from "../apps/gallery/color-data.mjs";
+import { colorIndex, colorStudy } from "../apps/gallery/colors.mjs";
 import { buildTextures } from "./guide-textures.mjs";
-import {guides} from "../apps/gallery/guide-data.mjs";
-import {guideIndex,guide,buildFonts} from "../apps/gallery/guides.mjs";
+import { guides } from "../apps/gallery/guide-data.mjs";
+import {
+  guideIndex,
+  guide,
+  buildFonts,
+  fontDirectory,
+} from "../apps/gallery/guides.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, rm, cp, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -77,8 +84,10 @@ await buildTextures(out);
 for (const file of ["guides.css", "guides.js"])
   await cp(join(root, file), join(out, file));
 await page("guides", guideIndex());
-for (const entry of guides)
-  await page(entry.path, guide(entry, sites));
+await page("fonts", fontDirectory());
+await page("colors", colorIndex(sites));
+for (const study of studies) await page(study.path, colorStudy(study, sites));
+for (const entry of guides) await page(entry.path, guide(entry, sites));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
@@ -128,7 +137,10 @@ async function processSiteWorker() {
   }
 }
 await Promise.all(
-  Array.from({ length: Math.min(CONCURRENCY, sites.length || 1) }, processSiteWorker),
+  Array.from(
+    { length: Math.min(CONCURRENCY, sites.length || 1) },
+    processSiteWorker,
+  ),
 );
 
 const staticOg = join(root, "og.jpg");
@@ -142,7 +154,10 @@ if (existsSync(staticOg)) {
 }
 const paths = [
   "/guides/",
-  ...guides.map(entry => entry.path),
+  "/fonts/",
+  "/colors/",
+  ...studies.map((s) => s.path),
+  ...guides.map((entry) => entry.path),
   "/",
   "/about/",
   "/submit/",

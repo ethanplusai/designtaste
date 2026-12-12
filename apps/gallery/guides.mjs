@@ -65,21 +65,14 @@ function tiles(group) {
   let position = 0;
   return guides
     .flatMap((g) => {
-      const sets = g.palette
-        ? [[]]
-        : g.pair
-          ? g.choices.map(([a, b]) => [a, b])
-          : [g.choices.map(([a]) => a)];
+      if (g.palette) return [];
+      const sets = g.pair
+        ? g.choices.map(([a, b]) => [a, b])
+        : [g.choices.map(([a]) => a)];
       return sets.map((names, j) => {
         const slot = position++;
         if (kind(g) !== group) return "";
-        const swatches = g.palette
-          ? palettes[0]
-              .slice(1, 5)
-              .map((c) => `<span style="background:${c}"></span>`)
-              .join("")
-          : "";
-        return `<a href="${g.path}${g.pair ? "#pair-" + (j + 1) : ""}">${g.palette ? `<div class="gd-tile">${swatches}</div>` : poster(names, slot)}
+        return `<a href="${g.path}${g.pair ? "#pair-" + (j + 1) : ""}">${poster(names, slot)}
  <div class="gd-caption">${g.pair ? names.join(" + ") : g.name}<span aria-hidden="true">↗</span></div></a>`;
       });
     })
@@ -88,23 +81,25 @@ function tiles(group) {
 const wrap = (body, path, heading, description) =>
   shell(`<div class="gd">${body}</div>`, {
     guide: true,
+    color: path.startsWith("/palettes/"),
     path,
     title: heading + " — DesignTaste",
     description,
   });
 export function guideIndex() {
   const intro =
-    "Try free typefaces, compare heading and body combinations, and copy color palettes for your next project.";
+    "Find free alternatives to familiar typefaces and compare heading and body fonts side by side.";
   return wrap(
-    `<div class="gd-label">DesignTaste / Reference library</div><h1>Type &amp; color</h1><p class="gd-intro">${intro}</p>
- ${["Free alternatives", "Font pairings", "Palettes"]
+    `<div class="gd-label">DesignTaste / Reference library</div><h1>Fonts</h1><p class="gd-intro">${intro}</p>
+ <div class="gd-tabs"><a href="/fonts/">Try all ${faces.length + 1} fonts ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
+ ${["Free alternatives", "Font pairings"]
    .map(
      (group) =>
-       `<section><h2>${group}</h2><div class="gd-grid">${tiles(group)}</div></section>`,
+       `<section id="${group === "Font pairings" ? "pairings" : "alternatives"}"><h2>${group}</h2><div class="gd-grid">${tiles(group)}</div></section>`,
    )
    .join("")}`,
     "/guides/",
-    "Type & color guides",
+    "Font alternatives and pairings",
     intro,
   );
 }
@@ -186,15 +181,38 @@ export function guide(g, sites) {
   const ref = sites.find((s) => s.id === g.site);
   const tools = `<form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="${e(g.sample)}"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label>${g.name === "MonoLisa" ? '<label><input type="checkbox" checked> Ligatures</label>' : ""}<button type="reset">Reset</button></form>`;
   return wrap(
-    `<a class="gd-label" href="/guides/">← Type &amp; color</a>
+    `<a class="gd-label" href="${g.palette ? "/colors/" : "/guides/"}">← ${g.palette ? "Color" : "Fonts"}</a>
  <h1>${title(g)}</h1><p class="gd-intro">${g.intro}</p>
  ${g.palette ? "" : tools}
  ${g.palette ? palettes.map(paletteRow).join("") : g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}
  <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Posters use regular and bold Latin type. The body samples and CSS use regular weight. For the CSS imports, install the linked Fontsource packages in your project."}</p>
  <aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)} ↗</a></h2><p>${e(ref.observation)}</p></aside>
- <a class="gd-all" href="/guides/">Browse all type &amp; color guides →</a><div role="status" class="gd-status"></div>`,
+ <a class="gd-all" href="${g.palette ? "/colors/" : "/guides/"}">Browse all ${g.palette ? "palettes" : "font guides"} →</a><div role="status" class="gd-status"></div>`,
     g.path,
     title(g),
     g.intro,
+  );
+}
+export function fontDirectory() {
+  const all = [...faces, "Geist"].sort();
+  const intro =
+    "Type once to compare all " +
+    all.length +
+    " families. Select a face to see it in a pairing or find similar fonts.";
+  return wrap(
+    `<a class="gd-label" href="/guides/">← Font guides</a><h1>All fonts</h1><p class="gd-intro">${intro}</p>
+ <form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="Try your own text"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label><button type="reset">Reset</button></form>
+ <div class="gd-type-list">${all
+   .map((face) => {
+     const g = guides.find((g) =>
+       g.choices?.some(([a, b]) => [a, b].includes(face)),
+     );
+     const index = g.choices.findIndex(([a, b]) => [a, b].includes(face));
+     return `<a href="${g.path}#pair-${index + 1}"><small>${face} ↗</small><span class="gd-sample" data-face="${face}" style="font-family:'${face}'">${face}</span></a>`;
+   })
+   .join("")}</div>`,
+    "/fonts/",
+    "Free font directory",
+    intro,
   );
 }

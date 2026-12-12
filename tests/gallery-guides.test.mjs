@@ -1,3 +1,4 @@
+import { typefaces } from "../apps/gallery/typefaces.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { ORIGIN, gallery } from "../apps/gallery/render.mjs";
 import { studies } from "../apps/gallery/color-data.mjs";
 import { colorIndex, colorStudy } from "../apps/gallery/colors.mjs";
 
-import { fontDirectory, faces } from "../apps/gallery/guides.mjs";
+import { fontDirectory } from "../apps/gallery/guides.mjs";
 
 const sites = JSON.parse(readFileSync("apps/gallery/sites.json", "utf8"));
 test("BrandSweets migration is finite and maps to canonical, linked guides", () => {
@@ -27,9 +28,9 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
   );
   const index = new JSDOM(guideIndex()).window.document;
   const home = new JSDOM(gallery(sites)).window.document;
-  assert.ok(home.querySelector('footer a[href="/guides/"]'));
+  assert.ok(home.querySelector('footer a[href="/fonts/"]'));
   assert.equal(
-    home.querySelector('header a[href="/guides/"]').textContent,
+    home.querySelector('header a[href="/fonts/"]').textContent,
     "Fonts",
   );
   assert.equal(home.querySelector('script[src="/guides.js"]'), null);
@@ -84,11 +85,14 @@ test("font and color directories have separate main menu links", () => {
   const fonts = new JSDOM(guideIndex()).window.document;
   assert.equal(fonts.querySelector('main a[href^="/palettes/"]'), null);
   assert.ok(fonts.querySelector('main a[href="/fonts/"]'));
-  const tester = new JSDOM(fontDirectory()).window.document;
-  assert.equal(
-    tester.querySelectorAll("main [data-face]").length,
-    faces.length + 1,
-  );
+  const tester = new JSDOM(fontDirectory(sites)).window.document;
+  assert.equal(tester.querySelectorAll(".type-card").length, typefaces.length);
+  for (const face of typefaces) {
+    const entry = tester.querySelector('[data-palette="' + face.id + '"]');
+    assert.ok(entry.querySelector("[data-like-count]"));
+    for (const id of face.sites)
+      assert.ok(entry.querySelector('a[href="/sites/' + id + '/"]'));
+  }
 });
 import {
   getFavoritesRanking,
@@ -193,4 +197,22 @@ test("preview palette writes and reads share a separate key", async () => {
   assert.equal(calls[0][0], "EVAL");
   assert.equal(calls[0][4], calls[1][1]);
   assert.match(calls[1][1], /preview-palettes/);
+});
+
+test("font likes and counts are independent of sites and palettes", async () => {
+  resetFavoritesState();
+  const result = await recordFavoriteToggle(
+    { kind: "font", id: "sohne", action: "add" },
+    { env: {} },
+  );
+  assert.deepEqual(result.body.counts, { sohne: 1 });
+  assert.deepEqual(
+    (await getFavoritesRanking({ font: true, env: {} })).body.counts,
+    { sohne: 1 },
+  );
+  assert.deepEqual((await getFavoritesRanking({ env: {} })).body.counts, {});
+  assert.deepEqual(
+    (await getFavoritesRanking({ env: {}, palette: true })).body.counts,
+    {},
+  );
 });

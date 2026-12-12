@@ -106,7 +106,7 @@ export function card(site, index = 0) {
       <span class="preview-visit" aria-hidden="true">Visit ${arrowUpRight}</span>
       <span class="scroll-progress" aria-hidden="true"></span>
     </a>
-    <button class="save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false" aria-label="Save ${e(site.name)}" title="Save to favorites">${heartIcon}</button>
+    <button class="save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false" aria-label="Save ${e(site.name)}" title="Save to favorites">${heartIcon}<span data-site-count>–</span></button>
   </div>
   <div class="card-caption">
     <div class="card-meta">
@@ -178,7 +178,7 @@ export function shell(content, options) {
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/" ${options.path === "/" ? 'aria-current="page"' : ""}>Explore</a>
       <a href="/colors/" ${options.color ? 'aria-current="page"' : ""}>Colors</a>
-      <a href="/guides/" ${options.guide && !options.color ? 'aria-current="page"' : ""}>Fonts</a>
+      <a href="/fonts/" ${options.guide && !options.color ? 'aria-current="page"' : ""}>Fonts</a>
       <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
       <a href="/?saved=1" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/mcp/" ${options.path === "/mcp/" ? 'aria-current="page"' : ""}>MCP</a>
@@ -197,7 +197,7 @@ export function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
-      <a href="/guides/">Fonts</a>
+      <a href="/fonts/">Fonts</a>
       <a href="/colors/">Colors</a>
       <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">Open MCP</a>
@@ -436,7 +436,7 @@ export function detail(site, sites) {
         <p class="lede">${e(site.description)}</p>
       </div>
       <div class="detail-actions">
-        <button class="btn btn-ghost detail-save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false">${heartIcon}<span data-save-label>Save</span></button>
+        <button class="btn btn-ghost detail-save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false">${heartIcon}<span data-save-label>Save</span><span data-site-count>–</span></button>
         <button class="btn btn-ghost detail-share-btn" type="button" data-share-site data-site-id="${e(site.id)}" data-site-name="${e(site.name)}" data-site-url="${e(site.url)}" data-site-category="${e(site.category)}" data-site-image="/${e(site.image)}" data-site-note="${e(site.observation || site.description)}">${shareIcon}<span>Share card</span></button>
         <a class="btn btn-primary" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener">Visit website ${arrowUpRight}<span class="sr-only"> (opens in a new tab)</span></a>
       </div>

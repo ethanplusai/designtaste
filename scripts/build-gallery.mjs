@@ -84,7 +84,8 @@ await buildTextures(out);
 for (const file of ["guides.css", "guides.js"])
   await cp(join(root, file), join(out, file));
 await page("guides", guideIndex());
-await page("fonts", fontDirectory());
+await cp(join(root,"type"),join(out,"type"),{recursive:true});
+await page("fonts", fontDirectory(sites));
 await page("colors", colorIndex());
 for (const study of studies) await page(study.path, colorStudy(study));
 for (const entry of guides) await page(entry.path, guide(entry, sites));

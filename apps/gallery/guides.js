@@ -72,7 +72,9 @@ for (const button of patterns)
   };
 const hearts = [...root.querySelectorAll("[data-palette-like]")];
 if (hearts.length) {
-  const key = "dt.liked-palettes.v1";
+  const fonts = !!root.querySelector("[data-type-library]");
+  const kind = fonts ? "font" : "palette";
+  const key = fonts ? "dt.liked-fonts.v1" : "dt.liked-palettes.v1";
   const grid = root.querySelector("[data-palette-grid]");
   const cards = grid ? [...grid.children] : [];
   const filters = root.querySelectorAll("[data-view]");
@@ -97,7 +99,7 @@ if (hearts.length) {
     } catch {}
     return false;
   }
-  const search = root.querySelector(".palette-find input");
+  const search = root.querySelector(".palette-find input,.type-find");
   const family = root.querySelector(".palette-find select");
   function filterCards(onlyLiked) {
     const query = search.value.trim().toLowerCase();
@@ -106,22 +108,29 @@ if (hearts.length) {
       card.hidden =
         (onlyLiked && !liked.has(card.dataset.palette)) ||
         !card.dataset.search.includes(query) ||
-        (family.value !== "" &&
+        (family &&
+          family.value !== "" &&
           !card.dataset.colors.split(" ").includes(family.value));
       if (!card.hidden) total++;
     }
-    root.querySelector(".palette-find span").textContent =
-      total + " palette" + (total === 1 ? "" : "s");
+    if (!fonts)
+      root.querySelector(".palette-find span").textContent =
+        total + " palette" + (total === 1 ? "" : "s");
     const empty = root.querySelector("[data-no-likes]");
     empty.hidden = total > 0;
-    empty.textContent =
-      onlyLiked && !liked.size
+    empty.textContent = fonts
+      ? onlyLiked && !liked.size
+        ? "Tap a heart to keep a font here."
+        : "No matching fonts."
+      : onlyLiked && !liked.size
         ? "Tap the heart on a palette to keep it here on this browser."
         : "No matching palettes. Try another name, hex or color.";
   }
-  if (grid)
-    search.oninput = family.onchange = () =>
+  if (grid) {
+    search.oninput = () =>
       filterCards(new URLSearchParams(location.search).get("liked") === "1");
+    if (family) family.onchange = search.oninput;
+  }
   function render() {
     const onlyLiked = new URLSearchParams(location.search).get("liked") === "1";
     for (const btn of hearts) {
@@ -176,7 +185,7 @@ if (hearts.length) {
     render();
     const started = revision;
     if (!fresh)
-      fetch("/api/favorites/?kind=palette")
+      fetch("/api/favorites/?kind=" + kind)
         .then((res) => res.json())
         .then((data) => {
           if (started === revision && Array.isArray(data.ranking)) {
@@ -202,7 +211,7 @@ if (hearts.length) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              kind: "palette",
+              kind,
               id,
               action: add ? "add" : "remove",
             }),

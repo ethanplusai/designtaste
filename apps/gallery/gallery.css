@@ -1074,17 +1074,23 @@ textarea:focus-visible {
   transform: translateY(0);
 }
 
-/* ---------- Obvious Circular Heart Save Button ---------- */
+[data-site-count] {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
 .save-btn {
   position: absolute;
   top: 11px;
   right: 11px;
   z-index: 5;
-  width: 36px;
+  width: auto;
+  padding: 0 11px;
+  gap: 6px;
   height: 36px;
   border-radius: 999px;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
   color: rgba(255, 255, 255, 0.9);
   background: rgba(12, 12, 16, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1582,6 +1588,8 @@ textarea:focus-visible {
 
 .detail-actions {
   display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
@@ -2200,7 +2208,6 @@ dd a:hover {
     display: none;
   }
   .save-btn {
-    width: 40px;
     height: 40px;
   }
 }

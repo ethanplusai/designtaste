@@ -1,9 +1,10 @@
+import { typefaces } from "./typefaces.mjs";
 import { studies } from "./color-data.mjs";
 import { paletteHeart } from "./colors.mjs";
 const palettes = studies.filter((s) =>
   ["gallery", "slate-workspace", "ink-paper"].includes(s.id),
 );
-import { shell, slug, escapeHTML as e } from "./render.mjs";
+import { heartIcon, shell, slug, escapeHTML as e } from "./render.mjs";
 import { guides } from "./guide-data.mjs";
 
 const heavy = new Set([
@@ -95,8 +96,8 @@ export function guideIndex() {
   const intro =
     "Find free alternatives to familiar typefaces and compare heading and body fonts side by side.";
   return wrap(
-    `<div class="gd-label">DesignTaste / Reference library</div><h1>Fonts</h1><p class="gd-intro">${intro}</p>
- <div class="gd-tabs"><a href="/fonts/">Try all ${faces.length + 1} fonts ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
+    `<div class="gd-label">DesignTaste / Reference library</div><h1>Font guides</h1><p class="gd-intro">${intro}</p>
+ <div class="gd-tabs"><a href="/fonts/">Fonts in the gallery ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
  ${["Free alternatives", "Font pairings"]
    .map(
      (group) =>
@@ -200,26 +201,28 @@ export function guide(g, sites) {
     g.intro,
   );
 }
-export function fontDirectory() {
-  const all = [...faces, "Geist"].sort();
+export function fontDirectory(sites) {
   const intro =
-    "Type once to compare all " +
-    all.length +
-    " families. Select a face to see it in a pairing or find similar fonts.";
+    "Explore the typefaces behind the sites in our gallery.";
+  const items = typefaces
+    .map((face) => {
+      const examples = face.sites.map((id) => sites.find((s) => s.id === id));
+      const site = examples[0];
+      const label = e(face.name);
+      return `<div class="palette-card type-card" data-palette="${face.id}" data-search="${e([face.name, ...examples.map((s) => s.name)].join(" ").toLowerCase())}">
+ <a class="type-shot" href="/sites/${site.id}/"><img src="/type/${site.id}.jpg" width="800" height="400" loading="lazy" alt="${label} in a heading on ${e(site.name)}"></a>
+ <div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
+ <div class="type-sources"><div>Seen on ${examples.map((s) => `<a href="/sites/${s.id}/">${e(s.name)}</a>`).join(", ")}</div>
+ <a href="${e(face.url || site.url)}" target="_blank" rel="noopener noreferrer">${face.url ? "View font" : "Visit site"} ↗</a></div></div>`;
+    })
+    .join("");
   return wrap(
-    `<a class="gd-label" href="/guides/">← Font guides</a><h1>All fonts</h1><p class="gd-intro">${intro}</p>
- <form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="Try your own text"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label><button type="reset">Reset</button></form>
- <div class="gd-type-list">${all
-   .map((face) => {
-     const g = guides.find((g) =>
-       g.choices?.some(([a, b]) => [a, b].includes(face)),
-     );
-     const index = g.choices.findIndex(([a, b]) => [a, b].includes(face));
-     return `<a href="${g.path}#pair-${index + 1}"><small>${face} ↗</small><span class="gd-sample" data-face="${face}" style="font-family:'${face}'">${face}</span></a>`;
-   })
-   .join("")}</div>`,
+    `<div data-type-library><div class="gd-label">DesignTaste / Reference library</div><h1>Fonts</h1><p class="gd-intro">${intro}</p>
+ <div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><input type="search" class="type-find" aria-label="Search fonts and sites" placeholder="Search fonts and sites"></div>
+ <div class="gd-grid" data-palette-grid>${items}</div><p data-no-likes hidden></p><div role="status" class="gd-status"></div>
+ <aside><small>Heading captures and rendered fonts checked December 12, 2026. Website designs and typefaces belong to their respective owners.</small><div><a class="gd-all" href="/guides/">Browse free alternatives and pairings →</a></div></aside></div>`,
     "/fonts/",
-    "Free font directory",
+    "Fonts in use",
     intro,
   );
 }

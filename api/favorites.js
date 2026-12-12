@@ -1,3 +1,4 @@
+import { typefaces } from "../apps/gallery/typefaces.mjs";
 import { studies } from "../apps/gallery/color-data.mjs";
 import { createHmac } from "node:crypto";
 import sites from "../apps/gallery/sites.json" with { type: "json" };
@@ -11,15 +12,20 @@ const KNOWN_SITE_IDS = new Set(sites.map((s) => s.id));
 
 const paletteIds = new Set(studies.map((s) => s.id));
 const paletteVoters = new Map();
-function paletteKey(env) {
-  return env.VERCEL_ENV === "preview"
-    ? "designtaste:{preview-palettes}"
-    : "designtaste:{palettes}";
+const fontIds = new Set(typefaces.map((f) => f.id));
+const fontVoters = new Map();
+function collectionKey(env, font) {
+  return (
+    "designtaste:{" +
+    (env.VERCEL_ENV === "preview" ? "preview-" : "") +
+    (font ? "fonts" : "palettes") +
+    "}"
+  );
 }
 
 // A vote and its ranking change must be atomic across concurrent visitors.
-// Read aggregate scores with the ordered palette IDs. Use the same slot for both keys.
-const paletteVote = `
+// Read aggregate scores with the ordered IDs. Use the same slot for both keys.
+const collectionVote = `
   redis.call(ARGV[1], KEYS[1], ARGV[2])
   local count = redis.call('SCARD', KEYS[1])
   if count == 0 then
@@ -36,6 +42,7 @@ const rateBuckets = new Map();
 export function resetFavoritesState() {
   memoryVoters.clear();
   paletteVoters.clear();
+  fontVoters.clear();
   rateBuckets.clear();
 }
 
@@ -126,14 +133,13 @@ function memoryRanking(voters) {
     .map(([id]) => id);
 }
 
-function paletteRanking(rows) {
+function scoredRanking(rows, allowed) {
   const ranking = [],
     counts = {};
   for (let i = 0; i < rows.length; i += 2) {
     const id = rows[i],
       count = Number(rows[i + 1]);
-    if (!paletteIds.has(id) || !Number.isSafeInteger(count) || count < 1)
-      continue;
+    if (!allowed.has(id) || !Number.isSafeInteger(count) || count < 1) continue;
     ranking.push(id);
     counts[id] = count;
   }
@@ -142,23 +148,20 @@ function paletteRanking(rows) {
 
 function localRanking(voters) {
   const ranking = memoryRanking(voters);
-  if (voters === paletteVoters)
-    return {
-      ranking,
-      counts: Object.fromEntries(
-        ranking.map((id) => [id, voters.get(id).size]),
-      ),
-    };
-  return { ranking };
+  return {
+    ranking,
+    counts: Object.fromEntries(ranking.map((id) => [id, voters.get(id).size])),
+  };
 }
 
 export async function getFavoritesRanking({
   palette = false,
+  font = false,
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
   const redis = getRedisConfig(env);
-  const voters = palette ? paletteVoters : memoryVoters;
+  const voters = font ? fontVoters : palette ? paletteVoters : memoryVoters;
   if (!redis) {
     return {
       status: 200,
@@ -166,15 +169,15 @@ export async function getFavoritesRanking({
     };
   }
   try {
-    // Only return ordered site IDs with at least 1 favorite — never expose raw counts.
+    // Public totals only. Never return voter sets or hashes.
     const [ranking] = await redisPipeline(
       [
         [
           "ZREVRANGEBYSCORE",
-          palette ? paletteKey(env) : FAVORITES_ZSET,
+          palette || font ? collectionKey(env, font) : FAVORITES_ZSET,
           "+inf",
           "1",
-          ...(palette ? ["WITHSCORES"] : []),
+          "WITHSCORES",
           "LIMIT",
           "0",
           "500",
@@ -184,20 +187,13 @@ export async function getFavoritesRanking({
       fetchImpl,
     );
     if (!Array.isArray(ranking)) throw new Error("Invalid ranking");
-    const result = palette
-      ? paletteRanking(ranking)
-      : {
-          ranking: ranking.filter(
-            (id) => typeof id === "string" && SITE_ID_RE.test(id),
-          ),
-        };
+    const result = scoredRanking(
+      ranking,
+      font ? fontIds : palette ? paletteIds : KNOWN_SITE_IDS,
+    );
     return { status: 200, body: { ok: true, ...result, persistent: true } };
   } catch {
-    if (palette) return { status: 503, body: { ok: false } };
-    return {
-      status: 200,
-      body: { ok: true, ...localRanking(voters), persistent: false },
-    };
+    return { status: 503, body: { ok: false } };
   }
 }
 
@@ -219,10 +215,11 @@ export async function recordFavoriteToggle(
 
   const id = String(body.id || "").trim();
   const action = String(body.action || "").trim();
+  const font = body.kind === "font";
   const palette = body.kind === "palette";
   if (
     !SITE_ID_RE.test(id) ||
-    !(palette ? paletteIds : KNOWN_SITE_IDS).has(id)
+    !(font ? fontIds : palette ? paletteIds : KNOWN_SITE_IDS).has(id)
   ) {
     return {
       status: 400,
@@ -256,7 +253,7 @@ export async function recordFavoriteToggle(
   const redis = getRedisConfig(env);
 
   if (!redis) {
-    const voters = palette ? paletteVoters : memoryVoters;
+    const voters = font ? fontVoters : palette ? paletteVoters : memoryVoters;
     let set = voters.get(id);
     if (!set) {
       set = new Set();
@@ -270,19 +267,19 @@ export async function recordFavoriteToggle(
       body: {
         ok: true,
         persistent: false,
-        ...(palette ? localRanking(voters) : {}),
+        ...(palette || font ? localRanking(voters) : { count: set.size }),
       },
     };
   }
 
   try {
-    if (palette) {
-      const key = paletteKey(env);
+    if (palette || font) {
+      const key = collectionKey(env, font);
       const [ranking] = await redisPipeline(
         [
           [
             "EVAL",
-            paletteVote,
+            collectionVote,
             2,
             key + ":voters:" + id,
             key,
@@ -300,7 +297,7 @@ export async function recordFavoriteToggle(
         body: {
           ok: true,
           persistent: true,
-          ...paletteRanking(ranking),
+          ...scoredRanking(ranking, font ? fontIds : paletteIds),
         },
       };
     }
@@ -320,7 +317,7 @@ export async function recordFavoriteToggle(
         ? ["ZADD", FAVORITES_ZSET, String(count), id]
         : ["ZREM", FAVORITES_ZSET, id];
     await redisPipeline([syncCmd], redis, fetchImpl);
-    return { status: 200, body: { ok: true, persistent: true } };
+    return { status: 200, body: { ok: true, persistent: true, count } };
   } catch {
     return {
       status: 503,
@@ -351,10 +348,13 @@ export default async function handler(req, res) {
       "Cache-Control",
       "public, s-maxage=15, stale-while-revalidate=60",
     );
-    const palette =
-      new URL(req.url || "/", "http://localhost").searchParams.get("kind") ===
-      "palette";
-    const result = await getFavoritesRanking({ palette });
+    const kind = new URL(req.url || "/", "http://localhost").searchParams.get(
+      "kind",
+    );
+    const result = await getFavoritesRanking({
+      palette: kind === "palette",
+      font: kind === "font",
+    });
     if (result.status !== 200) res.setHeader("Cache-Control", "no-store");
     return res.status(result.status).json(result.body);
   }

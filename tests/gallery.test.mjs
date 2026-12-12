@@ -479,7 +479,7 @@ test("capture helper blocks localhost, direct IPs, and private network targets",
   await assert.rejects(() => assertPublicTargetUrl("file:///etc/passwd"));
 });
 
-test("favorites API deduplicates per visitor, ranks most-favorited first, and never leaks counts", async () => {
+test("favorites API deduplicates per visitor, ranks most-favorited first, and returns public totals", async () => {
   resetFavoritesState();
   // Invalid inputs rejected
   assert.equal((await recordFavoriteToggle({ id: "../evil", action: "add" })).status, 400);
@@ -505,7 +505,7 @@ test("favorites API deduplicates per visitor, ranks most-favorited first, and ne
   const res = await getFavoritesRanking({ env: {} });
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.ranking, ["anywr", "linear"]);
-  assert.equal("counts" in res.body, false, "raw favorite counts are never exposed");
+  assert.deepEqual(res.body.counts,{linear:1,anywr:2});
 
   // Removing a favorite updates ranking cleanly
   await recordFavoriteToggle(
@@ -545,7 +545,7 @@ test("favorites API deduplicates per visitor, ranks most-favorited first, and ne
   assert.deepEqual(calls[1].cmds[0], ["ZADD", "designtaste:favorites", "3", "cursor"]);
 });
 
-test("gallery defaults to favorite-weighted popular order without showing favorite counts", async () => {
+test("gallery defaults to favorite-weighted popular order and displays favorite counts", async () => {
   const lastId = sites[sites.length - 1].id;
   const secondLastId = sites[sites.length - 2].id;
   const posted = [];
@@ -558,7 +558,7 @@ test("gallery defaults to favorite-weighted popular order without showing favori
     }
     return {
       ok: true,
-      json: async () => ({ ok: true, ranking: [lastId, secondLastId] }),
+      json: async () => ({ ok: true, ranking: [lastId, secondLastId],counts:{[lastId]:7,[secondLastId]:2} }),
     };
   };
   d.window.eval(script);
@@ -570,10 +570,8 @@ test("gallery defaults to favorite-weighted popular order without showing favori
   const orderedIds = [...doc.querySelectorAll(".site-card")].map((c) => c.dataset.id);
   assert.equal(orderedIds[0], lastId);
   assert.equal(orderedIds[1], secondLastId);
-  // Favorite counts are never displayed on cards
-  for (const btn of doc.querySelectorAll(".save-btn")) {
-    assert.equal(btn.textContent.trim(), "");
-  }
+  assert.equal(doc.querySelector(`.site-card[data-id="${lastId}"] [data-site-count]`).textContent,"7");
+  assert.equal(doc.querySelector(`.site-card[data-id="${secondLastId}"] [data-site-count]`).textContent,"2");
 
   // Clicking save syncs to /api/favorites/
   doc.querySelector(`.site-card[data-id="${lastId}"] .save-btn`).click();

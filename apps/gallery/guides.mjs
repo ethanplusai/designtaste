@@ -65,7 +65,7 @@ function poster(names, index, editable = false) {
         `<span class="gd-face${editable ? " gd-sample" : ""}" data-face="${name}" style="font-family:'${name}',${fallback(name)};font-weight:${heavy.has(name) ? 700 : 400};--fit:${Math.min(19, 138 / name.length)}cqw">${name}</span>`,
     )
     .join("");
-  return `<div class="gd-poster" data-art="${index}" style="--x:${(index % 6) * 20}%;--y:${(Math.floor(index / 6) * 100) / 3}%">${labels}</div>`;
+  return `<div class="gd-poster" data-art="${index}" style="--x:${((index % 18) * 100) / 17}%;--y:${(Math.floor(index / 18) * 100) / 15}%">${labels}</div>`;
 }
 function tiles(group) {
   let position = 0;
@@ -97,7 +97,7 @@ export function guideIndex() {
     "Find free alternatives to familiar typefaces and compare heading and body fonts side by side.";
   return wrap(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>Font guides</h1><p class="gd-intro">${intro}</p>
- <div class="gd-tabs"><a href="/fonts/">Fonts in the gallery ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
+ <div class="gd-tabs"><a href="/fonts/">Font library ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
  ${["Free alternatives", "Font pairings"]
    .map(
      (group) =>
@@ -201,28 +201,39 @@ export function guide(g, sites) {
     g.intro,
   );
 }
-export function fontDirectory(sites) {
-  const intro =
-    "Explore the typefaces behind the sites in our gallery.";
+export function fontDirectory() {
+  const styles = {
+    "sans-serif": "Sans serif",
+    serif: "Serif",
+    display: "Display",
+    handwriting: "Handwriting",
+    monospace: "Monospace",
+  };
   const items = typefaces
-    .map((face) => {
-      const examples = face.sites.map((id) => sites.find((s) => s.id === id));
-      const site = examples[0];
+    .map((face, index) => {
       const label = e(face.name);
-      return `<div class="palette-card type-card" data-palette="${face.id}" data-search="${e([face.name, ...examples.map((s) => s.name)].join(" ").toLowerCase())}">
- <a class="type-shot" href="/sites/${site.id}/"><img src="/type/${site.id}.jpg" width="800" height="400" loading="lazy" alt="${label} in a heading on ${e(site.name)}"></a>
+      return `<div class="palette-card type-card" data-palette="${face.id}" data-search="${e(face.name.toLowerCase())} ${face.id}" data-colors="${face.category}">
+ <div class="gd-poster" data-art="${index}" aria-hidden="true"><span class="gd-face" data-preview="${face.id}" data-original="${label}">${label}</span></div>
  <div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
- <div class="type-sources"><div>Seen on ${examples.map((s) => `<a href="/sites/${s.id}/">${e(s.name)}</a>`).join(", ")}</div>
- <a href="${e(face.url || site.url)}" target="_blank" rel="noopener noreferrer">${face.url ? "View font" : "Visit site"} ↗</a></div></div>`;
+ <div class="type-sources"><span>${styles[face.category]} · <a href="/specimens/${face.id}.txt">${face.license}</a></span>
+ <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font ↗</a></div></div>`;
     })
     .join("");
   return wrap(
-    `<div data-type-library><div class="gd-label">DesignTaste / Reference library</div><h1>Fonts</h1><p class="gd-intro">${intro}</p>
- <div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><input type="search" class="type-find" aria-label="Search fonts and sites" placeholder="Search fonts and sites"></div>
+    `<div data-type-library><div class="gd-label">DesignTaste / Reference library</div><h1>Fonts</h1>
+ <div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button></div>
+ <div class="palette-find"><input type="search" aria-label="Search fonts" placeholder="Search fonts"><select aria-label="Font style"><option value="">All styles</option>${Object.entries(
+   styles,
+ )
+   .map(([id, label]) => `<option value="${id}">${label}</option>`)
+   .join("")}</select>
+ <input data-sample maxlength="36" aria-label="Preview text" placeholder="Type to preview all fonts"><span role="status">${typefaces.length} fonts</span></div>
  <div class="gd-grid" data-palette-grid>${items}</div><p data-no-likes hidden></p><div role="status" class="gd-status"></div>
- <aside><small>Heading captures and rendered fonts checked December 12, 2026. Website designs and typefaces belong to their respective owners.</small><div><a class="gd-all" href="/guides/">Browse free alternatives and pairings →</a></div></aside></div>`,
+ <aside><a class="gd-all" href="/guides/">Alternatives and pairings →</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON) ↗</a></aside></div>`,
     "/fonts/",
-    "Fonts in use",
-    intro,
+    "Font library",
+    "Try your own text in " +
+      typefaces.length +
+      " free fonts. Browse by style, save favorites and get the files.",
   );
 }

@@ -1015,3 +1015,11 @@ test("Y Combinator page lists directory-matched homepages and leaves unmatched h
   assert.ok(home.window.document.querySelector('a[href="/y-combinator/"]'));
   home.window.close();
 });
+
+test("font search returns a usable family without gallery attribution", async()=>{
+ const response=await handleMcpMessage({jsonrpc:"2.0",id:48,method:"tools/call",params:{name:"search_fonts",arguments:{query:"Instrument Serif",category:"serif"}}});
+ const {fonts,total}=response.result.structuredContent;
+ assert.equal(total,1);
+ assert.equal(fonts[0].importPath,"@fontsource/instrument-serif/latin-400.css");
+ assert.equal(fonts[0].sites,undefined);
+});

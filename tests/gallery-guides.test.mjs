@@ -63,9 +63,9 @@ test("posters cover every face and use distinct slots for every shuffle", () => 
     ),
     expected,
   );
-  for (let offset = 0; offset < 24; offset++)
+  for (let offset = 0; offset < 288; offset++)
     assert.equal(
-      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 24)).size,
+      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 288)).size,
       panels.length,
     );
   for (const g of guides.filter((g) => g.pair)) {
@@ -85,14 +85,35 @@ test("font and color directories have separate main menu links", () => {
   const fonts = new JSDOM(guideIndex()).window.document;
   assert.equal(fonts.querySelector('main a[href^="/palettes/"]'), null);
   assert.ok(fonts.querySelector('main a[href="/fonts/"]'));
-  const tester = new JSDOM(fontDirectory(sites)).window.document;
+  const tester = new JSDOM(fontDirectory()).window.document;
   assert.equal(tester.querySelectorAll(".type-card").length, typefaces.length);
   for (const face of typefaces) {
     const entry = tester.querySelector('[data-palette="' + face.id + '"]');
     assert.ok(entry.querySelector("[data-like-count]"));
-    for (const id of face.sites)
-      assert.ok(entry.querySelector('a[href="/sites/' + id + '/"]'));
+    assert.ok(entry.querySelector('a[href="' + face.url + '"]'));
+    assert.equal(entry.querySelector('a[href^="/sites/"]'), null);
+    assert.equal(
+      readFileSync("apps/gallery/specimens/" + face.id + ".woff2").toString(
+        "ascii",
+        0,
+        4,
+      ),
+      "wOF2",
+    );
+    assert.ok(
+      readFileSync("apps/gallery/specimens/" + face.id + ".txt").length > 1000,
+    );
   }
+  assert.ok(typefaces.length > 250);
+  assert.equal(new Set(typefaces.map((f) => f.id)).size, typefaces.length);
+  assert.equal(
+    new Set(
+      [...tester.querySelectorAll("[data-art]")].map(
+        (el) => Number(el.dataset.art) % 288,
+      ),
+    ).size,
+    typefaces.length,
+  );
 });
 import {
   getFavoritesRanking,
@@ -202,13 +223,13 @@ test("preview palette writes and reads share a separate key", async () => {
 test("font likes and counts are independent of sites and palettes", async () => {
   resetFavoritesState();
   const result = await recordFavoriteToggle(
-    { kind: "font", id: "sohne", action: "add" },
+    { kind: "font", id: "inter", action: "add" },
     { env: {} },
   );
-  assert.deepEqual(result.body.counts, { sohne: 1 });
+  assert.deepEqual(result.body.counts, { inter: 1 });
   assert.deepEqual(
     (await getFavoritesRanking({ font: true, env: {} })).body.counts,
-    { sohne: 1 },
+    { inter: 1 },
   );
   assert.deepEqual((await getFavoritesRanking({ env: {} })).body.counts, {});
   assert.deepEqual(

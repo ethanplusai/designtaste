@@ -84,7 +84,7 @@
   z-index: -1;
 }
 .gd-poster::before {
-  background: url(/guide-light.webp) var(--x) var(--y) / 600% 400% no-repeat;
+  background: url(/guide-light.webp) var(--x) var(--y) / 1800% 1600% no-repeat;
 }
 .gd-poster::after {
   background: url(/guide-grain.webp);
@@ -644,21 +644,14 @@
 .palette-heart [data-like-count] {
   font-variant-numeric: tabular-nums;
 }
-.type-shot {
-  overflow: hidden;
-  border-radius: 12px;
-  position: relative;
-  background: var(--bg-raised);
+.type-card .gd-poster {
+  aspect-ratio: 5 / 4;
 }
-.type-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2;
-  object-fit: cover;
-  outline: 1px solid #ffffff18;
-  outline-offset: -1px;
-  border-radius: inherit;
+.type-card .gd-face {
+  letter-spacing: normal;
+}
+.type-card [data-preview]:not([data-ready]) {
+  visibility: hidden;
 }
 .type-caption,
 .type-sources {
@@ -693,19 +686,4 @@
 }
 .type-sources a:hover {
   color: white;
-}
-.type-find {
-  margin-left: auto;
-  max-width: 100%;
-  min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-raised);
-  border-radius: 10px;
-  font-size: 16px;
-}
-@media (max-width: 600px) {
-  .type-find {
-    width: 100%;
-  }
 }

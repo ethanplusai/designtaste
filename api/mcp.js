@@ -1,3 +1,4 @@
+import { typefaces } from "../apps/gallery/typefaces.mjs";
 import {
   ORIGIN,
   catalogSites,
@@ -57,6 +58,25 @@ function uiToolMeta(invoking, invoked) {
 
 const TOOLS = [
   {
+    name: "search_fonts",
+    title: "Search fonts",
+    description:
+      "Find free fonts by family name and style. Returns download pages, licenses, npm packages and CSS imports.",
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        category: {
+          type: "string",
+          enum: [...new Set(typefaces.map((f) => f.category))],
+        },
+        limit: { type: "integer", minimum: 1, maximum: 24 },
+        offset: { type: "integer", minimum: 0 },
+      },
+    },
+  },
+  {
     name: "browse_gallery",
     title: "Browse DesignTaste gallery",
     description:
@@ -108,7 +128,10 @@ const TOOLS = [
       idempotentHint: true,
       openWorldHint: false,
     },
-    _meta: uiToolMeta("Opening DesignTaste gallery", "DesignTaste gallery ready"),
+    _meta: uiToolMeta(
+      "Opening DesignTaste gallery",
+      "DesignTaste gallery ready",
+    ),
   },
   {
     name: "search_sites",
@@ -432,7 +455,8 @@ const PROMPTS = [
       },
       {
         name: "project_goal",
-        description: "Optional description of what you are designing or building.",
+        description:
+          "Optional description of what you are designing or building.",
         required: false,
       },
     ],
@@ -476,13 +500,19 @@ function buildCategoryStats() {
   }));
 }
 
-function findSimilarCandidates({ referenceSite, tags = [], category = "", limit = 9 }) {
+function findSimilarCandidates({
+  referenceSite,
+  tags = [],
+  category = "",
+  limit = 9,
+}) {
   const refTags = new Set(
-    [
-      ...(referenceSite?.tags || []),
-      ...tags,
-    ]
-      .map((t) => String(t || "").trim().toLowerCase())
+    [...(referenceSite?.tags || []), ...tags]
+      .map((t) =>
+        String(t || "")
+          .trim()
+          .toLowerCase(),
+      )
       .filter(Boolean),
   );
   const targetCategory = category || referenceSite?.category || "";
@@ -523,7 +553,9 @@ function findSimilarCandidates({ referenceSite, tags = [], category = "", limit 
 }
 
 async function queryGallerySites(args = {}, { env, fetchImpl }) {
-  const query = String(args.query || "").trim().toLowerCase();
+  const query = String(args.query || "")
+    .trim()
+    .toLowerCase();
   const words = query ? query.split(/\s+/).filter(Boolean) : [];
   const category = args.category ? String(args.category).trim() : "";
   const tag = args.tag ? String(args.tag).trim().toLowerCase() : "";
@@ -629,6 +661,31 @@ async function executeTool(name, args = {}, ctx = {}) {
     };
   }
 
+  if (name === "search_fonts") {
+    const query = String(args.query || "")
+      .trim()
+      .toLowerCase();
+    const matches = typefaces.filter(
+      (f) =>
+        (!args.category || f.category === args.category) &&
+        (f.name.toLowerCase().includes(query) || f.id.includes(query)),
+    );
+    const offset = Math.max(0, Math.floor(Number(args.offset) || 0));
+    const limit = Math.max(
+      1,
+      Math.min(24, Math.floor(Number(args.limit) || 12)),
+    );
+    const payload = {
+      total: matches.length,
+      offset,
+      fonts: matches.slice(offset, offset + limit),
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(payload) }],
+      structuredContent: payload,
+    };
+  }
+
   if (name === "browse_gallery" || name === "search_sites") {
     const payload = await queryGallerySites(
       { ...args, _maxLimit: name === "browse_gallery" ? 24 : 40 },
@@ -641,7 +698,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "get_site") {
-    const id = String(args.id || "").trim().toLowerCase();
+    const id = String(args.id || "")
+      .trim()
+      .toLowerCase();
     const site = sitesById.get(id);
     if (!site) {
       return {
@@ -670,7 +729,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "find_similar_sites") {
-    const id = String(args.id || "").trim().toLowerCase();
+    const id = String(args.id || "")
+      .trim()
+      .toLowerCase();
     const referenceSite = id ? sitesById.get(id) : null;
     if (id && !referenceSite) {
       return {

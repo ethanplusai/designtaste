@@ -1,10 +1,10 @@
 const root = document.querySelector(".gd");
 // A cyclic offset keeps every slot unique, even when the grid reflows.
-const offset = Math.floor(Math.random() * 24);
+const offset = Math.floor(Math.random() * 288);
 for (const el of root.querySelectorAll("[data-art]")) {
-  const slot = (Number(el.dataset.art) + offset) % 24;
-  el.style.setProperty("--x", (slot % 6) * 20 + "%");
-  el.style.setProperty("--y", (Math.floor(slot / 6) * 100) / 3 + "%");
+  const slot = (Number(el.dataset.art) + offset) % 288;
+  el.style.setProperty("--x", ((slot % 18) * 100) / 17 + "%");
+  el.style.setProperty("--y", (Math.floor(slot / 18) * 100) / 15 + "%");
 }
 // Fit the actual glyph advances once. Container units handle later resizes.
 const measure = document.createElement("canvas").getContext("2d");
@@ -99,7 +99,7 @@ if (hearts.length) {
     } catch {}
     return false;
   }
-  const search = root.querySelector(".palette-find input,.type-find");
+  const search = root.querySelector(".palette-find input");
   const family = root.querySelector(".palette-find select");
   function filterCards(onlyLiked) {
     const query = search.value.trim().toLowerCase();
@@ -113,9 +113,8 @@ if (hearts.length) {
           !card.dataset.colors.split(" ").includes(family.value));
       if (!card.hidden) total++;
     }
-    if (!fonts)
-      root.querySelector(".palette-find span").textContent =
-        total + " palette" + (total === 1 ? "" : "s");
+    root.querySelector(".palette-find span").textContent =
+      total + (fonts ? " font" : " palette") + (total === 1 ? "" : "s");
     const empty = root.querySelector("[data-no-likes]");
     empty.hidden = total > 0;
     empty.textContent = fonts
@@ -255,4 +254,51 @@ if (hearts.length) {
       refresh();
     }
   });
+}
+
+const sample = root.querySelector("[data-sample]");
+if (sample) {
+  const active = new Set();
+  function fit(el) {
+    el.textContent = sample.value.trim() || el.dataset.original;
+    measure.font = "100px " + el.style.fontFamily;
+    el.style.setProperty(
+      "--fit",
+      Math.min(24, 8000 / measure.measureText(el.textContent).width) + "cqw",
+    );
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target: el, isIntersecting } of entries) {
+        if (!isIntersecting) {
+          active.delete(el);
+          continue;
+        }
+        active.add(el);
+        if (el.dataset.ready === "loaded") fit(el);
+        if (el.dataset.started) continue;
+        el.dataset.started = "true";
+        const id = el.dataset.preview;
+        new FontFace("dt-" + id, 'url("/specimens/' + id + '.woff2")')
+          .load()
+          .then((font) => {
+            document.fonts.add(font);
+            el.style.fontFamily = font.family;
+            fit(el);
+            el.dataset.ready = "loaded";
+          })
+          .catch(() => {
+            el.textContent = "Preview unavailable";
+            el.style.fontSize = "14px";
+            el.dataset.ready = "failed";
+          });
+      }
+    },
+    { rootMargin: "320px" },
+  );
+  for (const el of root.querySelectorAll("[data-preview]"))
+    observer.observe(el);
+  sample.oninput = () => {
+    for (const el of active) if (el.dataset.ready === "loaded") fit(el);
+  };
 }

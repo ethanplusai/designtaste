@@ -1,11 +1,11 @@
 import sharp from "sharp";
 
-// A 6 × 4 sheet of soft light studies. Keep fine grain separate so it stays
+// A 18 × 16 sheet of soft light studies. Keep fine grain separate so it stays
 // sharp at both thumbnail and specimen sizes. No per-request rendering.
 export async function buildTextures(out) {
-  const edge = 240,
-    width = edge * 6,
-    height = edge * 4;
+  const edge = 120,
+    width = edge * 18,
+    height = edge * 16;
   const pixels = Buffer.alloc(width * height * 3);
   const tones = [
     [
@@ -34,7 +34,7 @@ export async function buildTextures(out) {
     ],
   ];
   const bell = (x) => Math.exp(-x * x);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 288; i++) {
     const angle = ((i * 137.508 + 24) * Math.PI) / 180;
     const cosine = Math.cos(angle),
       sine = Math.sin(angle);
@@ -75,7 +75,7 @@ export async function buildTextures(out) {
           Math.min(1, glow) *
           (0.44 + 0.56 * Math.min(1, 20 * dx ** 4 + 28 * dy ** 4));
         const pos =
-          ((Math.floor(i / 6) * edge + y) * width + (i % 6) * edge + x) * 3;
+          ((Math.floor(i / 18) * edge + y) * width + (i % 18) * edge + x) * 3;
         for (let c = 0; c < 3; c++)
           pixels[pos + c] = Math.round(
             dark[c] + (light[c] - dark[c]) * intensity,

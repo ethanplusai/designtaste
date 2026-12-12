@@ -237,3 +237,39 @@ test("font likes and counts are independent of sites and palettes", async () => 
     {},
   );
 });
+
+test("preview website votes cannot change production voter sets or rankings", async () => {
+  for (const [target, prefix] of [
+    ["production", "designtaste:"],
+    ["preview", "designtaste:preview:"],
+  ]) {
+    const calls = [];
+    const options = {
+      env: {
+        VERCEL_ENV: target,
+        KV_REST_API_URL: "https://example.test",
+        KV_REST_API_TOKEN: "test",
+      },
+      fetchImpl: async (_, init) => {
+        const commands = JSON.parse(init.body);
+        calls.push(...commands);
+        return {
+          ok: true,
+          json: async () => commands.map(([cmd]) => ({
+            result: cmd === "ZREVRANGEBYSCORE" ? ["linear", "1"] : 1,
+          })),
+        };
+      },
+    };
+    const vote = await recordFavoriteToggle({ id: "linear", action: "add" }, options);
+    assert.equal(vote.body.count, 1);
+    const read = await getFavoritesRanking(options);
+    assert.deepEqual(read.body.counts, { linear: 1 });
+    assert.deepEqual(calls.map(([cmd, key]) => [cmd, key]), [
+      ["SADD", prefix + "fav:voters:linear"],
+      ["SCARD", prefix + "fav:voters:linear"],
+      ["ZADD", prefix + "favorites"],
+      ["ZREVRANGEBYSCORE", prefix + "favorites"],
+    ]);
+  }
+});

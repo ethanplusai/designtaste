@@ -3,8 +3,13 @@ import { studies } from "../apps/gallery/color-data.mjs";
 import { createHmac } from "node:crypto";
 import sites from "../apps/gallery/sites.json" with { type: "json" };
 
-const FAVORITES_ZSET = "designtaste:favorites";
-const VOTERS_PREFIX = "designtaste:fav:voters:";
+// Preserve existing production keys even if preview shares the Redis instance.
+function sitePrefix(env) {
+  return env.VERCEL_ENV === "preview" ? "designtaste:preview:" : "designtaste:";
+}
+function siteRankingKey(env) {
+  return sitePrefix(env) + "favorites";
+}
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_TOGGLES = 60;
 const SITE_ID_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
@@ -174,7 +179,7 @@ export async function getFavoritesRanking({
       [
         [
           "ZREVRANGEBYSCORE",
-          palette || font ? collectionKey(env, font) : FAVORITES_ZSET,
+          palette || font ? collectionKey(env, font) : siteRankingKey(env),
           "+inf",
           "1",
           "WITHSCORES",
@@ -301,7 +306,7 @@ export async function recordFavoriteToggle(
         },
       };
     }
-    const voterKey = VOTERS_PREFIX + id;
+    const voterKey = sitePrefix(env) + "fav:voters:" + id;
     const op = action === "add" ? "SADD" : "SREM";
     const [, rawCount] = await redisPipeline(
       [
@@ -314,8 +319,8 @@ export async function recordFavoriteToggle(
     const count = Number(rawCount) || 0;
     const syncCmd =
       count > 0
-        ? ["ZADD", FAVORITES_ZSET, String(count), id]
-        : ["ZREM", FAVORITES_ZSET, id];
+        ? ["ZADD", siteRankingKey(env), String(count), id]
+        : ["ZREM", siteRankingKey(env), id];
     await redisPipeline([syncCmd], redis, fetchImpl);
     return { status: 200, body: { ok: true, persistent: true, count } };
   } catch {

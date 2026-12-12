@@ -1,5 +1,10 @@
+import { studies } from "./color-data.mjs";
+import { paletteHeart } from "./colors.mjs";
+const palettes = studies.filter((s) =>
+  ["gallery", "slate-workspace", "ink-paper"].includes(s.id),
+);
 import { shell, slug, escapeHTML as e } from "./render.mjs";
-import { guides, palettes } from "./guide-data.mjs";
+import { guides } from "./guide-data.mjs";
 
 const heavy = new Set([
   "Inter",
@@ -120,14 +125,16 @@ function contrast(a, b) {
 }
 const copy = (value, label = "Copy CSS") =>
   `<button type="button" data-clip="${e(value)}">${label}</button>`;
-const roles = ["primary", "secondary", "accent", "surface", "text"];
-function paletteRow([name, ink, muted, accent, bg, note], i) {
-  const colors = [ink, muted, accent, bg, ink];
+const roles = ["primary", "secondary", "accent", "surface", "border"];
+function paletteRow(study, i) {
+  const { name, description: note, path } = study;
+  const [ink, accent, muted, line, bg] = study.samples.map((s) => s.hex);
+  const colors = [ink, muted, accent, bg, line];
   const css =
     ":root {\n" +
     colors.map((c, j) => "  --" + roles[j] + ": " + c + ";").join("\n") +
     "\n}";
-  return `<article><div class="gd-sheet" style="--paper:${bg};color:${ink}"><div class="gd-label" style="color:${accent}">Studio Index / 0${i + 1}</div><div class="gd-sample">Selected works</div><div class="gd-body">A collection of objects, printed matter and spatial identities.</div><div class="gd-rule" style="background:${accent}"></div></div><div class="gd-notes"><h2>${e(name)}</h2><p>${note}</p><div class="gd-chips">${colors.map((c, j) => `<button data-clip="${c}"><span style="background:${c}"></span>${roles[j]}<br>${c}</button>`).join("")}</div><small>Contrast on surface · Text ${contrast(ink, bg)}:1 · Accent ${contrast(accent, bg)}:1 · Secondary ${contrast(muted, bg)}:1</small>${copy(css)}</div></article>`;
+  return `<article><div class="gd-sheet" style="--paper:${bg};color:${ink}"><div class="gd-label" style="color:${accent}">Studio Index / 0${i + 1}</div><div class="gd-sample">Selected works</div><div class="gd-body">A collection of objects, printed matter and spatial identities.</div><div class="gd-rule" style="background:${accent}"></div></div><div class="gd-notes"><h2><a href="${path}">${e(name)} ↗</a></h2>${paletteHeart(study, true)}<p>${note}</p><div class="gd-chips">${colors.map((c, j) => `<button data-clip="${c}"><span style="background:${c}"></span>${roles[j]}<br>${c}</button>`).join("")}</div><small>Contrast on surface · Text ${contrast(ink, bg)}:1 · Accent ${contrast(accent, bg)}:1 · Secondary ${contrast(muted, bg)}:1</small>${copy(css)}</div></article>`;
 }
 const examples = {
   Söhne:
@@ -178,7 +185,7 @@ function fallback(face) {
       : "sans-serif";
 }
 export function guide(g, sites) {
-  const ref = sites.find((s) => s.id === g.site);
+  const ref = g.palette ? null : sites.find((s) => s.id === g.site);
   const tools = `<form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="${e(g.sample)}"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label>${g.name === "MonoLisa" ? '<label><input type="checkbox" checked> Ligatures</label>' : ""}<button type="reset">Reset</button></form>`;
   return wrap(
     `<a class="gd-label" href="${g.palette ? "/colors/" : "/guides/"}">← ${g.palette ? "Color" : "Fonts"}</a>
@@ -186,7 +193,7 @@ export function guide(g, sites) {
  ${g.palette ? "" : tools}
  ${g.palette ? palettes.map(paletteRow).join("") : g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}
  <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Posters use regular and bold Latin type. The body samples and CSS use regular weight. For the CSS imports, install the linked Fontsource packages in your project."}</p>
- <aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)} ↗</a></h2><p>${e(ref.observation)}</p></aside>
+ ${g.palette ? "" : `<aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)} ↗</a></h2><p>${e(ref.observation)}</p></aside>`}
  <a class="gd-all" href="${g.palette ? "/colors/" : "/guides/"}">Browse all ${g.palette ? "palettes" : "font guides"} →</a><div role="status" class="gd-status"></div>`,
     g.path,
     title(g),

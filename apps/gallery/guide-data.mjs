@@ -326,32 +326,6 @@ const pairs = [
     ],
   ],
 ];
-export const palettes = [
-  [
-    "Gallery",
-    "#171717",
-    "#737373",
-    "#c2410c",
-    "#ffffff",
-    "Keep the canvas white and reserve burnt orange for the single link that opens a project.",
-  ],
-  [
-    "Ink & Paper",
-    "#1b1b1b",
-    "#6e6e6e",
-    "#1e40af",
-    "#fcfbf7",
-    "Use warm paper for long reading sessions and ink blue for every inline reference.",
-  ],
-  [
-    "Slate Workspace",
-    "#0f172a",
-    "#64748b",
-    "#2563eb",
-    "#f8fafc",
-    "Cool the background of a busy workspace. Keep labels dark and give the active action a clear blue.",
-  ],
-];
 export const guides = [
   ...alternatives.map(([name, id, sample, intro, site, choices]) => ({
     name,
@@ -373,7 +347,6 @@ export const guides = [
   {
     name: "Minimal color palettes",
     path: "/palettes/minimal/",
-    site: "notion",
     palette: true,
     sample: "Selected works",
     intro:

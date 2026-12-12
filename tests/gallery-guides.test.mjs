@@ -7,9 +7,9 @@ import { guide, guideIndex } from "../apps/gallery/guides.mjs";
 import { ORIGIN, gallery } from "../apps/gallery/render.mjs";
 import { studies } from "../apps/gallery/color-data.mjs";
 import { colorIndex, colorStudy } from "../apps/gallery/colors.mjs";
-import { detail } from "../apps/gallery/render.mjs";
+
 import { fontDirectory, faces } from "../apps/gallery/guides.mjs";
-import sharp from "sharp";
+
 const sites = JSON.parse(readFileSync("apps/gallery/sites.json", "utf8"));
 test("BrandSweets migration is finite and maps to canonical, linked guides", () => {
   const paths = new Set(guides.map((g) => g.path));
@@ -19,24 +19,12 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
     .split("\n")
     .slice(1);
   assert.deepEqual(
-    map.slice(0, paths.size),
+    map,
     Array.from(
       paths,
       (p) => "https://brandsweets.com" + p.slice(0, -1) + "," + ORIGIN + p,
     ),
   );
-  const extra = map.slice(paths.size);
-  assert.equal(extra.length, 4);
-  for (const line of extra) {
-    const [source, target] = line.split(",");
-    assert.ok(studies.some((study) => target === ORIGIN + study.path));
-    assert.equal(
-      source
-        .replace("brandsweets.com", "designtaste.wtf")
-        .replace("railway-app", "railway") + "/",
-      target,
-    );
-  }
   const index = new JSDOM(guideIndex()).window.document;
   const home = new JSDOM(gallery(sites)).window.document;
   assert.ok(home.querySelector('footer a[href="/guides/"]'));
@@ -96,40 +84,81 @@ test("font and color directories stay separate and out of the main menu", () => 
     faces.length + 1,
   );
 });
-test("brand studies preserve the sampled pixels and link back to the source capture", async () => {
-  const index = new JSDOM(colorIndex(sites)).window.document;
-  assert.ok(index.querySelector('main a[href="/palettes/minimal/"]'));
-  assert.equal(index.querySelector('main a[href^="/fonts/"]'), null);
-  const previews = [...index.querySelectorAll(".study-art")];
-  assert.equal(
-    new Set(previews.map((el) => el.getAttribute("style"))).size,
-    studies.length,
-  );
+import {
+  getFavoritesRanking,
+  recordFavoriteToggle,
+  resetFavoritesState,
+} from "../api/favorites.js";
+test("palette pages have independent links, gradient presets, hearts and five distinct colors", () => {
+  const index = new JSDOM(colorIndex()).window.document;
+  assert.equal(index.querySelectorAll("[data-palette]").length, studies.length);
+  assert.equal(new Set(studies.map((s) => s.id)).size, studies.length);
   for (const study of studies) {
-    const site = sites.find((s) => s.id === study.id);
-    const doc = new JSDOM(colorStudy(study, sites)).window.document;
+    assert.match(study.path, /^\/colors\/[a-z0-9-]+\/$/);
+    assert.equal(new Set(study.samples.map((s) => s.hex)).size, 5);
     assert.ok(index.querySelector('main a[href="' + study.path + '"]'));
-    assert.ok(detail(site, sites).includes('href="' + study.path + '"'));
-    assert.ok(doc.querySelector('main a[href="/sites/' + site.id + '/"]'));
+    assert.ok(index.querySelector('[data-palette-like="' + study.id + '"]'));
+    const doc = new JSDOM(colorStudy(study)).window.document;
     assert.equal(doc.querySelectorAll("[data-pattern]").length, 9);
-    assert.equal(doc.querySelectorAll("[data-x]").length, 5);
-    const width = site.imageDimensions.width;
-    const pixels = await sharp("apps/gallery/" + site.image)
-      .extract({ top: 0, left: 0, width, height: Math.floor(width * 0.625) })
-      .removeAlpha()
-      .raw()
-      .toBuffer();
-    for (const { x, y, hex } of study.samples) {
-      const pos = 3 * (x + y * width);
-      assert.equal(
-        "#" +
-          pixels
-            .subarray(pos, pos + 3)
-            .toString("hex")
-            .toUpperCase(),
-        hex,
-        site.id + " palette needs review",
-      );
-    }
+    assert.equal(doc.querySelectorAll(".study-swatches button").length, 5);
+    assert.equal(doc.querySelectorAll("main a[href^='/sites/']").length, 0);
+    assert.equal(
+      doc.querySelector("link[rel=canonical]").href,
+      ORIGIN + study.path,
+    );
   }
+});
+test("palette likes are idempotent, ranked, reversible and isolated from sites", async () => {
+  resetFavoritesState();
+  const vote = (id, clientKey, action = "add") =>
+    recordFavoriteToggle(
+      { kind: "palette", id, action },
+      { env: {}, clientKey },
+    );
+  assert.equal((await vote("linear", "1")).status, 400);
+  assert.equal(
+    (await recordFavoriteToggle({ id: "lagoon", action: "add" }, { env: {} }))
+      .status,
+    400,
+  );
+  await vote("lagoon", "a");
+  await vote("lagoon", "a");
+  await vote("lagoon", "a");
+  await vote("oxide", "a");
+  const result = await vote("oxide", "b");
+  assert.deepEqual(result.body.ranking, ["oxide", "lagoon"]);
+  assert.ok(!("counts" in result.body));
+  assert.deepEqual((await getFavoritesRanking({ env: {} })).body.ranking, []);
+  await vote("lagoon", "a", "remove");
+  assert.deepEqual(
+    (await getFavoritesRanking({ env: {}, palette: true })).body.ranking,
+    ["oxide"],
+  );
+});
+test("preview palette writes and reads share a separate key", async () => {
+  const calls = [];
+  const options = {
+    env: {
+      VERCEL_ENV: "preview",
+      KV_REST_API_URL: "https://example.test",
+      KV_REST_API_TOKEN: "test",
+    },
+    fetchImpl: async (url, init) => {
+      calls.push(JSON.parse(init.body)[0]);
+      return {
+        ok: true,
+        json: async () => [{ result: ["lagoon", "unknown"] }],
+      };
+    },
+  };
+  const saved = await recordFavoriteToggle(
+    { kind: "palette", id: "lagoon", action: "add" },
+    options,
+  );
+  const list = await getFavoritesRanking({ ...options, palette: true });
+  assert.deepEqual(saved.body.ranking, ["lagoon"]);
+  assert.deepEqual(list.body.ranking, saved.body.ranking);
+  assert.equal(calls[0][0], "EVAL");
+  assert.equal(calls[0][4], calls[1][1]);
+  assert.match(calls[1][1], /preview-palettes/);
 });

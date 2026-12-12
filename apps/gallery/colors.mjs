@@ -1,5 +1,5 @@
 import { studies } from "./color-data.mjs";
-import { shell, escapeHTML as e } from "./render.mjs";
+import { heartIcon, shell, escapeHTML as e } from "./render.mjs";
 function recipes(study) {
   const [d, a, b, c, w] = study.samples.map((s) => s.hex);
   return [
@@ -55,26 +55,39 @@ function page(body, path, title, description) {
 }
 const art = (gradient) =>
   `<div class="study-art" style="background:${gradient}" aria-hidden="true"></div>`;
-function card(study, sites) {
-  const site = sites.find((s) => s.id === study.id);
-  return `<a href="${study.path}">${art(recipes(study)[study.style][1])}<div class="study-title">${e(site.name)}<span class="study-dots">${study.samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span></div></a>`;
+export function paletteHeart(study, full = false) {
+  return `<button class="palette-heart" type="button" data-palette-like="${study.id}" data-name="${e(study.name)}" aria-pressed="false" aria-label="Like ${e(study.name)}">${heartIcon}${full ? "<span>Like</span>" : ""}</button>`;
 }
-export function colorIndex(sites) {
+function card(study) {
+  return `<div class="palette-card" data-palette="${study.id}"><a href="${study.path}">${art(recipes(study)[study.style][1])}<div class="study-title">${e(study.name)}<span class="study-dots">${study.samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span></div></a>${paletteHeart(study)}</div>`;
+}
+export function colorIndex() {
   const description =
-    "See how brands use color on the web. Explore sampled palettes and try original gradients made from their colors.";
+    "Explore five-color palettes, try different gradients and copy the CSS for your project.";
   return page(
-    `<div class="gd-label">DesignTaste / Reference library</div><h1>Color</h1><p class="gd-intro">${description}</p>
- <div class="gd-grid">${studies.map((s) => card(s, sites)).join("")}</div>
- <section><h2>Palette collections</h2><a class="study-collection" href="/palettes/minimal/">Minimal palettes <span>Gallery · Ink &amp; Paper · Slate Workspace ↗</span></a></section>`,
+    `<div class="gd-label">DesignTaste / Reference library</div><h1>Color palettes</h1><p class="gd-intro">${description}</p>
+ <div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><a href="/palettes/minimal/">Minimal palettes ↗</a></div>
+ <div class="gd-grid" data-palette-grid>${studies.map(card).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p>`,
     "/colors/",
-    "Brand color palettes and gradients",
+    "Color palettes and gradients",
     description,
   );
 }
-export function colorStudy(study, sites) {
-  const { id, title, lesson, samples, path, style } = study;
-  const site = sites.find((s) => s.id === id);
-  const name = e(site.name);
+function brightness(hex) {
+  return hex
+    .slice(1)
+    .match(/../g)
+    .reduce((sum, h, i) => {
+      const n = parseInt(h, 16) / 255;
+      return (
+        sum +
+        [0.2126, 0.7152, 0.0722][i] *
+          (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+}
+export function colorStudy(study) {
+  const { name, description, samples, path, style } = study;
   const css =
     ":root {\n" +
     samples.map((s) => `  --${s.label.toLowerCase()}: ${s.hex};`).join("\n") +
@@ -82,20 +95,28 @@ export function colorStudy(study, sites) {
   const patterns = recipes(study);
   const initial = patterns[style][1];
   const next = studies.indexOf(study) + 1;
+  const ink = samples[0].hex,
+    paper = samples[4].hex;
   return page(
-    `<a class="gd-label" href="/colors/">← Color</a><h1>${name} colors</h1>
- <div class="study-main"><div><div class="study-image"><img width="640" height="400" src="/images/${id}-thumb.jpg" alt="${name} homepage"><i hidden></i></div>
- <a class="study-caption" href="/sites/${id}/">Explore ${name} in the library ↗</a></div>
- <div><h2>${title}</h2><p>${lesson}</p><small>Sampled from the ${site.capturedAt} capture. Values are approximate and may differ from official brand colors.</small></div></div>
- <div class="study-swatches">${samples.map(({ label, hex, x, y }) => `<button data-clip="${hex}" style="--tone:${hex}" data-x="${(100 * x) / site.imageDimensions.width}%" data-y="${(160 * y) / site.imageDimensions.width}%" aria-label="Copy ${label} ${hex}"><b></b>${label}<span>${hex}</span></button>`).join("")}</div>
- <div class="study-actions"><small>Focus a color to locate it on the page. Select it to copy the hex.</small><button data-clip="${e(css)}">Copy palette CSS</button></div>
- <section><h2>Gradient studies</h2><p>Original compositions using the ${name} palette. Copy the CSS to use a gradient without the grain.</p>
+    `<a class="gd-label" href="/colors/">← Color palettes</a><div class="palette-heading"><h1>${e(name)}</h1>${paletteHeart(study, true)}</div>
+ <p class="gd-intro">${description}</p>
  <div class="study-stage">${art(initial)}</div>
  <div class="study-actions"><div class="study-options">${patterns.map(([label, value], i) => `<button type="button" data-pattern="${value}" aria-pressed="${i === style}"><i style="background:${value}"></i>${label}</button>`).join("")}</div>
- <button data-gradient data-clip="background: ${initial};">Copy gradient CSS</button></div></section>
- <section><h2>More palettes</h2><div class="gd-grid">${[0, 1, 2].map((n) => card(studies[(next + n) % studies.length], sites)).join("")}</div></section>`,
+ <small>Copy the gradient without the grain texture.</small><button data-gradient data-clip="background: ${initial};">Copy gradient CSS</button></div>
+ <section><h2>Palette</h2>
+ <div class="study-swatches">${samples.map(({ label, hex }) => `<button data-clip="${hex}" style="--tone:${hex}" aria-label="Copy ${label} ${hex}"><b></b>${label}<span>${hex}</span></button>`).join("")}</div>
+ <div class="study-actions"><small>Select a swatch to copy its hex value.</small><button data-clip="${e(css)}">Copy palette CSS</button></div></section>
+ <section><h2>Type contrast</h2><p>Each sample uses the darker or lighter end of the palette for the strongest contrast. Aim for at least 4.5:1 for small text.</p>
+ <div class="contrast-grid">${samples
+   .map(({ hex, label }) => {
+     const dark = (brightness(hex) + 0.05) / (brightness(ink) + 0.05),
+       light = (brightness(paper) + 0.05) / (brightness(hex) + 0.05);
+     return `<div style="background:${hex};color:${dark > light ? ink : paper}"><span>Aa</span>${dark > light ? "Ink" : "Paper"} on ${label}<br>${Math.max(dark, light).toFixed(2)}:1</div>`;
+   })
+   .join("")}</div></section>
+ <section><h2>More palettes</h2><div class="gd-grid">${[0, 1, 2].map((n) => card(studies[(next + n) % studies.length])).join("")}</div></section>`,
     path,
-    site.name + " color palette and gradients",
-    lesson,
+    name + " color palette and gradients",
+    description,
   );
 }

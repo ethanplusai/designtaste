@@ -1,4 +1,3 @@
-import { studies } from "./color-data.mjs";
 import { CATEGORIES } from "../../scripts/gallery-catalog.mjs";
 
 export const ORIGIN = "https://designtaste.wtf";
@@ -46,7 +45,7 @@ const brandMark = `<svg class="brand-svg" viewBox="0 0 28 28" fill="none" aria-h
 
 const searchIcon = `<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-const heartIcon = `<svg class="heart-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.25s-7.25-4.35-9.2-8.75C1.35 8.2 3.15 4.75 6.8 4.75c2.1 0 3.7 1.15 5.2 2.9 1.5-1.75 3.1-2.9 5.2-2.9 3.65 0 5.45 3.45 4 6.75-1.95 4.4-9.2 8.75-9.2 8.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+export const heartIcon = `<svg class="heart-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.25s-7.25-4.35-9.2-8.75C1.35 8.2 3.15 4.75 6.8 4.75c2.1 0 3.7 1.15 5.2 2.9 1.5-1.75 3.1-2.9 5.2-2.9 3.65 0 5.45 3.45 4 6.75-1.95 4.4-9.2 8.75-9.2 8.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 
 const arrowUpRight = `<svg class="ext-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -420,7 +419,6 @@ export function ycDirectory(sites) {
 }
 
 export function detail(site, sites) {
-  const study = studies.find(s => s.id === site.id);
   const related = sites
     .filter((x) => x.id !== site.id && x.category === site.category)
     .slice(0, 6);
@@ -460,7 +458,6 @@ export function detail(site, sites) {
       <section class="aside-card">
         <h2>What caught our eye</h2>
         <p>${e(site.observation || site.description)}</p>
-        ${study ? `<a class="text-link" href="${study.path}">Explore the ${e(site.name)} color palette →</a>` : ""}
       </section>
       <section class="aside-card">
         <h2>Details</h2>

@@ -85,8 +85,8 @@ for (const file of ["guides.css", "guides.js"])
   await cp(join(root, file), join(out, file));
 await page("guides", guideIndex());
 await page("fonts", fontDirectory());
-await page("colors", colorIndex(sites));
-for (const study of studies) await page(study.path, colorStudy(study, sites));
+await page("colors", colorIndex());
+for (const study of studies) await page(study.path, colorStudy(study));
 for (const entry of guides) await page(entry.path, guide(entry, sites));
 await page("about", info("about"));
 await page("submit", info("submit"));

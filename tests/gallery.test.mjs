@@ -545,22 +545,24 @@ test("favorites API deduplicates per visitor, ranks most-favorited first, and re
   assert.deepEqual(calls[1].cmds[0], ["ZADD", "designtaste:favorites", "3", "cursor"]);
 });
 
-test("gallery defaults to favorite-weighted popular order and displays favorite counts", async () => {
+test("homepage sorts by displayed likes after scrolling, pagination and votes", async () => {
   const lastId = sites[sites.length - 1].id;
   const secondLastId = sites[sites.length - 2].id;
   const posted = [];
   const d = dom(gallery(sites), "https://designtaste.wtf/");
   d.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  d.window.scrollY = 450;
   d.window.fetch = async (url, init) => {
     if (init?.method === "POST") {
       posted.push({ url, body: JSON.parse(init.body) });
-      return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: true, json: async () => ({ ok: true, count: 1 }) };
     }
     return {
       ok: true,
-      json: async () => ({ ok: true, ranking: [lastId, secondLastId],counts:{[lastId]:7,[secondLastId]:2} }),
+      json: async () => ({ ok: true, ranking: [lastId, secondLastId, sites[0].id], counts: { [lastId]: 7, [secondLastId]: 2, [sites[0].id]: 2 } }),
     };
   };
+  d.window.localStorage.setItem("designtaste:saved", JSON.stringify([lastId]));
   d.window.eval(script);
   // Allow fetch microtask chain to resolve
   await new Promise((r) => setTimeout(r, 15));
@@ -569,7 +571,13 @@ test("gallery defaults to favorite-weighted popular order and displays favorite 
   assert.equal(doc.querySelector("#sort").value, "popular");
   const orderedIds = [...doc.querySelectorAll(".site-card")].map((c) => c.dataset.id);
   assert.equal(orderedIds[0], lastId);
-  assert.equal(orderedIds[1], secondLastId);
+  assert.equal(orderedIds[1], sites[0].id);
+  assert.equal(orderedIds[2], secondLastId);
+  doc.querySelector("#load-more").click();
+  const visibleCounts = () => [...doc.querySelectorAll(".site-card:not([hidden]) [data-site-count]")]
+    .map(el => Number(el.textContent));
+  assert.equal(visibleCounts().length, 72);
+  assert.deepEqual(visibleCounts().slice(0, 4), [7, 2, 2, 0]);
   assert.equal(doc.querySelector(`.site-card[data-id="${lastId}"] [data-site-count]`).textContent,"7");
   assert.equal(doc.querySelector(`.site-card[data-id="${secondLastId}"] [data-site-count]`).textContent,"2");
 
@@ -577,7 +585,10 @@ test("gallery defaults to favorite-weighted popular order and displays favorite 
   doc.querySelector(`.site-card[data-id="${lastId}"] .save-btn`).click();
   assert.equal(posted.length, 1);
   assert.equal(posted[0].url, "/api/favorites/");
-  assert.deepEqual(posted[0].body, { id: lastId, action: "add" });
+  assert.deepEqual(posted[0].body, { id: lastId, action: "remove" });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.deepEqual(visibleCounts().slice(0, 4), [2, 2, 1, 0]);
+  assert.equal(visibleCounts().length, 72);
   d.window.close();
 });
 

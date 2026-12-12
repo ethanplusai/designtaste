@@ -252,7 +252,7 @@ export function gallery(sites, { category = null } = {}) {
       <div class="toolbar-controls js-only">
         <label for="sort" class="sr-only">Sort websites</label>
         <select id="sort" class="control-select">
-          <option value="popular" selected>Popular</option>
+          <option value="popular" selected>Most liked</option>
           <option value="curated">Curated</option>
           <option value="newest">Newest</option>
           <option value="az">Name, A–Z</option>

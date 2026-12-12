@@ -1,3 +1,14 @@
+import { typefaces } from "../apps/gallery/typefaces.mjs";
+import { studies } from "../apps/gallery/color-data.mjs";
+import { colorIndex, colorStudy } from "../apps/gallery/colors.mjs";
+import { buildTextures } from "./guide-textures.mjs";
+import { guides } from "../apps/gallery/guide-data.mjs";
+import {
+  guideIndex,
+  guide,
+  buildFonts,
+  fontDirectory,
+} from "../apps/gallery/guides.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, rm, cp, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -69,6 +80,17 @@ async function page(path, html) {
 setRepoStars(await fetchRepoStarCount());
 
 await page("", gallery(sites));
+await buildFonts(out);
+await buildTextures(out);
+for (const file of ["guides.css", "guides.js"])
+  await cp(join(root, file), join(out, file));
+await page("guides", guideIndex());
+await cp(join(root,"specimens"),join(out,"specimens"),{recursive:true});
+await writeFile(join(out,"fonts.json"),JSON.stringify(typefaces));
+await page("fonts", fontDirectory());
+await page("colors", colorIndex());
+for (const study of studies) await page(study.path, colorStudy(study));
+for (const entry of guides) await page(entry.path, guide(entry, sites));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
@@ -118,7 +140,10 @@ async function processSiteWorker() {
   }
 }
 await Promise.all(
-  Array.from({ length: Math.min(CONCURRENCY, sites.length || 1) }, processSiteWorker),
+  Array.from(
+    { length: Math.min(CONCURRENCY, sites.length || 1) },
+    processSiteWorker,
+  ),
 );
 
 const staticOg = join(root, "og.jpg");
@@ -131,6 +156,11 @@ if (existsSync(staticOg)) {
   await sharp(cover).jpeg({ quality: 90 }).toFile(join(out, "og.jpg"));
 }
 const paths = [
+  "/guides/",
+  "/fonts/",
+  "/colors/",
+  ...studies.map((s) => s.path),
+  ...guides.map((entry) => entry.path),
   "/",
   "/about/",
   "/submit/",
@@ -155,7 +185,7 @@ await writeFile(
 await writeFile(join(out, "catalog.json"), JSON.stringify(sites, null, 2));
 await writeFile(
   join(out, "llms.txt"),
-  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
+  `# DesignTaste\n\nAn independent, MIT open-source gallery of website design inspiration.\n\n- [Gallery](${ORIGIN}/): Browse ${sites.length} curated websites.\n- [Y Combinator](${ORIGIN}/y-combinator/): Design inspiration from Y Combinator company websites.\n- [Open MCP](${ORIGIN}/mcp/): Zero-auth remote MCP server at \`${ORIGIN}/api/mcp/\` (tools: search_fonts, search_sites, get_site, list_categories, get_saved_list, create_saved_list, submit_site).\n- [Get the skill](${ORIGIN}/skill/): Install with \`npx skills add ethanplusai/designtaste\`.\n- [Fonts JSON](${ORIGIN}/fonts.json): Font families, licenses, download links and CSS imports.\n- [Catalog JSON](${ORIGIN}/catalog.json): Full machine-readable catalog with URLs, categories, tags, dates, credits, and editorial observations.\n- [Submit](${ORIGIN}/submit/): Submit any public HTTPS website URL for curation.\n- [About](${ORIGIN}/about/): Credits, privacy, and removal requests.\n\nScreenshots are historical captures, not live embeds. Designs and trademarks belong to their creators. Editorial observations are opinions, not objective quality measurements.\n`,
 );
 await writeFile(
   join(out, "release.json"),

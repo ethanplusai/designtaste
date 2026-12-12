@@ -1,3 +1,4 @@
+import favorites from "../api/favorites.js";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, statSync, realpathSync } from "node:fs";
 import { resolve, join, extname, sep } from "node:path";
@@ -31,7 +32,8 @@ export function createPreviewServer(directory) {
       const pathname = decodeURIComponent(
         new URL(req.url, "http://localhost").pathname,
       );
-      if (pathname === "/api/submit") {
+      const isFavorite = pathname === "/api/favorites/" || pathname === "/api/favorites";
+      if (pathname === "/api/submit" || isFavorite) {
         const resAdapter = {
           setHeader: (k, v) => res.setHeader(k, v),
           status(code) {
@@ -44,7 +46,7 @@ export function createPreviewServer(directory) {
             };
           },
         };
-        await submitHandler(req, resAdapter);
+        await (isFavorite ? favorites : submitHandler)(req, resAdapter);
         return;
       }
       if (!["GET", "HEAD"].includes(req.method || "")) {

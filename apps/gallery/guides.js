@@ -79,12 +79,18 @@ if (hearts.length) {
   // The write response is fresher than a cached GET for up to 15 + 60 seconds.
   let liked = new Set(),
     ranking = [],
+    counts = null,
     revision = 0;
   function restore() {
     try {
       const snapshot = JSON.parse(localStorage.getItem(key));
       if (Array.isArray(snapshot?.liked)) liked = new Set(snapshot.liked);
-      if (snapshot?.until > Date.now() && Array.isArray(snapshot.ranking)) {
+      if (
+        snapshot?.until > Date.now() &&
+        snapshot.counts &&
+        Array.isArray(snapshot.ranking)
+      ) {
+        counts = snapshot.counts;
         ranking = snapshot.ranking;
         return true;
       }
@@ -121,12 +127,19 @@ if (hearts.length) {
     for (const btn of hearts) {
       const active = liked.has(btn.dataset.paletteLike);
       btn.setAttribute("aria-pressed", String(active));
+      const count = counts ? (counts[btn.dataset.paletteLike] ?? 0) : null;
+      const formatted = count === null ? "–" : count.toLocaleString("en-US");
+      btn.querySelector("[data-like-count]").textContent = formatted;
+      const label = btn.querySelector("[data-like-label]");
+      if (label) label.textContent = active ? "Liked" : "Like";
+      const description =
+        count === null
+          ? ""
+          : ", " + formatted + (count === 1 ? " like" : " likes");
       btn.setAttribute(
         "aria-label",
-        (active ? "Unlike " : "Like ") + btn.dataset.name,
+        (active ? "Unlike " : "Like ") + btn.dataset.name + description,
       );
-      if (btn.querySelector("span"))
-        btn.querySelector("span").textContent = active ? "Liked" : "Like";
     }
     if (!grid) return;
     for (const btn of filters)
@@ -162,12 +175,13 @@ if (hearts.length) {
     const fresh = restore();
     render();
     const started = revision;
-    if (grid && !fresh)
+    if (!fresh)
       fetch("/api/favorites/?kind=palette")
         .then((res) => res.json())
         .then((data) => {
           if (started === revision && Array.isArray(data.ranking)) {
             ranking = data.ranking;
+            counts = data.counts ?? null;
             render();
           }
         })
@@ -197,6 +211,7 @@ if (hearts.length) {
           if (!res.ok || !data.ok || !Array.isArray(data.ranking))
             throw Error();
           ranking = data.ranking;
+          counts = data.counts ?? null;
           if (add) liked.add(id);
           else liked.delete(id);
           try {
@@ -205,6 +220,7 @@ if (hearts.length) {
               JSON.stringify({
                 liked: [...liked],
                 ranking,
+                counts,
                 until: Date.now() + 75000,
               }),
             );

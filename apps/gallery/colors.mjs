@@ -56,7 +56,7 @@ function page(body, path, title, description) {
 const art = (gradient) =>
   `<div class="study-art" style="background:${gradient}" aria-hidden="true"></div>`;
 export function paletteHeart(study, full = false) {
-  return `<button class="palette-heart" type="button" data-palette-like="${study.id}" data-name="${e(study.name)}" aria-pressed="false" aria-label="Like ${e(study.name)}">${heartIcon}${full ? "<span>Like</span>" : ""}</button>`;
+  return `<button class="palette-heart" type="button" data-palette-like="${study.id}" data-name="${e(study.name)}" aria-pressed="false" aria-label="Like ${e(study.name)}">${heartIcon}${full ? "<span data-like-label>Like</span>" : ""}<span data-like-count>–</span></button>`;
 }
 // Filter on the three expressive swatches, excluding ink and paper.
 const families = [

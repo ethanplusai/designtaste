@@ -336,25 +336,6 @@
   }
 }
 
-@media (max-width: 460px) {
-  .nav-pill .brand > span {
-    display: none;
-  }
-  .nav-pill .nav-github {
-    margin-left: auto;
-  }
-}
-@media (max-width: 360px) {
-  .nav-pill .nav-github-count {
-    display: none;
-  }
-  .nav-pill .nav-cta {
-    padding: 0 6px;
-  }
-  .nav-pill .nav-links a {
-    padding-inline: 4px;
-  }
-}
 .study-art {
   position: relative;
   aspect-ratio: 1.35;
@@ -540,7 +521,7 @@
   position: absolute;
   right: 12px;
   top: 12px;
-  padding: 0;
+  padding: 0 12px;
   background: #08080bc9;
   color: white;
   border-color: #ffffff36;
@@ -659,3 +640,5 @@
     font-size: 16px;
   }
 }
+
+.palette-heart [data-like-count] { font-variant-numeric: tabular-nums; }

@@ -369,6 +369,7 @@ textarea:focus-visible {
 }
 
 .nav-links a {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2086,6 +2087,50 @@ dd a:hover {
   }
 }
 
+@media (max-width: 1260px) {
+  .nav-pill { gap: 8px; }
+  .nav-links { margin-left: 0; }
+  .nav-links a { padding-inline: 7px; }
+  .js .nav-search { width: 204px; }
+}
+@media (max-width: 1150px) {
+  .nav-pill .brand > span { display: none; }
+}
+@media (max-width: 850px) {
+  .nav-links a[href="/mcp/"],
+  .nav-links a[href="/skill/"],
+  .nav-links a[href="/about/"] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nav-links a[href="/"],
+  .nav-links a[href="/y-combinator/"] { display: none; }
+  .nav-pill .brand > span { display: inline; }
+}
+@media (max-width: 600px) {
+  .nav-pill .brand > span { display: none; }
+}
+@media (max-width: 495px) {
+  .nav-github-count { display: none; }
+  .nav-pill .nav-github { padding: 0; width: 36px; }
+  .nav-pill .nav-links a { padding-inline: 5px; }
+}
+@media (max-width: 450px) {
+  .nav-cta span, .nav-saved-link span:first-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .nav-pill .nav-cta { padding: 0; width: 36px; }
+  .nav-pill .nav-saved-link { min-width: 32px; justify-content: center; }
+}
+@media (max-width: 365px) {
+  .nav-links .saved-badge { display: none; }
+  .nav-pill .nav-actions { gap: 2px; }
+}
 @media (max-width: 1024px) {
   :root {
     --gutter: 20px;
@@ -2133,13 +2178,6 @@ dd a:hover {
   }
   .nav-links {
     margin-left: 2px;
-  }
-  .nav-links a[href="/"],
-  .nav-links a[href="/y-combinator/"],
-  .nav-links a[href="/mcp/"],
-  .nav-links a[href="/skill/"],
-  .nav-links a[href="/about/"] {
-    display: none;
   }
   .mcp-tools-grid {
     grid-template-columns: 1fr;

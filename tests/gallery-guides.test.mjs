@@ -28,7 +28,10 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
   const index = new JSDOM(guideIndex()).window.document;
   const home = new JSDOM(gallery(sites)).window.document;
   assert.ok(home.querySelector('footer a[href="/guides/"]'));
-  assert.equal(home.querySelector('header a[href="/guides/"]'), null);
+  assert.equal(
+    home.querySelector('header a[href="/guides/"]').textContent,
+    "Fonts",
+  );
   assert.equal(home.querySelector('script[src="/guides.js"]'), null);
   for (const g of guides) {
     if (!g.palette)
@@ -71,10 +74,13 @@ test("posters cover every face and use distinct slots for every shuffle", () => 
     }
   }
 });
-test("font and color directories stay separate and out of the main menu", () => {
+test("font and color directories have separate main menu links", () => {
   const home = new JSDOM(gallery(sites)).window.document;
   assert.ok(home.querySelector('footer a[href="/colors/"]'));
-  assert.equal(home.querySelector('header a[href="/colors/"]'), null);
+  assert.equal(
+    home.querySelector('header a[href="/colors/"]').textContent,
+    "Colors",
+  );
   const fonts = new JSDOM(guideIndex()).window.document;
   assert.equal(fonts.querySelector('main a[href^="/palettes/"]'), null);
   assert.ok(fonts.querySelector('main a[href="/fonts/"]'));
@@ -121,6 +127,8 @@ test("palette pages have independent links, gradient presets, hearts and five di
     assert.ok(index.querySelector('[data-palette-like="' + study.id + '"]'));
     const doc = new JSDOM(colorStudy(study)).window.document;
     assert.equal(doc.querySelectorAll("[data-pattern]").length, 9);
+    assert.ok(doc.querySelector('nav a[href="/colors/"][aria-current="page"]'));
+    assert.ok(doc.querySelector(".palette-heading [data-like-count]"));
     assert.equal(doc.querySelectorAll(".study-swatches button").length, 5);
     assert.equal(doc.querySelectorAll("main a[href^='/sites/']").length, 0);
     assert.equal(
@@ -148,7 +156,7 @@ test("palette likes are idempotent, ranked, reversible and isolated from sites",
   await vote("oxide", "a");
   const result = await vote("oxide", "b");
   assert.deepEqual(result.body.ranking, ["oxide", "lagoon"]);
-  assert.ok(!("counts" in result.body));
+  assert.deepEqual(result.body.counts, { oxide: 2, lagoon: 1 });
   assert.deepEqual((await getFavoritesRanking({ env: {} })).body.ranking, []);
   await vote("lagoon", "a", "remove");
   assert.deepEqual(
@@ -168,7 +176,7 @@ test("preview palette writes and reads share a separate key", async () => {
       calls.push(JSON.parse(init.body)[0]);
       return {
         ok: true,
-        json: async () => [{ result: ["lagoon", "unknown"] }],
+        json: async () => [{ result: ["lagoon", "23", "unknown", "56"] }],
       };
     },
   };
@@ -179,6 +187,9 @@ test("preview palette writes and reads share a separate key", async () => {
   const list = await getFavoritesRanking({ ...options, palette: true });
   assert.deepEqual(saved.body.ranking, ["lagoon"]);
   assert.deepEqual(list.body.ranking, saved.body.ranking);
+  assert.deepEqual(list.body.counts, { lagoon: 23 });
+  assert.deepEqual(saved.body.counts, list.body.counts);
+  assert.ok(calls[1].includes("WITHSCORES"));
   assert.equal(calls[0][0], "EVAL");
   assert.equal(calls[0][4], calls[1][1]);
   assert.match(calls[1][1], /preview-palettes/);

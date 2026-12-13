@@ -79,7 +79,7 @@ function tiles(group) {
         const slot = position++;
         if (kind(g) !== group) return "";
         return `<a href="${g.path}${g.pair ? "#pair-" + (j + 1) : ""}">${poster(names, slot)}
- <div class="gd-caption">${g.pair ? names.join(" + ") : g.name}<span aria-hidden="true">↗</span></div></a>`;
+ <div class="gd-caption">${g.pair ? names.join(" + ") : g.name}</div></a>`;
       });
     })
     .join("");
@@ -97,7 +97,7 @@ export function guideIndex() {
     "Find free alternatives to familiar typefaces and compare heading and body fonts side by side.";
   return wrap(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>Font guides</h1><p class="gd-intro">${intro}</p>
- <div class="gd-tabs"><a href="/fonts/">Font library ↗</a><a href="#pairings">Jump to pairings ↓</a></div>
+ <div class="gd-tabs"><a href="/fonts/">Font library</a><a href="#pairings">Jump to pairings ↓</a></div>
  ${["Free alternatives", "Font pairings"]
    .map(
      (group) =>
@@ -135,7 +135,7 @@ function paletteRow(study, i) {
     ":root {\n" +
     colors.map((c, j) => "  --" + roles[j] + ": " + c + ";").join("\n") +
     "\n}";
-  return `<article><div class="gd-sheet" style="--paper:${bg};color:${ink}"><div class="gd-label" style="color:${accent}">Studio Index / 0${i + 1}</div><div class="gd-sample">Selected works</div><div class="gd-body">A collection of objects, printed matter and spatial identities.</div><div class="gd-rule" style="background:${accent}"></div></div><div class="gd-notes"><h2><a href="${path}">${e(name)} ↗</a></h2>${paletteHeart(study, true)}<p>${note}</p><div class="gd-chips">${colors.map((c, j) => `<button data-clip="${c}"><span style="background:${c}"></span>${roles[j]}<br>${c}</button>`).join("")}</div><small>Contrast on surface · Text ${contrast(ink, bg)}:1 · Accent ${contrast(accent, bg)}:1 · Secondary ${contrast(muted, bg)}:1</small>${copy(css)}</div></article>`;
+  return `<article><div class="gd-sheet" style="--paper:${bg};color:${ink}"><div class="gd-label" style="color:${accent}">Studio Index / 0${i + 1}</div><div class="gd-sample">Selected works</div><div class="gd-body">A collection of objects, printed matter and spatial identities.</div><div class="gd-rule" style="background:${accent}"></div></div><div class="gd-notes"><h2><a href="${path}">${e(name)}</a></h2>${paletteHeart(study, true)}<p>${note}</p><div class="gd-chips">${colors.map((c, j) => `<button data-clip="${c}"><span style="background:${c}"></span>${roles[j]}<br>${c}</button>`).join("")}</div><small>Contrast on surface · Text ${contrast(ink, bg)}:1 · Accent ${contrast(accent, bg)}:1 · Secondary ${contrast(muted, bg)}:1</small>${copy(css)}</div></article>`;
 }
 const examples = {
   Söhne:
@@ -176,7 +176,7 @@ function typeRow(g, [a, b, note], i) {
  <div class="gd-body" style="font-family:'${b}',${fallback(b)}">${e(examples[g.name])}</div>
  <div class="gd-figures" style="font-family:'${b}',${fallback(b)}">0123456789 &amp; @ % ? !</div></div>
  <div class="gd-notes"><h2>${g.pair ? a + " + " + b : a}</h2>${g.pair ? `<small>Heading · ${a} &nbsp; / &nbsp; Body · ${b}</small>` : ""}<p>${note}</p>
- ${copy(css)}<div class="gd-download">${unique.map((n) => `<a href="https://fontsource.org/fonts/${faceId(n)}">Get ${n} ↗</a> <a href="/fonts/${n === "Geist" ? "OFL" : faceId(n)}.txt">License</a>`).join("<br>")}</div></div></article>`;
+ ${copy(css)}<div class="gd-download">${unique.map((n) => `<a href="https://fontsource.org/fonts/${faceId(n)}">Get ${n}</a> <a href="/fonts/${n === "Geist" ? "OFL" : faceId(n)}.txt">License</a>`).join("<br>")}</div></div></article>`;
 }
 function fallback(face) {
   return /Mono|Code/.test(face)
@@ -194,7 +194,7 @@ export function guide(g, sites) {
  ${g.palette ? "" : tools}
  ${g.palette ? palettes.map(paletteRow).join("") : g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}
  <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Posters use regular and bold Latin type. The body samples and CSS use regular weight. For the CSS imports, install the linked Fontsource packages in your project."}</p>
- ${g.palette ? "" : `<aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)} ↗</a></h2><p>${e(ref.observation)}</p></aside>`}
+ ${g.palette ? "" : `<aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)}</a></h2><p>${e(ref.observation)}</p></aside>`}
  <a class="gd-all" href="${g.palette ? "/colors/" : "/guides/"}">Browse all ${g.palette ? "palettes" : "font guides"} →</a><div role="status" class="gd-status"></div>`,
     g.path,
     title(g),
@@ -216,7 +216,7 @@ export function fontDirectory() {
  <div class="gd-poster" data-art="${index}" aria-hidden="true"><span class="gd-face" data-preview="${face.id}" data-original="${label}">${label}</span></div>
  <div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
  <div class="type-sources"><span>${styles[face.category]} · <a href="/specimens/${face.id}.txt">${face.license}</a></span>
- <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font ↗</a></div></div>`;
+ <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font</a></div></div>`;
     })
     .join("");
   return wrap(
@@ -229,7 +229,7 @@ export function fontDirectory() {
    .join("")}</select>
  <input data-sample maxlength="36" aria-label="Preview text" placeholder="Type to preview all fonts"><span role="status">${typefaces.length} fonts</span></div>
  <div class="gd-grid" data-palette-grid>${items}</div><p data-no-likes hidden></p><div role="status" class="gd-status"></div>
- <aside><a class="gd-all" href="/guides/">Alternatives and pairings →</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON) ↗</a></aside></div>`,
+ <aside><a class="gd-all" href="/guides/">Alternatives and pairings →</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON)</a></aside></div>`,
     "/fonts/",
     "Font library",
     "Try your own text in " +

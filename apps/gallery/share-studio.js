@@ -846,7 +846,7 @@ function ensureModal() {
             <button type="button" class="btn btn-primary" id="studio-copy-btn">Copy image</button>
             <button type="button" class="btn btn-ghost" id="studio-download-btn">Download PNG</button>
             <button type="button" class="btn btn-ghost" id="studio-zip-btn" hidden>Download all (.zip)</button>
-            <a class="btn btn-ghost" id="studio-x-btn" target="_blank" rel="noopener">Post on X ↗</a>
+            <a class="btn btn-ghost" id="studio-x-btn" target="_blank" rel="noopener">Post on X</a>
           </div>
 
           <p class="studio-status" id="studio-status" role="status" aria-live="polite" hidden></p>

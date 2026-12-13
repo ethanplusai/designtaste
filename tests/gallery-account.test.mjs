@@ -272,3 +272,61 @@ test("Vercel preview uses a fixed branch callback and separate account storage",
   assert.notEqual(preview.accountKey("24"), production.accountKey("24"));
   assert.notEqual(preview.sessionKey("same"), production.sessionKey("same"));
 });
+
+test("browser saves require review and merge once without voting or clearing local data", async () => {
+  const script = readFileSync(new URL("../apps/gallery/account.js", import.meta.url), "utf8");
+  const a = initial(github);
+  a.likes = ["linear", "cursor"];
+  const sites = ["linear", "cursor", "subframe"].map((id) => ({ id, name: id }));
+  const raw = JSON.stringify(["subframe", "subframe", "cursor", "gone", 9]);
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  for (const guestView of [true, false]) {
+    const d = new JSDOM(info("account"), {
+      runScripts: "outside-only",
+      url: origin + "/account/" + (guestView ? "?profile=24" : "#browser-saves"),
+    });
+    const { document: doc, localStorage: storage } = d.window;
+    doc.cookie = "__Host-member=1; Secure; Path=/";
+    storage.setItem("designtaste:saved", raw);
+    let posts = 0;
+    a.public = guestView;
+    d.window.fetch = async (url, options) => {
+      if (url.includes("account-sites")) return Response.json(sites);
+      if (options?.method === "POST") {
+        if (++posts === 1) return Response.json({ message: "Retry" }, { status: 503 });
+        update(a, JSON.parse(options.body));
+      }
+      return Response.json(url.includes("?profile") ? visible(a) : a);
+    };
+    try {
+      d.window.eval(script);
+      await tick();
+      assert.equal(posts, 0);
+      const panel = doc.querySelector("#browser-saves");
+      if (guestView) {
+        assert.equal(panel, null);
+        continue;
+      }
+      assert.ok(panel.open);
+      assert.match(panel.textContent, /Review 1 browser save/);
+      assert.match(panel.textContent, /Only you/);
+      const button = panel.querySelector("button");
+      button.click();
+      await tick();
+      assert.equal(button.disabled, false);
+      assert.equal(storage.length, 1);
+      button.click();
+      await tick();
+      assert.equal(posts, 2);
+      assert.deepEqual(a.likes, ["linear", "cursor", "subframe"]);
+      assert.equal(doc.querySelector("#browser-saves"), null);
+      doc.querySelector('[data-do="unlike"][data-key="subframe"]').click();
+      await tick();
+      assert.deepEqual(a.likes, ["linear", "cursor"]);
+      assert.equal(doc.querySelector("#browser-saves"), null);
+      assert.equal(storage.getItem("designtaste:saved"), raw);
+    } finally {
+      d.window.close();
+    }
+  }
+});

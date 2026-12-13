@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Inspiration-led design for websites, apps, components, portfolios, emails and decks. If the project already has a design system, match that system instead of gathering new references. Preserve existing brand colors. Use Redesign to compare three working alternatives with the original before applying a choice. Use for new designs, redesigns, visual polish, and requests to work from a reference link, a particular section or a named style. Use the DesignTaste MCP to study how real sites explain products. Combine techniques from multiple examples into an original visual for the actual product. Extract styles, check the result on desktop and mobile, and document the brand in BRAND.md.
+description: Use for UI and CSS edits including button hover and focus states, visual polish, websites, apps, components, portfolios, emails and decks. If the project already has a design system, match that system instead of gathering new references. Preserve existing brand colors. For ordinary redesigns check direction before building. Only preview competing versions on explicit request. Use for new designs, redesigns, and requests to work from a reference link, a particular section or a named style. Use the DesignTaste MCP to study how real sites explain products. Combine techniques from multiple examples into an original visual for the actual product. Extract styles, check the result on desktop and mobile, and document the brand in BRAND.md.
 ---
 
 # Design taste
@@ -9,9 +9,9 @@ The first screen should let a stranger see what the product does. Learn how seve
 
 For a product or service, finish this sentence before looking for styles. “Someone brings ___, does ___, and can now see or do ___.” Identify the most surprising change, constraint or decision. Pick one specific example to carry through the visual. Inspect the actual product, materials and supplied evidence. Mark unknowns. For a writer, portfolio or information site, let an actual excerpt, project or answer do that work. Preserve deliberate simplicity.
 
-Pick the job:
+Pick the job. A general request like "Redesign it" stays on the regular path. Follow step 1 and check in before writing any previews or code unless authorized to build. A request for ideas alone calls for descriptions.
 
-- **`/design-taste redesign` or competing versions of an existing page or app:** read [Redesign](references/redesign.md) first. Compare three working alternatives with the original on desktop and phone. In this mode check in after previews and before changing the project. Keep scoped fixes and requests for one direct implementation on the normal path.
+- **`/design-taste redesign` or an explicit request to build competing versions of an existing page or app:** read [Redesign](references/redesign.md) first. Compare three working alternatives with the original on desktop and phone. In this mode check in after previews and before changing the project. Keep scoped fixes and requests for one direct implementation on the normal path.
 - **A whole page or site** (new or redesign): follow the workflow below. Respect an existing design system. If asked to match a specific site exactly, use its layout and visual system within the requested scope.
 - **A piece** ("I like the hero from this", "their pricing table", "that nav"): see [Pieces](#pieces).
 - **A small change, or a project that already has a design system:** that system is the reference. Extract it (step 2) and match it. Do not gather a new moodboard.

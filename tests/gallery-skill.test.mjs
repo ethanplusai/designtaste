@@ -95,6 +95,7 @@ test("gallery selection preserves the host palette on redesigns", () => {
 test("Redesign previews are opt-in and keep the original until selection", () => {
   const skill = readFileSync(join(skillDir, "SKILL.md"), "utf8");
   assert.match(skill, /\/design-taste redesign.*references\/redesign.md/);
+  assert.match(skill, /"Redesign it" stays on the regular path/);
   const mode = readFileSync(join(skillDir, "references/redesign.md"), "utf8");
   assert.match(mode, /Keep the original implementation and brand documents untouched/);
   assert.match(mode, /If the original wins, leave the project intact/);

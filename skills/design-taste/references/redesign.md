@@ -1,6 +1,6 @@
 # Redesign
 
-Use this mode for an existing page or app when the user asks for Redesign or wants competing versions. Accept a route, local project, public URL or screenshots. If the target is unclear, ask which screen and task matter. Honor a requested number of options or a narrower scope.
+Use this mode for an existing page or app only for `/design-taste redesign` or a request to build multiple previews. For a generic redesign request, return to step 1 of the main skill and check in first. Accept a route, local project, public URL or screenshots. If the target is unclear, ask which screen and task matter. Honor a requested number of options or a narrower scope.
 
 ## Establish one baseline
 

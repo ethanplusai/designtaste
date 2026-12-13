@@ -34,6 +34,11 @@ async function walk(dir) {
             url.startsWith("/_vercel/")
           )
             continue;
+          if (url === "/api/account/?login&submit") {
+            assert.ok((await stat(resolve("api/account.js"))).isFile());
+            links++;
+            continue;
+          }
           const dest = join(root, url.split(/[?#]/)[0]);
           await stat(url.endsWith("/") ? join(dest, "index.html") : dest).catch(
             () => {

@@ -1,3 +1,4 @@
+import { checkWrite, requireUser, errors } from "../lib/accounts.js";
 import { randomBytes } from "node:crypto";
 import sites from "../apps/gallery/sites.json" with { type: "json" };
 
@@ -574,9 +575,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, message: "Method not allowed." });
   }
 
-  const origin = req.headers?.origin || req.headers?.referer || "";
-  if (origin && !isAllowedOrigin(origin)) {
-    return res.status(403).json({ ok: false, message: "Origin not allowed." });
+  try {
+    checkWrite(req);
+    await requireUser(req);
+  } catch (error) {
+    return errors(res, error);
   }
 
   const realIp = String(

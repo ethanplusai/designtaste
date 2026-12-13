@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Curator CLI for reviewing, approving, or dismissing website submissions
- * queued in Upstash Redis via https://designtaste.wtf/submit/ or MCP submit_site.
+ * queued in Upstash Redis via https://designtaste.wtf/submit/ after GitHub sign-in.
  *
  * Usage:
  *   npm run submissions                     List all pending submissions

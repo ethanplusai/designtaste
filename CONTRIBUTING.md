@@ -1,10 +1,10 @@
 # Contributing to DesignTaste
 
-DesignTaste is an independent, MIT open-source website inspiration gallery and open MCP server. Anyone can submit a website or improve the codebase.
+DesignTaste is an independent, MIT open-source website inspiration gallery and members-only MCP server. Anyone can submit a website or improve the codebase.
 
 ## Submitting a website
 
-The fastest way — no GitHub account required — is dropping the URL on **[designtaste.wtf/submit/](https://designtaste.wtf/submit/)** or calling the `submit_site` tool on the open MCP (`https://designtaste.wtf/api/mcp/`).
+Sign in with GitHub at **[designtaste.wtf/submit/](https://designtaste.wtf/submit/)** to suggest a site.
 
 ### What fits
 

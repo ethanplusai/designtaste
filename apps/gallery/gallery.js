@@ -109,9 +109,21 @@ function readSaved() {
   return new Set();
 }
 
-let savedSet = readSaved();
+const member = document.cookie.split(/; */).includes("__Host-member=1");
+let savedSet = member ? new Set() : readSaved();
+let memberReady = false;
+addEventListener("dt-loaded", ({detail}) => {
+  memberReady = true;
+  savedSet = new Set(detail);
+  syncSavedUI();
+  onSavedChanged?.();
+});
 
 function persistSaved() {
+  if (member) {
+    dispatchEvent(new CustomEvent("dt-likes", {detail: [...savedSet]}));
+    return;
+  }
   try {
     localStorage.setItem(SAVED_KEY, JSON.stringify([...savedSet]));
   } catch {}
@@ -261,6 +273,7 @@ document.addEventListener("click", (e) => {
   e.stopPropagation();
   const id = btn.dataset.saveId;
   if (!id) return;
+  if (member && !memberReady) return;
   const adding = !savedSet.has(id);
   if (adding) savedSet.add(id);
   else savedSet.delete(id);
@@ -271,7 +284,7 @@ document.addEventListener("click", (e) => {
 });
 
 addEventListener("storage", (e) => {
-  if (e.key !== SAVED_KEY) return;
+  if (member || e.key !== SAVED_KEY) return;
   savedSet = readSaved();
   syncSavedUI();
   if (typeof onSavedChanged === "function") onSavedChanged();
@@ -844,7 +857,7 @@ if (searchInputs.length && sort) {
   });
 
   sharedListSaveAll?.addEventListener("click", () => {
-    if (!activeList?.ids?.length) return;
+    if ((member && !memberReady) || !activeList?.ids?.length) return;
     for (const id of activeList.ids) {
       if (!savedSet.has(id)) {
         savedSet.add(id);
@@ -855,7 +868,7 @@ if (searchInputs.length && sort) {
     syncSavedUI();
     sharedListSaveAll.textContent = "Saved all!";
     setTimeout(() => {
-      sharedListSaveAll.textContent = "Save all locally";
+      sharedListSaveAll.textContent = "Save all";
     }, 1800);
   });
 

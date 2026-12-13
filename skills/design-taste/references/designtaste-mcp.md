@@ -1,16 +1,10 @@
 # Using the DesignTaste MCP
 
-DesignTaste (designtaste.wtf) is a hand-picked gallery of standout websites with an open MCP server. It needs no account and no API key.
+The gallery is public. Its MCP endpoint `https://designtaste.wtf/api/mcp/` requires an account token.
 
 ## Connecting
 
-If the `designtaste` tools aren't available, the server isn't connected. Endpoint: `https://designtaste.wtf/api/mcp/` (Streamable HTTP, no auth).
-
-- Claude Code: `claude mcp add --transport http designtaste https://designtaste.wtf/api/mcp/`
-- Codex: `codex mcp add designtaste --url https://designtaste.wtf/api/mcp/`
-- Cursor, Claude Desktop, Windsurf: add `{ "mcpServers": { "designtaste": { "url": "https://designtaste.wtf/api/mcp/" } } }`
-
-Installing the design-taste plugin for Claude Code connects it automatically. Don't edit the person's config without asking. Tell them the one line to run, and carry on with the fallback below meanwhile.
+If the tools are unavailable or return 401, direct the person to https://designtaste.wtf/mcp/ to sign in with GitHub and configure DESIGNTASTE_MCP_TOKEN locally. Never ask for credentials in chat or put them in URLs. Do not edit client settings without permission. On 429 respect Retry-After. Continue with the fallback below while offline.
 
 ## Tools
 

@@ -1,18 +1,53 @@
+import { typefaces } from "../apps/gallery/typefaces.mjs";
+import { studies } from "../apps/gallery/color-data.mjs";
 import { createHmac } from "node:crypto";
 import sites from "../apps/gallery/sites.json" with { type: "json" };
 
-const FAVORITES_ZSET = "designtaste:favorites";
-const VOTERS_PREFIX = "designtaste:fav:voters:";
+// Preserve existing production keys even if preview shares the Redis instance.
+function sitePrefix(env) {
+  return env.VERCEL_ENV === "preview" ? "designtaste:preview:" : "designtaste:";
+}
+function siteRankingKey(env) {
+  return sitePrefix(env) + "favorites";
+}
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_TOGGLES = 60;
 const SITE_ID_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const KNOWN_SITE_IDS = new Set(sites.map((s) => s.id));
+
+const paletteIds = new Set(studies.map((s) => s.id));
+const paletteVoters = new Map();
+const fontIds = new Set(typefaces.map((f) => f.id));
+const fontVoters = new Map();
+function collectionKey(env, font) {
+  return (
+    "designtaste:{" +
+    (env.VERCEL_ENV === "preview" ? "preview-" : "") +
+    (font ? "fonts" : "palettes") +
+    "}"
+  );
+}
+
+// A vote and its ranking change must be atomic across concurrent visitors.
+// Read aggregate scores with the ordered IDs. Use the same slot for both keys.
+const collectionVote = `
+  redis.call(ARGV[1], KEYS[1], ARGV[2])
+  local count = redis.call('SCARD', KEYS[1])
+  if count == 0 then
+    redis.call('ZREM', KEYS[2], ARGV[3])
+  else
+    redis.call('ZADD', KEYS[2], count, ARGV[3])
+  end
+  return redis.call('ZREVRANGE', KEYS[2], 0, 499, 'WITHSCORES')
+`;
 
 const memoryVoters = new Map();
 const rateBuckets = new Map();
 
 export function resetFavoritesState() {
   memoryVoters.clear();
+  paletteVoters.clear();
+  fontVoters.clear();
   rateBuckets.clear();
 }
 
@@ -34,13 +69,11 @@ export function isAllowedOrigin(originHeader) {
 }
 
 function getRedisConfig(env = process.env) {
-  const url = (
-    env.KV_REST_API_URL ||
-    env.UPSTASH_REDIS_REST_URL ||
-    ""
-  ).replace(/\/+$/, "");
-  const token =
-    env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || "";
+  const url = (env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL || "").replace(
+    /\/+$/,
+    "",
+  );
+  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || "";
   if (!url || !token) return null;
   return { url, token };
 }
@@ -97,44 +130,75 @@ function checkToggleRate(clientKey, now = Date.now()) {
   return { allowed: true, retryAfter: 0 };
 }
 
-function memoryRanking() {
-  return [...memoryVoters.entries()]
+function memoryRanking(voters) {
+  return [...voters.entries()]
     .map(([id, set]) => [id, set.size])
     .filter(([, count]) => count > 0)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([id]) => id);
 }
 
+function scoredRanking(rows, allowed) {
+  const ranking = [],
+    counts = {};
+  for (let i = 0; i < rows.length; i += 2) {
+    const id = rows[i],
+      count = Number(rows[i + 1]);
+    if (!allowed.has(id) || !Number.isSafeInteger(count) || count < 1) continue;
+    ranking.push(id);
+    counts[id] = count;
+  }
+  return { ranking, counts };
+}
+
+function localRanking(voters) {
+  const ranking = memoryRanking(voters);
+  return {
+    ranking,
+    counts: Object.fromEntries(ranking.map((id) => [id, voters.get(id).size])),
+  };
+}
+
 export async function getFavoritesRanking({
+  palette = false,
+  font = false,
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
   const redis = getRedisConfig(env);
+  const voters = font ? fontVoters : palette ? paletteVoters : memoryVoters;
   if (!redis) {
     return {
       status: 200,
-      body: { ok: true, ranking: memoryRanking(), persistent: false },
+      body: { ok: true, ...localRanking(voters), persistent: false },
     };
   }
   try {
-    // Only return ordered site IDs with at least 1 favorite — never expose raw counts.
+    // Public totals only. Never return voter sets or hashes.
     const [ranking] = await redisPipeline(
-      [["ZREVRANGEBYSCORE", FAVORITES_ZSET, "+inf", "1", "LIMIT", "0", "500"]],
+      [
+        [
+          "ZREVRANGEBYSCORE",
+          palette || font ? collectionKey(env, font) : siteRankingKey(env),
+          "+inf",
+          "1",
+          "WITHSCORES",
+          "LIMIT",
+          "0",
+          "500",
+        ],
+      ],
       redis,
       fetchImpl,
     );
-    const clean = Array.isArray(ranking)
-      ? ranking.filter((id) => typeof id === "string" && SITE_ID_RE.test(id))
-      : [];
-    return {
-      status: 200,
-      body: { ok: true, ranking: clean, persistent: true },
-    };
+    if (!Array.isArray(ranking)) throw new Error("Invalid ranking");
+    const result = scoredRanking(
+      ranking,
+      font ? fontIds : palette ? paletteIds : KNOWN_SITE_IDS,
+    );
+    return { status: 200, body: { ok: true, ...result, persistent: true } };
   } catch {
-    return {
-      status: 200,
-      body: { ok: true, ranking: memoryRanking(), persistent: false },
-    };
+    return { status: 503, body: { ok: false } };
   }
 }
 
@@ -156,10 +220,15 @@ export async function recordFavoriteToggle(
 
   const id = String(body.id || "").trim();
   const action = String(body.action || "").trim();
-  if (!SITE_ID_RE.test(id) || !KNOWN_SITE_IDS.has(id)) {
+  const font = body.kind === "font";
+  const palette = body.kind === "palette";
+  if (
+    !SITE_ID_RE.test(id) ||
+    !(font ? fontIds : palette ? paletteIds : KNOWN_SITE_IDS).has(id)
+  ) {
     return {
       status: 400,
-      body: { ok: false, message: "Invalid site identifier." },
+      body: { ok: false, message: "Invalid favorite identifier." },
     };
   }
   if (action !== "add" && action !== "remove") {
@@ -189,19 +258,55 @@ export async function recordFavoriteToggle(
   const redis = getRedisConfig(env);
 
   if (!redis) {
-    let set = memoryVoters.get(id);
+    const voters = font ? fontVoters : palette ? paletteVoters : memoryVoters;
+    let set = voters.get(id);
     if (!set) {
       set = new Set();
-      memoryVoters.set(id, set);
+      voters.set(id, set);
     }
     if (action === "add") set.add(voterHash);
     else set.delete(voterHash);
-    if (set.size === 0) memoryVoters.delete(id);
-    return { status: 200, body: { ok: true, persistent: false } };
+    if (set.size === 0) voters.delete(id);
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        persistent: false,
+        ...(palette || font ? localRanking(voters) : { count: set.size }),
+      },
+    };
   }
 
   try {
-    const voterKey = VOTERS_PREFIX + id;
+    if (palette || font) {
+      const key = collectionKey(env, font);
+      const [ranking] = await redisPipeline(
+        [
+          [
+            "EVAL",
+            collectionVote,
+            2,
+            key + ":voters:" + id,
+            key,
+            action === "add" ? "SADD" : "SREM",
+            voterHash,
+            id,
+          ],
+        ],
+        redis,
+        fetchImpl,
+      );
+      if (!Array.isArray(ranking)) throw new Error("Invalid ranking");
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          persistent: true,
+          ...scoredRanking(ranking, font ? fontIds : paletteIds),
+        },
+      };
+    }
+    const voterKey = sitePrefix(env) + "fav:voters:" + id;
     const op = action === "add" ? "SADD" : "SREM";
     const [, rawCount] = await redisPipeline(
       [
@@ -214,10 +319,10 @@ export async function recordFavoriteToggle(
     const count = Number(rawCount) || 0;
     const syncCmd =
       count > 0
-        ? ["ZADD", FAVORITES_ZSET, String(count), id]
-        : ["ZREM", FAVORITES_ZSET, id];
+        ? ["ZADD", siteRankingKey(env), String(count), id]
+        : ["ZREM", siteRankingKey(env), id];
     await redisPipeline([syncCmd], redis, fetchImpl);
-    return { status: 200, body: { ok: true, persistent: true } };
+    return { status: 200, body: { ok: true, persistent: true, count } };
   } catch {
     return {
       status: 503,
@@ -248,7 +353,14 @@ export default async function handler(req, res) {
       "Cache-Control",
       "public, s-maxage=15, stale-while-revalidate=60",
     );
-    const result = await getFavoritesRanking();
+    const kind = new URL(req.url || "/", "http://localhost").searchParams.get(
+      "kind",
+    );
+    const result = await getFavoritesRanking({
+      palette: kind === "palette",
+      font: kind === "font",
+    });
+    if (result.status !== 200) res.setHeader("Cache-Control", "no-store");
     return res.status(result.status).json(result.body);
   }
 

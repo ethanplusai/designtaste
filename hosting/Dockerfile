@@ -3,7 +3,9 @@ WORKDIR /app
 COPY package.json ./
 COPY api api
 COPY lib lib
-COPY apps/gallery/sites.json apps/gallery/repo-stars.mjs apps/gallery/
+COPY apps/gallery/sites.json apps/gallery/repo-stars.mjs \
+     apps/gallery/typefaces.mjs apps/gallery/color-data.mjs \
+     apps/gallery/palette-data.mjs apps/gallery/nature.json apps/gallery/
 COPY hosting/server.mjs hosting/
 USER node
 CMD ["node", "hosting/server.mjs"]
@@ -13,6 +15,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
 COPY scripts scripts
+COPY lib lib
 COPY api api
 COPY apps/gallery apps/gallery
 RUN npm run build && find apps/gallery/out -name "*.html" -exec sed -i '/_vercel\/insights\/script.js/d' {} + && node scripts/check-gallery.mjs

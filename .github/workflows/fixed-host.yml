@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - hosting/**
+      - api/**
+      - lib/**
+      - apps/gallery/*.mjs
+      - apps/gallery/*.json
       - .github/workflows/us-vps.yml
       - .github/workflows/fixed-host.yml
 permissions:

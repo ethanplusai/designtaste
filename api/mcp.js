@@ -1,3 +1,11 @@
+import { studies } from "../apps/gallery/color-data.mjs";
+import {
+  families,
+  natureIds,
+  paletteDetails,
+  paletteSummary,
+} from "../apps/gallery/palette-data.mjs";
+import { typefaces } from "../apps/gallery/typefaces.mjs";
 import {
   ORIGIN,
   catalogSites,
@@ -31,9 +39,9 @@ const SERVER_ICONS = [
 const SERVER_INFO = {
   name: "designtaste",
   title: "DesignTaste",
-  version: "1.1.0",
+  version: "1.2.0",
   description:
-    "Curated website design inspiration gallery, interactive in-chat browser, and shareable moodboard lists (designtaste.wtf).",
+    "Curated websites, fonts, color palettes and gradients, interactive in-chat browser, and shareable moodboard lists (designtaste.wtf).",
   websiteUrl: ORIGIN,
   icons: SERVER_ICONS,
 };
@@ -55,7 +63,91 @@ function uiToolMeta(invoking, invoked) {
   };
 }
 
+const libraryTools = [
+  [
+    "search_fonts",
+    "Search fonts",
+    "Search free fonts by name or category. Returns Fontsource links, licenses and CSS imports. Use get_font for installation details.",
+  ],
+  [
+    "get_font",
+    "Get a font",
+    "Get a family by ID or name with its preview weight, license, installation and CSS. The specimen uses the Latin subset.",
+  ],
+  [
+    "search_palettes",
+    "Search color palettes",
+    "Browse five-color palettes by name, hex code or color family. Set nature=true to search AI-generated nature scenes by subject. Use get_palette for all nine gradients, contrast and CSS.",
+  ],
+  [
+    "get_palette",
+    "Get a color palette",
+    "Get a palette by ID or name, including all five hex values, CSS variables, nine gradient CSS declarations and text contrast ratios.",
+  ],
+].map(([name, title, description]) => {
+  const search = name.startsWith("search_");
+  const font = name.endsWith("font") || name.endsWith("fonts");
+  const properties = search
+    ? {
+        query: {
+          type: "string",
+          description: font
+            ? "Family name or ID"
+            : "Palette name, ID or hex (with or without #)",
+        },
+        ...(font
+          ? {
+              category: {
+                type: "string",
+                enum: [...new Set(typefaces.map((f) => f.category))],
+              },
+            }
+          : {
+              nature: {
+                type: "boolean",
+                description:
+                  "Only palettes with an AI-generated nature scene and color map.",
+              },
+              color: {
+                type: "string",
+                enum: families.map((x) => x.toLowerCase()),
+                description: "Match the accent, support or midtone.",
+              },
+            }),
+        sort: {
+          type: "string",
+          enum: ["curated", "popular", "az"],
+          description:
+            "Default curated. Choose popular for community like counts.",
+        },
+        limit: { type: "integer", minimum: 1, maximum: 24 },
+        offset: { type: "integer", minimum: 0 },
+      }
+    : {
+        id: {
+          type: "string",
+          description: "ID or exact name from search results",
+        },
+      };
+  return {
+    name,
+    title,
+    description,
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties,
+      ...(search ? {} : { required: ["id"] }),
+    },
+    _meta: uiToolMeta(title, title + " · DesignTaste"),
+  };
+});
 const TOOLS = [
+  ...libraryTools,
   {
     name: "browse_gallery",
     title: "Browse DesignTaste gallery",
@@ -108,7 +200,10 @@ const TOOLS = [
       idempotentHint: true,
       openWorldHint: false,
     },
-    _meta: uiToolMeta("Opening DesignTaste gallery", "DesignTaste gallery ready"),
+    _meta: uiToolMeta(
+      "Opening DesignTaste gallery",
+      "DesignTaste gallery ready",
+    ),
   },
   {
     name: "search_sites",
@@ -432,7 +527,8 @@ const PROMPTS = [
       },
       {
         name: "project_goal",
-        description: "Optional description of what you are designing or building.",
+        description:
+          "Optional description of what you are designing or building.",
         required: false,
       },
     ],
@@ -476,13 +572,19 @@ function buildCategoryStats() {
   }));
 }
 
-function findSimilarCandidates({ referenceSite, tags = [], category = "", limit = 9 }) {
+function findSimilarCandidates({
+  referenceSite,
+  tags = [],
+  category = "",
+  limit = 9,
+}) {
   const refTags = new Set(
-    [
-      ...(referenceSite?.tags || []),
-      ...tags,
-    ]
-      .map((t) => String(t || "").trim().toLowerCase())
+    [...(referenceSite?.tags || []), ...tags]
+      .map((t) =>
+        String(t || "")
+          .trim()
+          .toLowerCase(),
+      )
       .filter(Boolean),
   );
   const targetCategory = category || referenceSite?.category || "";
@@ -523,7 +625,9 @@ function findSimilarCandidates({ referenceSite, tags = [], category = "", limit 
 }
 
 async function queryGallerySites(args = {}, { env, fetchImpl }) {
-  const query = String(args.query || "").trim().toLowerCase();
+  const query = String(args.query || "")
+    .trim()
+    .toLowerCase();
   const words = query ? query.split(/\s+/).filter(Boolean) : [];
   const category = args.category ? String(args.category).trim() : "";
   const tag = args.tag ? String(args.tag).trim().toLowerCase() : "";
@@ -613,6 +717,123 @@ async function fetchThumbAsImageBlock(siteId, fetchImpl = fetch) {
   }
 }
 
+function libraryResult(payload) {
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: payload,
+  };
+}
+
+async function queryLibrary(name, args, ctx) {
+  const font = name === "search_fonts" || name === "get_font";
+  const catalog = font ? typefaces : studies;
+  const single = font ? "font" : "palette";
+  const collection = single + "s";
+  const clean = (value) =>
+    String(value ?? "")
+      .trim()
+      .toLowerCase();
+  if (name.startsWith("get_")) {
+    const id = clean(args.id);
+    const item = catalog.find((f) => f.id === id || clean(f.name) === id);
+    if (!item)
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text:
+              "Unknown " +
+              single +
+              ". Use search_" +
+              collection +
+              " to find a valid ID.",
+          },
+        ],
+      };
+    const detail = font
+      ? {
+          ...item,
+          install: "npm install " + item.package,
+          css:
+            '@import "' +
+            item.importPath +
+            '";\n.specimen { font-family: "' +
+            item.name +
+            '", ' +
+            ({ display: "sans-serif", handwriting: "cursive" }[item.category] ||
+              item.category) +
+            "; font-weight: " +
+            item.weight +
+            "; }",
+          specimenUrl: ORIGIN + "/specimens/" + item.id + ".woff2",
+          subset: "latin",
+          style: "normal",
+        }
+      : paletteDetails(item);
+    return libraryResult({ kind: single, [single]: detail });
+  }
+  const query = clean(args.query);
+  const filter = clean(font ? args.category : args.color);
+  const nature = !font && args.nature === true;
+  const items = font
+    ? catalog
+    : nature
+      ? natureIds.map((id) =>
+          paletteSummary(studies.find((study) => study.id === id)),
+        )
+      : catalog.map(paletteSummary);
+  const matches = items.filter((item) => {
+    if (
+      filter &&
+      !(font
+        ? item.category === filter
+        : item.colors.some((c) => clean(c) === filter))
+    )
+      return false;
+    return (
+      clean(item.name).includes(query) ||
+      item.id.includes(query) ||
+      (nature &&
+        clean(item.nature.subject + " " + item.nature.alt).includes(query)) ||
+      (!font && item.samples.some((s) => clean(s.hex).includes(query)))
+    );
+  });
+  const offset = Number.isSafeInteger(args.offset)
+    ? Math.max(0, args.offset)
+    : 0;
+  const limit = Number.isSafeInteger(args.limit)
+    ? Math.min(24, Math.max(1, args.limit))
+    : 12;
+  let sort = ["popular", "az"].includes(args.sort) ? args.sort : "curated";
+  let counts;
+  if (sort === "popular") {
+    const result = await getFavoritesRanking({ ...ctx, font, palette: !font });
+    counts = result.body?.counts;
+    if (counts)
+      matches.sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
+    else sort = "curated";
+  } else if (sort === "az")
+    matches.sort((a, b) => a.name.localeCompare(b.name));
+  const page = matches
+    .slice(offset, offset + limit)
+    .map((item) => (counts ? { ...item, likes: counts[item.id] ?? 0 } : item));
+  return libraryResult({
+    kind: collection,
+    total: matches.length,
+    offset,
+    limit,
+    sort,
+    query,
+    [font ? "category" : "color"]: filter,
+    [collection]: page,
+    ...(nature ? { nature: true } : {}),
+    ...(args.sort === "popular" && !counts
+      ? { notice: "Like counts unavailable. Showing curated order." }
+      : {}),
+  });
+}
+
 async function executeTool(name, args = {}, ctx = {}) {
   const { clientKey = "anonymous", env = process.env, fetchImpl = fetch } = ctx;
 
@@ -629,6 +850,10 @@ async function executeTool(name, args = {}, ctx = {}) {
     };
   }
 
+  if (libraryTools.some((tool) => tool.name === name)) {
+    return queryLibrary(name, args, { env, fetchImpl });
+  }
+
   if (name === "browse_gallery" || name === "search_sites") {
     const payload = await queryGallerySites(
       { ...args, _maxLimit: name === "browse_gallery" ? 24 : 40 },
@@ -641,7 +866,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "get_site") {
-    const id = String(args.id || "").trim().toLowerCase();
+    const id = String(args.id || "")
+      .trim()
+      .toLowerCase();
     const site = sitesById.get(id);
     if (!site) {
       return {
@@ -670,7 +897,9 @@ async function executeTool(name, args = {}, ctx = {}) {
   }
 
   if (name === "find_similar_sites") {
-    const id = String(args.id || "").trim().toLowerCase();
+    const id = String(args.id || "")
+      .trim()
+      .toLowerCase();
     const referenceSite = id ? sitesById.get(id) : null;
     if (id && !referenceSite) {
       return {
@@ -907,7 +1136,7 @@ export async function handleMcpMessage(msg, ctx = {}) {
       },
       serverInfo: SERVER_INFO,
       instructions:
-        "DesignTaste is an open curated website design inspiration gallery (designtaste.wtf) with an interactive in-chat browser (MCP Apps). Call browse_gallery when the user wants to browse or pick websites visually, search_sites or find_similar_sites to narrow references, discover_random for sparks, get_site (with include_image=true) to inspect a reference, get_saved_list to load a dt_... moodboard, and create_saved_list to share curated shortlists via designtaste.wtf/?list=<id>. Never copy reference brands or assets.",
+        "DesignTaste is an open curated website design inspiration gallery (designtaste.wtf) with an interactive in-chat browser (MCP Apps). Use search_fonts and get_font for typefaces, licensing and installation. Use search_palettes and get_palette for colors, contrast, CSS variables and gradients. Set nature=true on search_palettes for AI nature scenes. Markers use pixel coordinates from the top left of the full image. Distinguish paletteHex from the sampledHex in the image. Use sort=popular for community likes. Call browse_gallery when the user wants to browse or pick websites visually, search_sites or find_similar_sites to narrow references, discover_random for sparks, get_site (with include_image=true) to inspect a reference, get_saved_list to load a dt_... moodboard, and create_saved_list to share curated shortlists via designtaste.wtf/?list=<id>. Never copy reference brands or assets.",
     });
   }
 
@@ -954,6 +1183,12 @@ export async function handleMcpMessage(msg, ctx = {}) {
                 website: ORIGIN,
                 mcpEndpoint: `${ORIGIN}/api/mcp/`,
                 totalSites: catalogSites.length,
+                fonts: { total: typefaces.length, url: ORIGIN + "/fonts.json" },
+                palettes: {
+                  total: studies.length,
+                  nature: natureIds.length,
+                  url: ORIGIN + "/colors.json",
+                },
                 categories: buildCategoryStats(),
                 note: "Independent curated website inspiration gallery. Designs and trademarks belong to their creators.",
               },

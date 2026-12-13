@@ -16,6 +16,10 @@ Installing the design-taste plugin for Claude Code connects it automatically. Do
 
 | Tool | Use it to |
 | --- | --- |
+| `search_fonts` | Browse free typefaces by family or style, compare sample text and sort by likes. |
+| `get_font` | Get a font’s license, family page, preview weight, npm command and CSS import. |
+| `search_palettes` | Find palettes by name, hex or color family and sort by likes. |
+| `get_palette` | Inspect five swatches, contrast ratios, CSS variables and nine soft gradients. |
 | `search_sites` | Find sites by `query`, `category`, `tag` and `sort` (`popular`, `curated`, `newest`, `az`). `limit` up to 40. |
 | `find_similar_sites` | Find sites like one in the catalog (`id`) or like a set of `tags`, optionally within a `category`. |
 | `get_site` | Read one site's notes. Pass `include_image: true` to receive its screenshot. |
@@ -25,6 +29,19 @@ Installing the design-taste plugin for Claude Code connects it automatically. Do
 | `create_saved_list` | Make a moodboard from site `ids` with an optional `title`. Returns a link the person can open. |
 | `browse_gallery` | Open the interactive gallery inside chat, in apps that support MCP Apps. Good when the person wants to browse themselves. |
 | `submit_site` | Suggest a site for the gallery. Only when the person asks. |
+
+### Fonts and colors
+
+Ask “Find a teal palette, show its soft gradients and give me the CSS for one with a serif heading.”
+
+1. Call `search_palettes` with `{"color":"teal","sort":"popular"}` or use `query` for a name or hex. Color families match the accent, support or midtone. Call `get_palette` with a returned ID, e.g. `{"id":"lagoon"}`. Each contrast ratio describes text on a solid swatch. Check the final placement separately on a gradient.
+2. Call `search_fonts` with `{"category":"serif","limit":4}`. Call `get_font` with `{"id":"instrument-serif"}`. The import covers the displayed Latin weight. Check the included license and required scripts before choosing a font.
+3. Both searches support `offset`, `limit` (up to 24), and `sort` (`curated`, `az`, or `popular` for aggregate likes). Both libraries are read-only over MCP. Shared moodboards accept website IDs only.
+
+For [Nature](https://designtaste.wtf/colors/nature/), call `search_palettes` with `{"nature":true,"query":"turtle"}`. Use `get_palette` with a matching ID to access `nature.url`, the interactive color map. The optional `nature` object includes a thumbnail, a full image and five markers. Each marker gives pixel coordinates from the top left of the full image, the original palette hex and the sampled WebP hex. These AI-generated scenes illustrate existing palettes. Credit them as AI studies and use `paletteHex` for design tokens.
+
+MCP Apps can show specimens and gradient choices. Other clients receive structured data and text. Without MCP, use [fonts.json](https://designtaste.wtf/fonts.json) and [colors.json](https://designtaste.wtf/colors.json) for the static catalogs.
+
 
 ## What a site record gives you
 
@@ -62,9 +79,9 @@ Look at the images before choosing. Never pick references from text alone.
 
 ## Making a moodboard for a check-in
 
-1. Pick 4 to 8 sites that fall into 2 or 3 clearly different directions.
+1. For an open brief, pick 4 to 8 sites. Group the strongest visual techniques into 2 or 3 ways to explain this product. One direction can draw on several sites.
 2. `create_saved_list` with their ids in a sensible order and a title like "Directions for <project>".
-3. Send the link, the directions with one line each on what you'd take, and one question.
+3. Send the link and describe what the viewer will see in each approach. Name the source of each useful technique and ask which scene communicates the value most clearly.
 
 If they edit the moodboard in the browser and share a new `dt_...` ID back, read it with `get_saved_list` and treat it as the brief.
 

@@ -7,11 +7,11 @@
  * inside the conversation.
  *
  * Security notes:
- * - Single self-contained HTML document; no external scripts or fonts.
+ * - Single self-contained HTML document; no external scripts.
  * - All untrusted catalog / saved-list text is inserted via `textContent`
  *   (never `innerHTML`).
  * - External links strictly allow-list `https://` URLs.
- * - Only images from `https://designtaste.wtf` are declared in `resourceDomains`.
+ * - Only images and font specimens from `https://designtaste.wtf` are declared in `resourceDomains`.
  */
 
 export const PANEL_MIME = "text/html;profile=mcp-app";
@@ -40,6 +40,17 @@ export const APP_RESOURCE_META = {
 const MARK_SVG = `<svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="url(#dt-g)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/><path d="M13 11.5h6.2c5.4 0 8.8 3.3 8.8 8.5s-3.4 8.5-8.8 8.5H13V11.5Zm4.2 3.5v10h1.9c3 0 4.6-1.8 4.6-5s-1.6-5-4.6-5h-1.9Z" fill="url(#dt-s)"/><circle cx="29.5" cy="11.5" r="2.6" fill="#ff4d6d"/><defs><linearGradient id="dt-g" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#1e1e24"/><stop offset="1" stop-color="#0b0b0d"/></linearGradient><linearGradient id="dt-s" x1="13" y1="11.5" x2="28" y2="28.5" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient></defs></svg>`;
 
 const STYLE = `
+.library-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:12px; padding:14px; }
+.library-item { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.library-item pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; padding:12px; background:var(--raised); border-radius:10px; font:12px/1.55 var(--mono); user-select:text; }
+.library-art { width:100%; min-height:132px; display:grid; place-items:center; border-radius:10px; background:radial-gradient(ellipse at 0% 100%,#3468bd,transparent 76%),linear-gradient(135deg,#07152a,#111,#48576c); color:white; font-size:32px; line-height:1.2; padding:14px; text-align:center; overflow-wrap:anywhere; }
+.library-item [aria-pressed=true] {border-color:var(--text)}
+.library-strip {display:flex; gap:3px;}
+.library-strip span {flex:1; height:24px; border-radius:4px;}
+.library-row {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.library-row input {flex:1; min-width:120px; padding:9px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); color:var(--text)}
+.library-item small {color:var(--muted)}
+
 :root {
   color-scheme: dark;
   --bg: #0b0b0d;
@@ -661,7 +672,7 @@ const SCRIPT = `
     return Object.keys(moodboard).map(function (k) { return moodboard[k]; });
   }
 
-  function buildShell(crumbs, externalUrl, extraButtons) {
+  function buildShell(crumbs, externalUrl, extraButtons, library) {
     var app = el("div", "app");
     var bar = el("div", "bar");
     var brand = el("button", "brand");
@@ -700,12 +711,12 @@ const SCRIPT = `
     var catsBtn = el("button", "btn", "Categories");
     catsBtn.type = "button";
     catsBtn.onclick = function () { go("list_categories", {}, "List DesignTaste categories."); };
-    acts.appendChild(catsBtn);
+    if (!library) acts.appendChild(catsBtn);
 
     var shuffleBtn = el("button", "btn", "Shuffle");
     shuffleBtn.type = "button";
     shuffleBtn.onclick = function () { go("discover_random", { count: 6 }, "Show me 6 random websites on DesignTaste."); };
-    acts.appendChild(shuffleBtn);
+    if (!library) acts.appendChild(shuffleBtn);
 
     if (extraButtons) {
       extraButtons.forEach(function (b) { acts.appendChild(b); });
@@ -823,6 +834,15 @@ const SCRIPT = `
     else if (d.query) crumbs.push({ text: "\\u201c" + d.query + "\\u201d" });
 
     var app = buildShell(crumbs, "https://designtaste.wtf/");
+
+    var libraries = el("div", "library-row");
+    libraries.style.padding = "10px 14px 0";
+    ["fonts", "palettes"].forEach(function (kind) {
+      var link = el("button", "btn", kind === "fonts" ? "Fonts" : "Colors");
+      link.onclick = function () { go("search_" + kind, {}, "Browse DesignTaste " + kind); };
+      libraries.appendChild(link);
+    });
+    app.appendChild(libraries);
 
     // Controls
     var controls = el("div", "controls");
@@ -1122,6 +1142,137 @@ const SCRIPT = `
     return app;
   }
 
+  function renderLibrary(d) {
+    var font = d.kind === "fonts" || d.kind === "font";
+    var kind = font ? "fonts" : "palettes";
+    var detail = d.kind !== kind;
+    var items = detail ? [d[d.kind]] : d[kind];
+    var app = buildShell([{ text: font ? "Fonts" : "Colors" }], "https://designtaste.wtf/" + (font ? "fonts/" : "colors/"), [], true);
+    var controls = el("div", "library-row");
+    controls.style.padding = "12px 14px 0";
+    app.appendChild(controls);
+    var grid = el("div", "library-grid");
+    app.appendChild(grid);
+    function button(parent, label, fn) {
+      var b = el("button", "btn", label);
+      b.type = "button";
+      b.onclick = fn;
+      parent.appendChild(b);
+    }
+    function search(offset,sort) {
+      var args = {query:d.query || "",sort:sort || d.sort || "curated",offset:offset, limit:d.limit || 12};
+      if (d.nature) args.nature = true;
+      if (d.color) args.color = d.color;
+      if (d.category) args.category = d.category;
+      go("search_" + kind, args, "Browse DesignTaste " + kind);
+    }
+    if (detail) button(controls, "All " + kind, function(){search(0);});
+    else {
+      controls.appendChild(el("span","",d.total + " " + kind));
+      button(controls,d.sort === "popular" ? "Curated" : "Most liked", function(){search(0,d.sort === "popular" ? "curated":"popular");});
+      if (!font) button(controls,d.nature ? "All palettes" : "Nature",function(){
+        go("search_palettes",{nature:!d.nature,sort:d.sort,limit:d.limit},"Browse DesignTaste colors");
+      });
+      if (d.offset) button(controls,"Previous",function(){search(Math.max(0,d.offset-d.limit));});
+      if (d.offset+d.limit<d.total) button(controls,"Next",function(){search(d.offset+d.limit);});
+    }
+    if (!detail) {
+      var filter = el("form","library-row");
+      filter.style.padding = "10px 14px 0";
+      var field = el("input");
+      field.type = "search";
+      field.value = d.query || "";
+      field.placeholder = font ? "Search by family" : d.nature ? "Search by scene, name or hex" : "Search by name or hex";
+      field.setAttribute("aria-label",field.placeholder);
+      filter.appendChild(field);
+      var submit = el("button","btn","Search");
+      submit.type = "submit";
+      filter.appendChild(submit);
+      filter.onsubmit = function(event){
+        event.preventDefault();
+        go("search_"+kind,{query:field.value.trim(),sort:d.sort,limit:d.limit,...(d.nature ? {nature:true} : {})},"Search DesignTaste "+kind);
+      };
+      app.insertBefore(filter,controls);
+    }
+    if (d.notice) controls.appendChild(el("small","",d.notice));
+    if (!items.length) grid.appendChild(el("p","","No matches. Try another search."));
+    if (font && items.length) {
+      var input = el("input");
+      input.placeholder = "Try your own text";
+      input.setAttribute("aria-label",input.placeholder);
+      input.maxLength = 36;
+      controls.appendChild(input);
+      input.oninput = function(){
+        grid.querySelectorAll(".library-art").forEach(function(node,i){node.textContent = input.value.trim() || items[i].name;});
+      };
+    }
+    items.forEach(function(item){
+      var card = el("div","library-item");
+      var art = el("div","library-art",font ? item.name : "");
+      grid.appendChild(card);
+      card.appendChild(art);
+      var title = el("div","library-row");
+      title.appendChild(el("strong","",item.name));
+      if (typeof item.likes === "number") title.appendChild(el("small","",item.likes + (item.likes === 1 ? " like" : " likes")));
+      card.appendChild(title);
+      var code = el("pre");
+      if (font) {
+        var label = el("small","",item.category + " · " + item.weight + " · " + item.license);
+        card.appendChild(label);
+        if (window.FontFace && /^[a-z0-9-]+$/.test(item.id)) {
+          var face = new FontFace("dt-" + item.id,"url(https://designtaste.wtf/specimens/" + item.id + ".woff2)");
+          face.load().then(function(f){
+            document.fonts.add(f);
+            art.style.fontFamily = f.family;
+          }).catch(function(){label.textContent += " · Preview unavailable";});
+        }
+        if (detail) code.textContent = item.install + "\\n\\n" + item.css;
+      } else {
+        art.style.backgroundImage = item.background;
+        if (d.nature && item.nature) {
+          var image = el("img");
+          image.alt = item.nature.alt + " (AI-generated)";
+          image.loading = "lazy";
+          image.src = safeHref(item.nature.thumbnailUrl);
+          image.style.cssText = "width:100%;aspect-ratio:1;border-radius:10px";
+          art.style.padding = "0";
+          art.appendChild(image);
+          card.appendChild(el("small","",item.nature.subject + " · AI-generated"));
+        }
+        var strip = el("div","library-strip");
+        item.samples.forEach(function(s){
+          var chip = el("span");
+          chip.style.backgroundColor = s.hex;
+          chip.title = s.label + " " + s.hex;
+          strip.appendChild(chip);
+        });
+        card.appendChild(strip);
+        if (detail) {
+          var styles = el("div","library-row");
+          card.appendChild(styles);
+          function select(g){
+            art.style.backgroundImage = g.css.slice("background: ".length,-1);
+            code.textContent = item.css + "\\n\\n" + g.css;
+            Array.from(styles.children).forEach(function(b){b.setAttribute("aria-pressed",String(b.textContent === g.name));});
+          }
+          item.gradients.forEach(function(g){button(styles,g.name,function(){select(g);});});
+          select(item.gradients.find(function(g){return g.name===item.pattern;}) || item.gradients[0]);
+          card.appendChild(el("small","",item.contrast.map(function(c){return c.text+" on "+c.label+" "+c.ratio+":1";}).join(" · ")));
+        }
+      }
+      if (detail) card.appendChild(code);
+      var actions = el("div","library-row");
+      if (!detail) button(actions,font?"Font details":"Try gradients",function(){
+        go(font?"get_font":"get_palette",{id:item.id},"Show DesignTaste details for "+item.name);
+      });
+      button(actions,font?"Get font":"Open palette",function(){openExternal(item.url);});
+      if (item.nature && (d.nature || detail)) button(actions,"Color map",function(){openExternal(item.nature.url);});
+      if (font && detail) button(actions,"License",function(){openExternal(item.licenseUrl);});
+      card.appendChild(actions);
+    });
+    return app;
+  }
+
   function render(data) {
     if (!data || typeof data !== "object") return;
     currentData = data;
@@ -1131,6 +1282,7 @@ const SCRIPT = `
     else if (data.kind === "site") node = renderSite(data);
     else if (data.kind === "categories") node = renderCategories(data);
     else if (data.kind === "list") node = renderList(data);
+    else if (["fonts","font","palettes","palette"].indexOf(data.kind) >= 0) node = renderLibrary(data);
     if (node) root.appendChild(node);
   }
 
@@ -1167,7 +1319,7 @@ const SCRIPT = `
   // Handshake + auto-height reporting
   rpc("ui/initialize", {
     protocolVersion: "2026-01-26",
-    appInfo: { name: "designtaste", version: "1.1.0" },
+    appInfo: { name: "designtaste", version: "1.2.0" },
     appCapabilities: {},
   })
     .then(function (r) { hostCaps = (r && r.hostCapabilities) || {}; }, function () {})

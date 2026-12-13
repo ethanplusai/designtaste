@@ -36,6 +36,17 @@ test("SKILL.md has a valid name and description", () => {
   assert.equal(fm.name, "design-taste", "name matches the folder");
   assert.match(fm.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
   assert.ok(fm.description.length > 100 && fm.description.length < 1024, "description is under 1024 characters");
+  assert.match(
+    fm.description,
+    /If the project already has a design system, match that system instead of gathering new references/,
+  );
+});
+
+test("SECURITY.md says search text is not stored and how long an IP is kept", () => {
+  const policy = readFileSync(join(root, "SECURITY.md"), "utf8");
+  assert.match(policy, /does not persist MCP search text/);
+  assert.match(policy, /16 minutes after the last update per address.*61 minutes/);
+  assert.match(policy, /salted hash of the address until the vote is removed/);
 });
 
 test("every relative link in the skill points at a real file", () => {
@@ -71,4 +82,12 @@ test("the style extractor parses and its compare mode reports gaps", () => {
   assert.match(out, /Main font differs: Inter vs Georgia/);
   assert.match(out, /Largest type is 96px, reference 64px/);
   assert.match(out, /Content width 960px, reference 1200px/);
+});
+
+test("gallery selection preserves the host palette on redesigns", () => {
+  const text = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+  assert.match(text, /Change brand colors only with explicit approval/);
+  assert.match(text, /Check computed colors by role on desktop and mobile/);
+  assert.match(text, /new project without a palette/);
+  assert.doesNotMatch(text, /current look is not a source/);
 });

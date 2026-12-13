@@ -25,6 +25,8 @@ Or in Claude Code: `/plugin marketplace add ethanplusai/designtaste`, then `/plu
 
 ## The design-taste skill
 
+Try `/design-taste redesign` with an existing page or app, or ask “Use DesignTaste to show me three ways to improve this checkout.” [Redesign](skills/design-taste/references/redesign.md) compares three working previews with the original on a local desktop and phone review board. Pick a direction in chat before the agent changes the project. You can also keep the original.
+
 ### Why inspiration
 
 Ask an agent to design a page and it designs from memory: an average of every site it has seen. That is why AI-made sites all look alike, with the same font, the same purple gradient and the same centered hero. Telling it "make it modern" or "make it clean" doesn't help, because adjectives just point back at that average.

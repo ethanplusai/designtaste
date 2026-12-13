@@ -1,7 +1,7 @@
 // Guards the design-taste skill and the Claude Code plugin manifest that ships it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
@@ -90,4 +90,36 @@ test("gallery selection preserves the host palette on redesigns", () => {
   assert.match(text, /Check computed colors by role on desktop and mobile/);
   assert.match(text, /new project without a palette/);
   assert.doesNotMatch(text, /current look is not a source/);
+});
+
+test("Redesign previews are opt-in and keep the original until selection", () => {
+  const skill = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+  assert.match(skill, /\/design-taste redesign.*references\/redesign.md/);
+  const mode = readFileSync(join(skillDir, "references/redesign.md"), "utf8");
+  assert.match(mode, /Keep the original implementation and brand documents untouched/);
+  assert.match(mode, /If the original wins, leave the project intact/);
+});
+
+test("Redesign builds an offline board and rejects incomplete or unsafe inputs", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "dt-redesign-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "manifest.json");
+  const output = join(dir, "review.html");
+  const entry = { label: "Original", desktop: "view.png", phone: "view.png" };
+  const run = (options) => {
+    writeFileSync(file, JSON.stringify({ task: "Find <script> & book", original: entry, options }));
+    execFileSync(process.execPath, [join(skillDir, "scripts/redesign.mjs"), file, output], { stdio: "pipe" });
+  };
+  writeFileSync(join(dir, "view.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"));
+  assert.throws(() => run([]), /at least one option/);
+  assert.throws(() => run([{ ...entry, phone: undefined }]), /desktop and phone/);
+  assert.throws(() => run([{ ...entry, phone: "manifest.json" }]), /PNG or JPEG/);
+  run([{ ...entry, label: '"<A>', action: "view.png" }, { ...entry, label: "B" }, { ...entry, label: "C" }]);
+  const page = readFileSync(output, "utf8");
+  assert.equal(page.match(/data:image\/png;base64,/g).length, 9);
+  assert.match(page, /Find &lt;script&gt; &amp; book/);
+  assert.match(page, /&quot;&lt;A&gt;/);
+  assert.match(page, /Keep original/);
+  assert.match(page, /After action/);
+  assert.throws(() => run([entry]), /EEXIST/);
 });

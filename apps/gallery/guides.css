@@ -687,11 +687,6 @@
 .type-sources a:hover {
   color: white;
 }
-@font-face {
-  font-family: "Nature Serif";
-  src: url("/specimens/instrument-serif.woff2") format("woff2");
-  font-display: swap;
-}
 .color-tabs {
   display: flex;
   gap: clamp(20px, 4vw, 34px);
@@ -760,10 +755,10 @@
 }
 .nature-name {
   bottom: 6%;
-  font:
-    15cqw/1 "Nature Serif",
-    Georgia,
-    serif;
+  right: 6%;
+  font: 550 10.5cqw/1.04 var(--font-sans);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   letter-spacing: -0.04em;
 }
 .nature-cover + .study-title {

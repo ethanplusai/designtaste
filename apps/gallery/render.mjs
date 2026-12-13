@@ -580,7 +580,7 @@ export function info(kind) {
 
   <section>
     <h2>Try fonts and colors</h2>
-    <p>Ask your agent to “Show me the Lagoon palette, use its Mist gradient, and pair it with Instrument Serif. Give me the CSS and the font install command.”</p>
+    <p>Ask your agent to “Show me the Lagoon palette, use its Mist gradient, and pair it with Instrument Sans. Give me the CSS and the font install command.”</p>
     <p>Explore <a href="/colors/">Colors</a> and <a href="/fonts/">Fonts</a> or read the <a href="/colors.json">palette JSON</a> and <a href="/fonts.json">font JSON</a>. Likes are public totals. Shared lists contain websites only.</p>
     <h2>Available MCP tools (with in-chat UI)</h2>
     <p>In hosts that support <strong>MCP Apps</strong> (Claude Desktop, Claude.ai, Claude Code, ChatGPT, and Cursor), DesignTaste renders an interactive dark-studio website browser right inside your chat — with live category pills, search, hover cards, heart moodboarding, and one-click direction prompts.</p>

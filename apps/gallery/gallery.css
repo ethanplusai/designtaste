@@ -2538,12 +2538,6 @@ dd a:hover {
     min-height: 240px;
   }
 }
-/* Account pages share the gallery's neutral surfaces and the Nature display face. */
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/specimens/instrument-serif.woff2") format("woff2");
-  font-display: swap;
-}
 body:has(#studio) {
   --iris: var(--text);
   --glow-a: transparent;
@@ -2591,11 +2585,11 @@ body:has(#studio) {
   overflow-wrap: anywhere;
 }
 #studio h1 {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(44px, 5vw, 68px);
-  letter-spacing: -0.025em;
-  line-height: 1.08;
+  font-family: var(--font-sans);
+  font-weight: 550;
+  font-size: clamp(34px, 4vw, 54px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
   margin: 8px 0;
 }
 #studio h2 {

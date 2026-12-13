@@ -56,6 +56,15 @@ test("one sponsor in slot five, outside ranking, filtered results and saved list
       campaign.url,
     );
     assert.equal(grid.children[4].querySelector("[data-save-id]"), null);
+    const label = grid.children[4].querySelector(".preview-wrap .sponsor-tag");
+    assert.equal(label.textContent, "Sponsored");
+    assert.equal(label.getAttribute("href"), "/sponsor/");
+    assert.equal(label.onclick, null);
+    const visit = grid.children[4].querySelector(
+      ".sponsor-visit[rel~=sponsored]",
+    );
+    assert.equal(visit.href, campaign.url);
+    assert.equal(visit.textContent, "Visit site");
     const sort = doc.querySelector("select");
     for (const value of ["az", "popular", "newest", "popular"]) {
       sort.value = value;

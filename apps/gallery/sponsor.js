@@ -29,19 +29,22 @@ async function request(body) {
         next: 20,
         bids: [],
       },
-      campaigns: [
-        {
-          id: "preview",
-          name: "DesignTaste · Preview",
-          image: "preview",
-          url: location.origin + "/sponsor/",
-          start: now - 1000,
-          end: now + 604800000,
-        },
-      ],
+      campaigns:
+        location.search === "?sponsor=paid"
+          ? [
+              {
+                id: "preview",
+                name: "DesignTaste · Preview",
+                image: "preview",
+                url: location.origin + "/sponsor/",
+                start: now - 1000,
+                end: now + 604800000,
+              },
+            ]
+          : [],
     };
   }
-  const result = await fetch(endpoint + (gallery && !body ? "?slot=1" : ""), {
+  const result = await fetch(endpoint, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
     ...(body
@@ -60,6 +63,7 @@ async function request(body) {
 function placement() {
   let node,
     active,
+    inviteUntil = 0,
     expiry,
     seen = false,
     clicked = false,
@@ -80,7 +84,7 @@ function placement() {
             !seen &&
             visible() &&
             node?.isConnected &&
-            active.end > Date.now()
+            active?.end > Date.now()
           ) {
             seen = true;
             record("view");
@@ -100,7 +104,7 @@ function placement() {
       clear();
       return;
     }
-    if (!active || Date.now() >= active.end) {
+    if (Date.now() >= (active?.end ?? inviteUntil)) {
       clear();
       if (!loading && Date.now() >= recheck) load();
       return;
@@ -110,7 +114,17 @@ function placement() {
       clear();
       return;
     }
-    if (!node) {
+    if (!node && !active) {
+      node = document.createElement("a");
+      node.className = "sponsor-card sponsor-invite";
+      node.href = "/sponsor/";
+      node.innerHTML = `
+      <span class="invite-art">
+        <strong>Sponsor <br>this spot</strong>
+        <span class="invite-action">See availability</span>
+      </span>
+      <span class="card-caption">One sponsor per week</span>`;
+    } else if (!node) {
       node = document.createElement("article");
       node.className = "sponsor-card";
       node.innerHTML =
@@ -144,7 +158,7 @@ function placement() {
     loading = true;
     recheck = Date.now() + 60000;
     try {
-      const { campaigns } = await request(),
+      const { campaigns, open } = await request(),
         now = Date.now();
       const item = campaigns.find((c) => c.start <= now && now < c.end);
       if (item && new URL(item.url).protocol === "https:" && item.image) {
@@ -158,11 +172,19 @@ function placement() {
         }, item.end - now);
         sync();
       } else {
+        active = null;
         const next = campaigns.find((c) => c.start > now);
+        inviteUntil =
+          open === true && !item
+            ? Math.min(next?.start ?? Infinity, recheck)
+            : 0;
+        if (inviteUntil) sync();
         if (next) {
           clearTimeout(expiry);
           expiry = setTimeout(
             () => {
+              clear();
+              inviteUntil = 0;
               recheck = 0;
               sync();
             },

@@ -173,3 +173,29 @@ test("request a code before applying and reset verification when the email chang
     d.window.close();
   }
 });
+
+test("empty slot invites applications only when open and never records an ad click", async () => {
+  for (const open of [true, false]) {
+    const { d, doc, posts } = setup(gallery(sites), { open, campaigns: [] });
+    try {
+      await tick();
+      const grid = doc.querySelector(".gallery");
+      const invite = grid.querySelector(".sponsor-invite");
+      if (!open) {
+        assert.equal(invite, null);
+        continue;
+      }
+      assert.equal(grid.children[4], invite);
+      assert.equal(invite.getAttribute("href"), "/sponsor/");
+      assert.match(invite.textContent, /Sponsor this spot/);
+      assert.equal(invite.querySelector("img, [rel~=sponsored]"), null);
+      invite.addEventListener("click", (e) => e.preventDefault());
+      invite.click();
+      assert.deepEqual(posts, []);
+      doc.querySelector("[data-saved-filter]").click();
+      assert.equal(grid.querySelector(".sponsor-card"), null);
+    } finally {
+      d.window.close();
+    }
+  }
+});

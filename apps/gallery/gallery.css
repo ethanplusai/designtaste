@@ -2975,3 +2975,24 @@ body:has(#studio) {
 @media (prefers-reduced-motion: reduce) {
   #dt-menu, #dt-menu[inert], .dt-toggle svg { transition: none; }
 }
+#browser-saves {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+#browser-saves p:first-of-type {
+  max-height: 10rem;
+  overflow: auto;
+}
+#browser-saves button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.saved-browser-note a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

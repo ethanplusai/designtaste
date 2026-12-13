@@ -63,9 +63,38 @@ function notice(msg) {
 function sync() {
   dispatchEvent(new CustomEvent("dt-loaded", { detail: me.likes }));
 }
+// Browser saves may belong to someone else on a shared device. Only copy
+// reviewed IDs, and keep the signed-out collection intact.
+function storedIds(key) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === "string"));
+  } catch {}
+  return new Set();
+}
+const importKey = () => "designtaste:imported:" + me.id;
+function missingSaves() {
+  const ids = storedIds("designtaste:saved");
+  for (const id of me.likes) ids.delete(id);
+  for (const id of storedIds(importKey())) ids.delete(id);
+  return ids;
+}
+function browserSaves() {
+  const ids = missingSaves();
+  const sites = catalog.filter((site) => ids.has(site.id));
+  if (!sites.length) return "";
+  return `<details id="browser-saves" ${location.hash === "#browser-saves" ? "open" : ""}>
+    <summary>Review ${sites.length} browser save${sites.length === 1 ? "" : "s"}</summary>
+    <p>${sites.map((site) => esc(site.name)).join(" · ")}</p>
+    <p>${me.public ? "These likes will appear on your public profile." : "Only you can see these likes unless you make your profile public."} The originals stay in this browser.</p>
+    ${btn("import", "Add to @" + me.login + "’s likes", JSON.stringify(sites.map((site) => site.id)))}
+  </details>`;
+}
 function change(data) {
   pending = pending.then(async () => {
     try {
+      // Resolve a reviewed import after earlier account changes finish.
+      if (typeof data === "function") data = data();
       const next = await api("", { ...data, id: me.id, version: me.version });
       if (data.action === "logout") {
         location.replace("/");
@@ -86,6 +115,7 @@ function change(data) {
         if (owner() && root) render(me);
         notice("Saved");
       }
+      return true;
     } catch (e) {
       sync();
       notice(e.message);
@@ -161,6 +191,7 @@ function render(a) {
  ${a.public || a.work.length ? `<a href="${path(a.id)}">View public ${a.public ? "profile" : "work"} ↗</a>${btn("copy", "Copy link")}` : ""}${btn("access", "MCP access")}${btn("logout", "Sign out")}</div>`
      : ""
  }
+ ${owner() ? browserSaves() : ""}
  <div class="dt-tabs">${tabs.map(([key, label, n]) => `<button data-do="tab" data-key="${key}" aria-pressed="${key === tab}">${label} <small>${n}</small></button>`).join("")}</div>
  ${tab === "boards" ? boards(a) : entries(a, tab)}`;
 }
@@ -175,6 +206,30 @@ root?.addEventListener("click", async (e) => {
     return;
   }
   if (!owner()) return;
+  if (action === "import") {
+    el.disabled = true;
+    const ids = JSON.parse(key);
+    const wasPublic = me.public;
+    const ok = await change(() => {
+      if (me.public !== wasPublic) throw Error("Profile visibility changed. Review your saves again.");
+      return { action: "likes", ids: [...new Set([...me.likes, ...ids])] };
+    });
+    if (!ok) {
+      el.disabled = false;
+      return;
+    }
+    // Remember successful imports so removing a like does not prompt again.
+    try {
+      const imported = storedIds(importKey());
+      for (const id of ids) imported.add(id);
+      localStorage.setItem(importKey(), JSON.stringify([...imported]));
+    } catch {}
+    sync();
+    tab = "links";
+    render(me);
+    notice("Browser saves added to Inspiration");
+    return;
+  }
   if (action === "access") return accessDialog();
   if (action === "copy") {
     try {
@@ -327,10 +382,18 @@ async function start() {
         .querySelectorAll("[data-submit-form]")
         .forEach((x) => (x.hidden = false));
       const note = document.querySelector("#saved-browser-note");
-      if (note)
+      if (note) {
         note.textContent = me.public
           ? "Liked on your public profile"
           : "Liked on your private profile";
+        const missing = missingSaves();
+        if (missing.size && [...document.querySelectorAll("[data-save-id]")].some((el) => missing.has(el.dataset.saveId))) {
+          const review = document.createElement("a");
+          review.href = "/account/#browser-saves";
+          review.textContent = "Review browser saves";
+          note.replaceChildren(review);
+        }
+      }
       addEventListener("dt-likes", (e) =>
         change({ action: "likes", ids: e.detail }),
       );
@@ -351,6 +414,8 @@ async function start() {
     const action = new URLSearchParams(location.search).get("action");
     if (owner() && ["boards", "links", "work"].includes(action)) tab = action;
     render(shown);
+    if (location.hash === "#browser-saves")
+      root.querySelector("#browser-saves")?.scrollIntoView?.({ block: "center" });
     openShortcut(action);
   } catch (e) {
     root.textContent = e.message;

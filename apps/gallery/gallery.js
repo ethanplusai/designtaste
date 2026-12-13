@@ -149,7 +149,7 @@ restoreCounts();
 addEventListener("pageshow", (event) => {
   if (event.persisted) {
     restoreCounts();
-    savedSet = readSaved();
+    if (!member) savedSet = readSaved();
     syncSavedUI();
     onCountsChanged?.();
   }
@@ -644,8 +644,9 @@ if (searchInputs.length && sort) {
           emptyCopy.textContent = activeListError;
         } else if (savedOnly && !words.length) {
           emptyTitle.textContent = "No saved websites yet.";
-          emptyCopy.textContent =
-            "Tap the heart button on any design to save it here in your browser.";
+          emptyCopy.textContent = member
+            ? "Tap the heart on a design to save it to your account."
+            : "Tap the heart button on any design to save it here in your browser.";
         } else {
           emptyTitle.textContent = "No matching websites.";
           emptyCopy.textContent =

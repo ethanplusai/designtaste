@@ -2538,8 +2538,47 @@ dd a:hover {
     min-height: 240px;
   }
 }
+/* Account pages share the gallery's neutral surfaces and the Nature display face. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/specimens/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+body:has(#studio) {
+  --iris: var(--text);
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --glow-nav: transparent;
+  --btn-shadow: inset 0 1px 0 white;
+  --btn-shadow-hover: 0 0 0 2px var(--rim);
+  accent-color: var(--text);
+}
+#studio .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  margin: 0;
+  font: 450 13px/1.4 var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+}
+#studio .dt-head p {
+  margin: 0;
+}
+.dt-head .dt-row {
+  margin: 8px 0 0;
+  gap: 4px 16px;
+}
+#studio .dt-row .btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+#studio .dt-row .btn-ghost:hover {
+  background: var(--rim);
+}
 .dt-member {
-  color: var(--iris);
+  color: var(--text);
   white-space: nowrap;
   font-size: 14px;
   font-weight: 550;
@@ -2552,8 +2591,10 @@ dd a:hover {
   overflow-wrap: anywhere;
 }
 #studio h1 {
-  font-size: clamp(32px, 5vw, 64px);
-  letter-spacing: -0.05em;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 5vw, 68px);
+  letter-spacing: -0.025em;
   line-height: 1.08;
   margin: 8px 0;
 }
@@ -2582,7 +2623,7 @@ dd a:hover {
   flex-wrap: wrap;
 }
 .dt-head {
-  gap: 26px;
+  gap: 20px;
 }
 .dt-head > div {
   flex: 1;
@@ -2590,25 +2631,57 @@ dd a:hover {
 }
 .dt-head img {
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--rim);
+  outline: 1px solid var(--rim);
+  outline-offset: 3px;
 }
 .dt-row {
   font-size: 14px;
   color: var(--text-muted);
   margin: 18px 0;
 }
-.dt-row a,
+#studio .dt-row a,
 #studio summary,
 #studio p a {
-  color: var(--iris);
+  color: var(--text);
   cursor: pointer;
 }
 .dt-row details[open] {
   width: 100%;
 }
 #studio summary {
-  padding: 12px 0;
-  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+}
+#studio summary::-webkit-details-marker {
+  display: none;
+}
+#studio details:not(.dt-edit) > summary::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+}
+#studio details[open] > summary::before {
+  background-size: 100% 1.5px, 0 0;
+}
+#studio summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+#studio summary:hover,
+#studio a:hover,
+.dt-member:not(.dt-avatar):hover,
+.dt-pin:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .dt-tabs {
   border-bottom: 1px solid var(--border-strong);
@@ -2627,12 +2700,11 @@ dd a:hover {
 }
 .dt-tabs [aria-pressed="true"] {
   color: var(--text);
-  border-color: var(--iris);
+  border-color: var(--text);
 }
 #studio small {
-  font:
-    12px "Geist Mono",
-    monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 #studio form {
@@ -2693,9 +2765,6 @@ dd a:hover {
   display: block;
   margin-top: 12px;
 }
-.dt-grid a:hover {
-  color: var(--iris);
-}
 #dt-flash {
   position: fixed;
   bottom: 20px;
@@ -2741,8 +2810,26 @@ dd a:hover {
   .nav-actions {
     gap: 5px;
   }
+  .dt-head {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .dt-head img {
+    width: 60px;
+    height: 60px;
+  }
+  .dt-head > div {
+    min-width: 0;
+  }
+  .dt-tabs {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .dt-tabs button {
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
   .dt-tabs small {
-    display: none;
+    font-size: 11px;
   }
 }
 .dt-pin {
@@ -2756,4 +2843,135 @@ dd a:hover {
   font: 500 13px/36px Geist, sans-serif;
   padding: 0 14px;
 }
-.dt-pin:hover { color: var(--iris); }
+
+.dt-account {
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: var(--text);
+}
+.dt-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--border-strong);
+  outline: 1px solid var(--rim);
+  outline-offset: 2px;
+}
+.dt-avatar img {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.dt-account button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.dt-account .dt-toggle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 42px;
+  padding: 0;
+  color: var(--text-muted);
+}
+.dt-account:has(.dt-toggle[aria-expanded=true])::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 100%;
+  height: 12px;
+}
+.dt-toggle svg {
+  transition: transform 200ms var(--ease);
+}
+.dt-toggle[aria-expanded=true] svg {
+  transform: rotate(180deg);
+  color: var(--text);
+}
+#dt-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(244px, 100vw - 100px);
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  background: #151515;
+  padding: 6px;
+  border: 1px solid #303030;
+  border-radius: 16px;
+  box-shadow: 0 18px 48px #0009, inset 0 1px #ffffff08;
+  font: 450 14px/1.35 var(--font-sans);
+  letter-spacing: -0.01em;
+  transform-origin: top right;
+  transition: opacity 150ms ease, transform 230ms var(--ease), visibility 0s;
+}
+#dt-menu[inert] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px) scale(.98);
+  transition-duration: 120ms, 160ms, 0s;
+  transition-delay: 0s, 0s, 160ms;
+}
+#dt-menu :is(a, button) {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  color: #ddd;
+}
+#dt-menu strong, #dt-menu span {
+  display: block;
+}
+#dt-menu strong {
+  font-size: 16px;
+  font-weight: 550;
+  color: white;
+}
+#dt-menu span {
+  font-size: 13px;
+  color: #aaa;
+  margin-top: 3px;
+}
+#dt-menu a:first-child,
+#dt-menu [data-logout] {
+  position: relative;
+}
+#dt-menu a:first-child { margin-bottom: 9px; }
+#dt-menu [data-logout] { margin-top: 9px; }
+#dt-menu a:first-child::after,
+#dt-menu [data-logout]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  bottom: -5px;
+  height: 1px;
+  background: #303030;
+}
+#dt-menu [data-logout]::before { top: -5px; }
+#dt-menu :is(a, button):is(:hover, :focus-visible) {
+  background: #262626;
+  color: white;
+}
+.dt-account :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+@media (max-width: 640px) {
+  #dt-menu { right: -38px; }
+  #dt-menu :is(a, button) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dt-menu, #dt-menu[inert], .dt-toggle svg { transition: none; }
+}

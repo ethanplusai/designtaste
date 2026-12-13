@@ -234,6 +234,26 @@ test("profile UI escapes text and separates public and private views", async () 
     assert.equal(Boolean(doc.querySelector('[data-key="boards"]')), owner);
     assert.equal(Boolean(doc.querySelector('[name="confirmed"]')), owner);
     assert.equal(doc.querySelector("[data-submit-form]").hidden, !owner);
+    const menu = doc.querySelector("#dt-menu");
+    assert.equal(Boolean(menu), owner);
+    if (owner) {
+      assert.equal(doc.querySelector(".dt-avatar").pathname, "/account/");
+      assert.equal(doc.querySelector(".dt-avatar img").src, "https://avatars.githubusercontent.com/u/24?s=176");
+      assert.equal(menu.querySelector("strong").textContent, a.name);
+      assert.deepEqual(
+        [...menu.querySelectorAll("a")].map((link) => link.search),
+        ["", "?action=profile", "?action=work", "?action=links", "?action=boards"],
+      );
+      const toggle = doc.querySelector(".dt-toggle");
+      assert.ok(menu.hasAttribute("inert"));
+      toggle.click();
+      assert.equal(toggle.getAttribute("aria-expanded"), "true");
+      assert.ok(!menu.hasAttribute("inert"));
+      menu.querySelector("a").focus();
+      doc.dispatchEvent(new d.window.KeyboardEvent("keydown", { key: "Escape" }));
+      assert.equal(doc.activeElement, toggle);
+      assert.ok(menu.hasAttribute("inert"));
+    }
     d.window.close();
   }
 });

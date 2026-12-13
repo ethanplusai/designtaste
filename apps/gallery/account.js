@@ -72,6 +72,10 @@ function change(data) {
         return;
       }
       me = next;
+      if (data.action === "profile") {
+        document.querySelector("#dt-menu strong").textContent = me.name;
+        document.querySelector(".dt-avatar span").textContent = Array.from(me.name)[0];
+      }
       if (data.action === "board") boardKey = me.boards[0].key;
       if (pin && ["board", "pin"].includes(data.action)) {
         pin = null;
@@ -146,11 +150,11 @@ function render(a) {
   ];
   if (owner()) tabs.push(["boards", "Private boards", a.boards.length]);
   root.innerHTML = `<div class="dt-head"><img width="88" height="88" src="https://avatars.githubusercontent.com/u/${esc(a.id)}?s=176" alt=""><div>
- <span class="eyebrow">${owner() ? (a.public ? "Public profile" : "Private profile") : "Designer"}</span>
+ <span class="eyebrow">${owner() && !a.public ? '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.75" y="6.75" width="10.5" height="8" rx="2"/><path d="M5 6.75V4.5a3 3 0 0 1 6 0v2.25"/></svg>' : ""}${owner() ? (a.public ? "Public profile" : "Private profile") : "Designer"}</span>
  <h1>${esc(a.name)}</h1><p>${esc(a.bio)}</p><div class="dt-row">${link("https://github.com/" + encodeURIComponent(a.login), "@" + a.login)} ${esc(a.location)} ${a.url ? link(a.url, new URL(a.url).hostname) : ""}</div></div></div>
  ${
    owner()
-     ? `<div class="dt-row"><details><summary>Edit profile</summary>
+     ? `<div class="dt-row"><details class="dt-edit"><summary><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 14l.8-3.5 8.7-8.7a1.9 1.9 0 0 1 2.7 2.7l-8.7 8.7zM10 3.5 12.5 6"/></svg>Edit profile</summary>
  <form data-task="profile">${input("Display name", "name", 80, a.name, "text", true)}${input("Bio", "bio", 240, a.bio)}${input("Location", "location", 80, a.location)}${input("Website (https://)", "url", 500, a.url, "url")}
  <label><input type="checkbox" name="public" ${a.public ? "checked" : ""}> Public profile · show my GitHub identity, profile details, likes and outside inspiration</label>
  <p>Boards stay private. Published work stays public.</p>${submit("Save profile")}</form></details>
@@ -214,6 +218,87 @@ root?.addEventListener("submit", async (e) => {
   });
   e.submitter.disabled = false;
 });
+function memberMenu() {
+  const link = document.querySelector(".dt-member");
+  const wrap = document.createElement("div");
+  wrap.className = "dt-account";
+  link.replaceWith(wrap);
+  link.classList.add("dt-avatar");
+  link.setAttribute("aria-label", "Profile");
+  link.innerHTML = `<span aria-hidden="true">${esc(Array.from(me.name)[0])}</span>
+    <img width="32" height="32" src="https://avatars.githubusercontent.com/u/${esc(me.id)}?s=176" alt="">`;
+  const avatar = link.querySelector("img");
+  avatar.addEventListener("error", () => avatar.remove());
+  wrap.innerHTML = `
+    <button class="dt-toggle" type="button" aria-label="Account menu" aria-expanded="false" aria-controls="dt-menu">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <nav id="dt-menu" aria-label="Account" inert>
+      <a href="/account/"><strong>${esc(me.name)}</strong><span>@${esc(me.login)}</span></a>
+      <a href="/account/?action=profile">Edit profile</a>
+      <a href="/account/?action=work">Add work</a>
+      <a href="/account/?action=links">Add inspiration</a>
+      <a href="/account/?action=boards">Private boards</a>
+      <button type="button" data-access>MCP access</button>
+      <button type="button" data-logout>Sign out</button>
+    </nav>`;
+  wrap.prepend(link);
+  const toggle = wrap.querySelector(".dt-toggle");
+  const panel = wrap.querySelector("nav");
+  let timer;
+  function expand(open) {
+    clearTimeout(timer);
+    toggle.setAttribute("aria-expanded", String(open));
+    panel.toggleAttribute("inert", !open);
+  }
+  wrap.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") expand(true);
+  });
+  wrap.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !panel.contains(document.activeElement))
+      timer = setTimeout(() => expand(false), 170);
+  });
+  toggle.onclick = () => expand(panel.hasAttribute("inert"));
+  wrap.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" && !panel.contains(event.target)) {
+      event.preventDefault();
+      expand(true);
+      panel.querySelector("a").focus();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hasAttribute("inert")) {
+      if (wrap.contains(document.activeElement)) toggle.focus();
+      expand(false);
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!wrap.contains(event.target)) expand(false);
+  });
+  wrap.addEventListener("focusout", (event) => {
+    if (!wrap.contains(event.relatedTarget)) expand(false);
+  });
+  panel.querySelector("[data-access]").onclick = () => {
+    toggle.focus();
+    expand(false);
+    accessDialog();
+  };
+  panel.querySelector("[data-logout]").onclick = () => {
+    expand(false);
+    change({ action: "logout" });
+  };
+}
+
+function openShortcut(action) {
+  if (!owner() || !["profile", "links", "work", "boards"].includes(action)) return;
+  const form = root.querySelector(`form[data-task="${action === "boards" ? "board" : action}"]`);
+  const details = form.closest("details");
+  if (details) details.open = true;
+  form.querySelector("input").focus({ preventScroll: true });
+  form.scrollIntoView?.({ block: "nearest" });
+  history.replaceState(null, "", "/account/");
+}
+
 async function start() {
   if (root && profile === null && !member)
     welcome(
@@ -234,7 +319,7 @@ async function start() {
         add.title = "Save privately to a board";
         heart.after(add);
       }
-      document.querySelector(".dt-member").textContent = "Profile";
+      memberMenu();
       document
         .querySelectorAll("[data-login]")
         .forEach((x) => (x.hidden = true));
@@ -263,7 +348,10 @@ async function start() {
         : await api("?profile=" + encodeURIComponent(profile));
     if (shown.id) catalog = await (await fetch("/account-sites.json")).json();
     if (!catalog.some((s) => s.id === pin)) pin = null;
+    const action = new URLSearchParams(location.search).get("action");
+    if (owner() && ["boards", "links", "work"].includes(action)) tab = action;
     render(shown);
+    openShortcut(action);
   } catch (e) {
     root.textContent = e.message;
   }

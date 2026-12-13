@@ -127,9 +127,11 @@ test("GitHub state, PKCE, encrypted storage, session and sign out", async (t) =>
   t.mock.method(globalThis, "fetch", async (url, opts) => {
     if (url.startsWith("https://github.com/")) {
       exchanged = true;
+      assert.equal(opts.body.get("redirect_uri"), params.get("redirect_uri"));
+      assert.equal(opts.body.get("client_id"), params.get("client_id"));
       assert.equal(
         digest(opts.body.get("code_verifier")),
-        params.get("code_challenge"),
+        (opts.body.get("code") === "second" ? next : params).get("code_challenge"),
       );
       return Response.json({ access_token: "mock" });
     }
@@ -188,6 +190,24 @@ test("GitHub state, PKCE, encrypted storage, session and sign out", async (t) =>
   assert.throws(() => open("other", seal("mine", "secret")));
   assert.equal((await call({ action: "logout" })).code, 200);
   assert.equal((await call()).code, 401);
+
+  // A fresh GitHub login must recover the same encrypted account.
+  const again = response();
+  await api({ method: "GET", url: "/?login", headers }, again);
+  const next = new URL(again.url).searchParams;
+  assert.notEqual(next.get("state"), params.get("state"));
+  const returning = response();
+  await callback(
+    {
+      method: "GET",
+      headers: { ...headers, cookie: again.headers["Set-Cookie"].split(";")[0] },
+      url: "/?code=second&state=" + next.get("state"),
+    },
+    returning,
+  );
+  assert.equal(returning.url, "/account/");
+  h.cookie = returning.headers["Set-Cookie"][1].split(";")[0];
+  assert.equal((await call()).body.boards[0].name, "Private client");
 });
 test("profile UI escapes text and separates public and private views", async () => {
   const script = readFileSync(

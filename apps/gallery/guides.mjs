@@ -1,9 +1,5 @@
 import { typefaces } from "./typefaces.mjs";
-import { studies } from "./color-data.mjs";
-import { paletteHeart } from "./colors.mjs";
-const palettes = studies.filter((s) =>
-  ["gallery", "slate-workspace", "ink-paper"].includes(s.id),
-);
+import { colorIndex, paletteHeart } from "./colors.mjs";
 import { heartIcon, shell, slug, escapeHTML as e } from "./render.mjs";
 import { guides } from "./guide-data.mjs";
 
@@ -87,7 +83,6 @@ function tiles(group) {
 const wrap = (body, path, heading, description) =>
   shell(`<div class="gd">${body}</div>`, {
     guide: true,
-    color: path.startsWith("/palettes/"),
     path,
     title: heading + " — DesignTaste",
     description,
@@ -97,7 +92,7 @@ export function guideIndex() {
     "Find free alternatives to familiar typefaces and compare heading and body fonts side by side.";
   return wrap(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>Font guides</h1><p class="gd-intro">${intro}</p>
- <div class="gd-tabs"><a href="/fonts/">Font library</a><a href="#pairings">Jump to pairings ↓</a></div>
+ <div class="gd-tabs"><a href="/fonts/">Font library</a><a href="#pairings">Font pairings</a></div>
  ${["Free alternatives", "Font pairings"]
    .map(
      (group) =>
@@ -108,34 +103,6 @@ export function guideIndex() {
     "Font alternatives and pairings",
     intro,
   );
-}
-function contrast(a, b) {
-  const lum = (c) =>
-    c
-      .slice(1)
-      .match(/../g)
-      .reduce((v, h, i) => {
-        const n = parseInt(h, 16) / 255;
-        return (
-          v +
-          [0.2126, 0.7152, 0.0722][i] *
-            (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
-        );
-      }, 0);
-  return ((lum(b) + 0.05) / (lum(a) + 0.05)).toFixed(2);
-}
-const copy = (value, label = "Copy CSS") =>
-  `<button type="button" data-clip="${e(value)}">${label}</button>`;
-const roles = ["primary", "secondary", "accent", "surface", "border"];
-function paletteRow(study, i) {
-  const { name, description: note, path } = study;
-  const [ink, accent, muted, line, bg] = study.samples.map((s) => s.hex);
-  const colors = [ink, muted, accent, bg, line];
-  const css =
-    ":root {\n" +
-    colors.map((c, j) => "  --" + roles[j] + ": " + c + ";").join("\n") +
-    "\n}";
-  return `<article><div class="gd-sheet" style="--paper:${bg};color:${ink}"><div class="gd-label" style="color:${accent}">Studio Index / 0${i + 1}</div><div class="gd-sample">Selected works</div><div class="gd-body">A collection of objects, printed matter and spatial identities.</div><div class="gd-rule" style="background:${accent}"></div></div><div class="gd-notes"><h2><a href="${path}">${e(name)}</a></h2>${paletteHeart(study, true)}<p>${note}</p><div class="gd-chips">${colors.map((c, j) => `<button data-clip="${c}"><span style="background:${c}"></span>${roles[j]}<br>${c}</button>`).join("")}</div><small>Contrast on surface · Text ${contrast(ink, bg)}:1 · Accent ${contrast(accent, bg)}:1 · Secondary ${contrast(muted, bg)}:1</small>${copy(css)}</div></article>`;
 }
 const examples = {
   Söhne:
@@ -164,6 +131,12 @@ const examples = {
   "Albert Sans":
     "Three new books on printmaking, photography and the craft of binding.",
 };
+function fontSource(face, role) {
+  const label = e(face.name);
+  return `<div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
+    <div class="type-sources"><span>${role ? role + " · " : ""}<a href="/specimens/${face.id}.txt">${face.license}</a></span>
+    <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font</a></div>`;
+}
 function typeRow(g, [a, b, note], i) {
   const unique = [...new Set([a, b])];
   const css =
@@ -172,11 +145,23 @@ function typeRow(g, [a, b, note], i) {
       .join("\n") +
     "\n\n" +
     `body { font-family: "${b}", ${fallback(b)}; font-weight: 400; }\nh1 { font-family: "${a}", ${fallback(a)}; font-weight: 400; }`;
-  return `<article id="pair-${i + 1}"><div class="gd-type">${poster(unique, i, true)}
- <div class="gd-body" style="font-family:'${b}',${fallback(b)}">${e(examples[g.name])}</div>
- <div class="gd-figures" style="font-family:'${b}',${fallback(b)}">0123456789 &amp; @ % ? !</div></div>
- <div class="gd-notes"><h2>${g.pair ? a + " + " + b : a}</h2>${g.pair ? `<small>Heading · ${a} &nbsp; / &nbsp; Body · ${b}</small>` : ""}<p>${note}</p>
- ${copy(css)}<div class="gd-download">${unique.map((n) => `<a href="https://fontsource.org/fonts/${faceId(n)}">Get ${n}</a> <a href="/fonts/${n === "Geist" ? "OFL" : faceId(n)}.txt">License</a>`).join("<br>")}</div></div></article>`;
+  return `<article class="gd-type type-card" id="pair-${i + 1}">
+    ${poster(unique, i, true)}
+    ${unique
+      .map((name, index) =>
+        fontSource(
+          typefaces.find((f) => f.name === name),
+          g.pair ? (index ? "Body" : "Heading") : "",
+        ),
+      )
+      .join("")}
+    <div class="gd-specimen" style="font-family:'${b}',${fallback(b)}">
+      <div>${e(examples[g.name])}</div>
+      <div class="gd-figures">0123456789 &amp; @ % ? !</div>
+    </div>
+    <p>${e(note)}</p>
+    <button type="button" data-clip="${e(css)}">Copy CSS</button>
+  </article>`;
 }
 function fallback(face) {
   return /Mono|Code/.test(face)
@@ -185,17 +170,16 @@ function fallback(face) {
       ? "serif"
       : "sans-serif";
 }
-export function guide(g, sites) {
-  const ref = g.palette ? null : sites.find((s) => s.id === g.site);
+export function guide(g) {
+  if (g.palette) return colorIndex(false, g);
   const tools = `<form class="gd-tools"><label>Sample text<input maxlength="60" placeholder="${e(g.sample)}"></label><label>Size <output>Auto</output><input type="range" min="13" max="96" value="56"></label>${g.name === "MonoLisa" ? '<label><input type="checkbox" checked> Ligatures</label>' : ""}<button type="reset">Reset</button></form>`;
   return wrap(
-    `<a class="gd-label" href="${g.palette ? "/colors/" : "/guides/"}">← ${g.palette ? "Color" : "Fonts"}</a>
+    `<div class="gd-label">DesignTaste / <a href="/guides/">Font guides</a></div>
  <h1>${title(g)}</h1><p class="gd-intro">${g.intro}</p>
- ${g.palette ? "" : tools}
- ${g.palette ? palettes.map(paletteRow).join("") : g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}
- <p class="gd-help">${g.palette ? "For small text, choose a contrast ratio of at least 4.5:1. Use lower-contrast secondary colors for decorative details." : "Posters use regular and bold Latin type. The body samples and CSS use regular weight. For the CSS imports, install the linked Fontsource packages in your project."}</p>
- ${g.palette ? "" : `<aside><div class="gd-label">Layout reference</div><h2><a href="/sites/${ref.id}/">${e(ref.name)}</a></h2><p>${e(ref.observation)}</p></aside>`}
- <a class="gd-all" href="${g.palette ? "/colors/" : "/guides/"}">Browse all ${g.palette ? "palettes" : "font guides"} →</a><div role="status" class="gd-status"></div>`,
+ ${tools}
+ <div class="gd-grid guide-comparison" data-type-library>${g.choices.map((choice, i) => typeRow(g, choice, i)).join("")}</div>
+ <p class="gd-help">Install the linked Fontsource packages before using the CSS. The posters show regular and bold weights. The CSS uses regular weight.</p>
+ <aside class="gd-tabs"><a href="/fonts/">Font library</a><a href="/guides/#alternatives">Free alternatives</a><a href="/guides/#pairings">Font pairings</a></aside><div role="status" class="gd-status"></div>`,
     g.path,
     title(g),
     g.intro,
@@ -214,9 +198,7 @@ export function fontDirectory() {
       const label = e(face.name);
       return `<div class="palette-card type-card" data-palette="${face.id}" data-search="${e(face.name.toLowerCase())} ${face.id}" data-colors="${face.category}">
  <div class="gd-poster" data-art="${index}" aria-hidden="true"><span class="gd-face" data-preview="${face.id}" data-original="${label}">${label}</span></div>
- <div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
- <div class="type-sources"><span>${styles[face.category]} · <a href="/specimens/${face.id}.txt">${face.license}</a></span>
- <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font</a></div></div>`;
+ ${fontSource(face, styles[face.category])}</div>`;
     })
     .join("");
   return wrap(
@@ -229,7 +211,7 @@ export function fontDirectory() {
    .join("")}</select>
  <input data-sample maxlength="36" aria-label="Preview text" placeholder="Type to preview all fonts"><span role="status">${typefaces.length} fonts</span></div>
  <div class="gd-grid" data-palette-grid>${items}</div><p data-no-likes hidden></p><div role="status" class="gd-status"></div>
- <aside><a class="gd-all" href="/guides/">Alternatives and pairings →</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON)</a></aside></div>`,
+ <aside><a class="gd-all" href="/guides/">Alternatives and pairings</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON)</a></aside></div>`,
     "/fonts/",
     "Font library",
     "Try your own text in " +

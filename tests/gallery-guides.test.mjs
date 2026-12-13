@@ -37,16 +37,77 @@ test("BrandSweets migration is finite and maps to canonical, linked guides", () 
   for (const g of guides) {
     if (!g.palette)
       assert.ok(index.querySelector('main a[href^="' + g.path + '"]'));
-    const doc = new JSDOM(guide(g, sites)).window.document;
+    const doc = new JSDOM(guide(g)).window.document;
     assert.equal(
       doc.querySelector("link[rel=canonical]").href,
       ORIGIN + g.path,
     );
-    assert.equal(doc.querySelectorAll("article").length, 3);
-    assert.equal(doc.querySelectorAll(".gd-notes>button[data-clip]").length, 3);
     assert.ok(!doc.querySelector("main").textContent.includes("undefined"));
-    if (g.palette)
-      assert.equal(doc.querySelectorAll(".gd-chips button").length, 15);
+    if (g.palette) {
+      const cards = [
+        ...doc.querySelectorAll("[data-palette-grid] .palette-card"),
+      ];
+      assert.equal(cards.length, 12);
+      for (const option of doc.querySelectorAll(
+        ".palette-find option:not([value])",
+      )) {
+        assert.ok(
+          doc.querySelector('[data-colors~="' + option.textContent + '"]'),
+        );
+      }
+      assert.equal(
+        new Set(cards.map((el) => el.dataset.palette)).size,
+        cards.length,
+      );
+      for (const card of cards) {
+        const study = studies.find((s) => s.id === card.dataset.palette);
+        const detail = new JSDOM(colorStudy(study)).window.document;
+        assert.equal(card.querySelector("a").href, study.path);
+        assert.equal(
+          card.querySelector("[data-palette-like]").dataset.paletteLike,
+          study.id,
+        );
+        assert.equal(
+          card.querySelector(".study-art").getAttribute("style"),
+          detail.querySelector(".study-stage .study-art").getAttribute("style"),
+        );
+        assert.deepEqual(
+          [...card.querySelectorAll(".guide-swatches button")].map(
+            (el) => el.dataset.clip,
+          ),
+          study.samples.map((s) => s.hex),
+        );
+        assert.deepEqual(
+          [...card.querySelectorAll(".guide-copy button")].map(
+            (el) => el.dataset.clip,
+          ),
+          [
+            detail.querySelector('[data-clip^=":root"]').dataset.clip,
+            detail.querySelector("[data-gradient]").dataset.clip,
+          ],
+        );
+      }
+    } else {
+      const cards = [...doc.querySelectorAll("[data-type-library] article")];
+      assert.equal(cards.length, 3);
+      for (const card of cards) {
+        assert.ok(card.querySelector("button[data-clip]"));
+        const samples = card.querySelectorAll(".gd-poster [data-face]");
+        assert.equal(samples.length, g.pair ? 2 : 1);
+        for (const sample of samples) {
+          const face = typefaces.find((f) => f.name === sample.dataset.face);
+          assert.ok(
+            card.querySelector(
+              '[data-palette-like="' + face.id + '"] [data-like-count]',
+            ),
+          );
+          assert.ok(card.querySelector('a[href="' + face.url + '"]'));
+          assert.ok(
+            card.querySelector('a[href="/specimens/' + face.id + '.txt"]'),
+          );
+        }
+      }
+    }
   }
 });
 test("posters cover every face and use distinct slots for every shuffle", () => {
@@ -69,7 +130,7 @@ test("posters cover every face and use distinct slots for every shuffle", () => 
       panels.length,
     );
   for (const g of guides.filter((g) => g.pair)) {
-    const page = new JSDOM(guide(g, sites)).window.document;
+    const page = new JSDOM(guide(g)).window.document;
     for (const link of doc.querySelectorAll('a[href^="' + g.path + '"]')) {
       assert.ok(page.querySelector(link.hash));
     }
@@ -255,21 +316,28 @@ test("preview website votes cannot change production voter sets or rankings", as
         calls.push(...commands);
         return {
           ok: true,
-          json: async () => commands.map(([cmd]) => ({
-            result: cmd === "ZREVRANGEBYSCORE" ? ["linear", "1"] : 1,
-          })),
+          json: async () =>
+            commands.map(([cmd]) => ({
+              result: cmd === "ZREVRANGEBYSCORE" ? ["linear", "1"] : 1,
+            })),
         };
       },
     };
-    const vote = await recordFavoriteToggle({ id: "linear", action: "add" }, options);
+    const vote = await recordFavoriteToggle(
+      { id: "linear", action: "add" },
+      options,
+    );
     assert.equal(vote.body.count, 1);
     const read = await getFavoritesRanking(options);
     assert.deepEqual(read.body.counts, { linear: 1 });
-    assert.deepEqual(calls.map(([cmd, key]) => [cmd, key]), [
-      ["SADD", prefix + "fav:voters:linear"],
-      ["SCARD", prefix + "fav:voters:linear"],
-      ["ZADD", prefix + "favorites"],
-      ["ZREVRANGEBYSCORE", prefix + "favorites"],
-    ]);
+    assert.deepEqual(
+      calls.map(([cmd, key]) => [cmd, key]),
+      [
+        ["SADD", prefix + "fav:voters:linear"],
+        ["SCARD", prefix + "fav:voters:linear"],
+        ["ZADD", prefix + "favorites"],
+        ["ZREVRANGEBYSCORE", prefix + "favorites"],
+      ],
+    );
   }
 });

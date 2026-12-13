@@ -42,7 +42,7 @@ function naturePanel(study, scene) {
  <div class="nature-image"><img width="1200" height="1200" data-src="${new URL(scene.imageUrl).pathname}" alt="${e(scene.alt)} (AI-generated)">
  ${scene.markers.map((m, i) => `<button type="button" data-pin="${i}" aria-label="${e(m.part)}, ${m.paletteHex}" style="left:${m.x / 12}%;top:${m.y / 12}%;--swatch:${m.paletteHex}"></button>`).join("")}
  </div>
- <div class="nature-key"><div class="gd-label">AI-generated study</div><h2>${e(scene.subject)}</h2>
+ <div class="nature-key"><div class="gd-label">Color map</div><h2>${e(scene.subject)}</h2>
  <p>Choose a swatch to see a close match in the scene.</p>
  ${scene.markers.map((m, i) => `<button type="button" data-tone="${i}" data-pixel="${m.sampledHex}"><i style="background:${m.paletteHex}"></i><span>${e(m.part)}</span><code>${m.paletteHex}</code></button>`).join("")}
  <div class="nature-readout" aria-live="polite"></div>
@@ -56,7 +56,7 @@ export function colorIndex(nature = false) {
     ? natureIds.map((id) => studies.find((s) => s.id === id))
     : studies;
   const description = nature
-    ? "Find the five colors in each AI-generated scene."
+    ? "Find the five colors in each scene."
     : "Explore five-color palettes, try different gradients and copy the CSS for your project.";
   return page(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>${nature ? "Colors inspired by nature" : "Color palettes"}</h1><p class="gd-intro">${description}</p>${tabs(nature)}

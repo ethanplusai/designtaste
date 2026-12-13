@@ -42,7 +42,7 @@ function naturePanel(study, scene) {
  <div class="nature-image"><img width="1200" height="1200" data-src="${new URL(scene.imageUrl).pathname}" alt="${e(scene.alt)} (AI-generated)">
  ${scene.markers.map((m, i) => `<button type="button" data-pin="${i}" aria-label="${e(m.part)}, ${m.paletteHex}" style="left:${m.x / 12}%;top:${m.y / 12}%;--swatch:${m.paletteHex}"></button>`).join("")}
  </div>
- <div class="nature-key"><div class="gd-label">AI-generated study</div><h2>${e(scene.subject)}</h2>
+ <div class="nature-key"><div class="gd-label">Color map</div><h2>${e(scene.subject)}</h2>
  <p>Choose a swatch to see a close match in the scene.</p>
  ${scene.markers.map((m, i) => `<button type="button" data-tone="${i}" data-pixel="${m.sampledHex}"><i style="background:${m.paletteHex}"></i><span>${e(m.part)}</span><code>${m.paletteHex}</code></button>`).join("")}
  <div class="nature-readout" aria-live="polite"></div>
@@ -56,13 +56,13 @@ export function colorIndex(nature = false) {
     ? natureIds.map((id) => studies.find((s) => s.id === id))
     : studies;
   const description = nature
-    ? "Find the five colors in each AI-generated scene."
+    ? "Find the five colors in each scene."
     : "Explore five-color palettes, try different gradients and copy the CSS for your project.";
   return page(
     `<div class="gd-label">DesignTaste / Reference library</div><h1>${nature ? "Colors inspired by nature" : "Color palettes"}</h1><p class="gd-intro">${description}</p>${tabs(nature)}
- <div class="color-tools"><div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><a href="/palettes/minimal/">Minimal palettes ↗</a></div>
+ <div class="color-tools"><div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><a href="/palettes/minimal/">Minimal palettes</a></div>
  <div class="palette-find"><input type="search" placeholder="${nature ? "Scene, name or hex" : "Search by name or hex"}" aria-label="Search palettes" maxlength="60"><select aria-label="Filter by color"><option value="">All colors</option>${families.map((f) => `<option>${f}</option>`).join("")}</select><span role="status">${list.length} palettes</span></div></div>
- <div class="gd-grid" data-palette-grid>${list.map(nature ? natureCard : card).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p><aside><a class="gd-all" href="/colors.json">Palette catalog (JSON) ↗</a></aside>`,
+ <div class="gd-grid" data-palette-grid>${list.map(nature ? natureCard : card).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p><aside><a class="gd-all" href="/colors.json">Palette catalog (JSON)</a></aside>`,
     nature ? "/colors/nature/" : "/colors/",
     nature ? "Colors inspired by nature" : "Color palettes and gradients",
     description,

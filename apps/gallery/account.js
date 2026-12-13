@@ -18,7 +18,7 @@ let me,
 const owner = () => me && profile === null;
 const path = (id) => "/account/?profile=" + encodeURIComponent(id);
 const link = (url, title) =>
-  `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(title)} ↗</a>`;
+  `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(title)}</a>`;
 const btn = (action, label, key = "") =>
   `<button type="button" class="btn btn-ghost btn-sm" data-do="${action}" data-key="${esc(key)}">${esc(label)}</button>`;
 const submit = (label) =>
@@ -158,7 +158,7 @@ function render(a) {
  <form data-task="profile">${input("Display name", "name", 80, a.name, "text", true)}${input("Bio", "bio", 240, a.bio)}${input("Location", "location", 80, a.location)}${input("Website (https://)", "url", 500, a.url, "url")}
  <label><input type="checkbox" name="public" ${a.public ? "checked" : ""}> Public profile · show my GitHub identity, profile details, likes and outside inspiration</label>
  <p>Boards stay private. Published work stays public.</p>${submit("Save profile")}</form></details>
- ${a.public || a.work.length ? `<a href="${path(a.id)}">View public ${a.public ? "profile" : "work"} ↗</a>${btn("copy", "Copy link")}` : ""}${btn("access", "MCP access")}${btn("logout", "Sign out")}</div>`
+ ${a.public || a.work.length ? `<a href="${path(a.id)}">View public ${a.public ? "profile" : "work"}</a>${btn("copy", "Copy link")}` : ""}${btn("access", "MCP access")}${btn("logout", "Sign out")}</div>`
      : ""
  }
  <div class="dt-tabs">${tabs.map(([key, label, n]) => `<button data-do="tab" data-key="${key}" aria-pressed="${key === tab}">${label} <small>${n}</small></button>`).join("")}</div>
@@ -370,7 +370,7 @@ async function accessDialog() {
  <p>Use a DesignTaste token in your AI client for public references and shared lists. It cannot read private boards or edit your profile.</p>
  <p>60 messages per minute · 1,000 per UTC day · 90 days per token</p>
  <div role="status"></div>
- <p><a href="/mcp/" target="_blank" rel="noopener">Setup instructions ↗</a></p>
+ <p><a href="/mcp/" target="_blank" rel="noopener">Setup instructions</a></p>
  <button class="btn btn-ghost btn-sm" type="button">Close</button></div>`;
   document.body.append(dialog);
   const status = dialog.querySelector("[role=status]");

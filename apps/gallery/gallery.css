@@ -3053,3 +3053,64 @@ body:has(#studio) {
   outline: 2px solid var(--text);
   outline-offset: 4px;
 }
+
+/* Shared by the composer and the fifth gallery slot. */
+.sponsor-art {
+  container-type: inline-size;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+  border-radius: 14px;
+  background: #101010;
+  border: 1px solid #343434;
+  color: white;
+  isolation: isolate;
+  text-align: left;
+}
+.sponsor-art::before {
+  content: "";
+  position: absolute;
+  inset: -55% -28% -32% 51%;
+  transform: rotate(33deg);
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse closest-side, #fff 0 0.26cqw, transparent 0.42cqw 1.46cqw);
+  mask-image: linear-gradient(60deg, #0001, #000);
+  z-index: -2;
+}
+.sponsor-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #101010 15%, #101010e6 48%, transparent 100%);
+  z-index: -1;
+}
+.sponsor-art > span {
+  position: absolute;
+  left: 6cqw;
+  right: 6cqw;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.sponsor-art .art-label {
+  top: 6cqw;
+  font-size: 3.2cqw;
+  font-weight: 500;
+}
+.sponsor-art .art-title {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11cqw;
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 1px 10px #000a;
+}
+.sponsor-art .art-title.medium {font-size: 8.4cqw}
+.sponsor-art .art-title.long {font-size: 6.5cqw}
+.sponsor-art .art-host {
+  bottom: 6cqw;
+  font-size: 3.6cqw;
+  overflow-wrap: anywhere;
+}

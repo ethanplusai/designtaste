@@ -15,7 +15,7 @@ const campaign = {
   end: Date.now() + 86400000,
   id: "a",
 };
-function setup(page, data, path = "/", preview = false) {
+function setup(page, data, path = "/", preview = false, draft) {
   const d = new JSDOM(
     preview ? page : page.replace(" data-sponsor-preview", ""),
     {
@@ -31,11 +31,14 @@ function setup(page, data, path = "/", preview = false) {
     unobserve() {}
     disconnect() {}
   };
+  if (draft) w.sessionStorage.setItem("dt.checkout", JSON.stringify(draft));
   const posts = [];
   w.fetch = async (url, options) => {
     if (url.includes("ethanplus.ai")) {
       if (options.body) posts.push(JSON.parse(options.body));
-      return Response.json(data);
+      return Response.json(
+        typeof data === "function" ? data(posts.at(-1), options.body) : data,
+      );
     }
     return Response.json({ ranking: [], counts: {} });
   };
@@ -133,42 +136,88 @@ test("PR previews show a sample without opening bidding or contacting payment se
   const { d, doc, posts } = setup(page, {}, "/sponsor/", true);
   try {
     await tick();
-    assert.equal(doc.querySelector("#sp-form button").disabled, true);
-    assert.match(doc.querySelector("#sp-feedback").textContent, /Preview only/);
+    const form = doc.querySelector("#sp-form");
+    form.elements.namedItem("name").value = "New Studio";
+    form.elements.namedItem("url").value = "studio.co";
+    form.elements.namedItem("email").value = "e@ethanplus.ai";
+    form.dispatchEvent(new d.window.Event("input"));
+    assert.equal(doc.querySelector(".art-title").textContent, "New Studio");
+    assert.equal(doc.querySelector(".art-host").textContent, "studio.co");
+    form.requestSubmit();
+    await tick();
+    const offer = doc.querySelector("#sp-offer");
+    assert.equal(offer.hidden, false);
+    assert.equal(offer.checkValidity(), false);
+    offer.querySelector("input").checked = true;
+    offer.requestSubmit();
+    await tick();
+    assert.match(
+      doc.querySelector("#sp-feedback").textContent,
+      /Demo bid confirmed/,
+    );
     assert.deepEqual(posts, []);
   } finally {
     d.window.close();
   }
 });
 
-test("request a code before applying and reset verification when the email changes", async () => {
+test("direct checkout passes the card and email, never a bid", async () => {
+  const now = Date.now();
   const { d, doc, posts } = setup(
-    sponsorPage(sites),
-    { open: true, now: Date.now() },
+    sponsorPage(),
+    {
+      open: true,
+      now,
+      round: {
+        id: "r",
+        start: now + 600000,
+        close: now + 500000,
+        next: 20,
+        bids: [],
+      },
+    },
     "/sponsor/",
   );
   try {
     await tick();
     const form = doc.querySelector("#sp-form");
-    const field = (name) => form.elements.namedItem(name);
-    field("name").value = "Test studio";
-    field("url").value = "https://ethanplus.ai/";
-    field("email").value = "e@ethanplus.ai";
+    form.elements.namedItem("name").value = "Studio";
+    form.elements.namedItem("url").value = "https://studio.co/track?x=1";
+    form.elements.namedItem("email").value = "e@ethanplus.ai";
+    form.requestSubmit();
+    assert.equal(posts.length, 0);
+    form.elements.namedItem("url").value = "studio.co";
+    form.dispatchEvent(new d.window.Event("input"));
     form.requestSubmit();
     await tick();
-    assert.deepEqual(posts, [{ action: "verify", email: "e@ethanplus.ai" }]);
-    assert.equal(form.checkValidity(), false);
-    field("code").value = "a".repeat(24);
-    assert.equal(form.checkValidity(), true);
-    field("email").dispatchEvent(new d.window.Event("input"));
-    assert.equal(field("code").disabled, true);
-    form.requestSubmit();
+    assert.deepEqual(posts, [
+      {
+        action: "checkout",
+        name: "Studio",
+        url: "https://studio.co/",
+        email: "e@ethanplus.ai",
+      },
+    ]);
+  } finally {
+    d.window.close();
+  }
+});
+
+test("paid title cards share the composer without using images", async () => {
+  const { d, doc } = setup(gallery(sites), {
+    campaigns: [{ ...campaign, template: true, image: undefined }],
+  });
+  try {
     await tick();
-    field("code").value = "b".repeat(24);
-    form.requestSubmit();
-    await tick();
-    assert.equal(posts.at(-1).action, "apply");
-    assert.equal(posts.at(-1).code, "b".repeat(24));
+    assert.equal(
+      doc.querySelector(".sponsor-card .art-title").textContent,
+      campaign.name,
+    );
+    assert.equal(
+      doc.querySelector(".sponsor-card .art-host").textContent,
+      "example.org",
+    );
+    assert.equal(doc.querySelector(".sponsor-card img"), null);
   } finally {
     d.window.close();
   }
@@ -197,5 +246,56 @@ test("empty slot invites applications only when open and never records an ad cli
     } finally {
       d.window.close();
     }
+  }
+});
+
+test("Stripe return verifies email, then waits for approval without bidding", async () => {
+  const draft = {
+    name: "Studio",
+    url: "https://studio.co/",
+    session: "cs_test_example",
+  };
+  const now = Date.now();
+  const { d, doc, posts } = setup(
+    sponsorPage(),
+    (post, body) =>
+      body
+        ? post.code
+          ? { pending: true }
+          : { verify: true }
+        : {
+            open: true,
+            now,
+            round: {
+              id: "r",
+              start: now + 600000,
+              close: now + 500000,
+              next: 20,
+              bids: [],
+            },
+          },
+    "/sponsor/?card=saved",
+    false,
+    draft,
+  );
+  try {
+    await tick();
+    assert.deepEqual(posts, [{ action: "finish", session: draft.session }]);
+    assert.equal(doc.querySelector("#sp-form").hidden, true);
+    assert.equal(doc.querySelector(".art-title").textContent, draft.name);
+    const form = doc.querySelector("#sp-confirm");
+    form.elements.namedItem("code").value = "a".repeat(24);
+    form.requestSubmit();
+    await tick();
+    assert.equal(posts.length, 2);
+    assert.equal(posts[1].action, "finish");
+    assert.match(
+      doc.querySelector("#sp-result").textContent,
+      /No bid or charge/,
+    );
+    assert.equal(doc.querySelector("#sp-bidder").hidden, true);
+    assert.equal(d.window.sessionStorage.getItem("dt.checkout"), null);
+  } finally {
+    d.window.close();
   }
 });

@@ -16,8 +16,7 @@ const asset = (id) =>
 const production = location.origin === "https://designtaste.wtf";
 async function request(body) {
   if (preview) {
-    if (body)
-      throw Error("Preview only. No application or payment was submitted.");
+    if (body) throw Error("Preview only. No payment or bid was submitted.");
     const now = Date.now();
     return {
       open: true,
@@ -34,9 +33,9 @@ async function request(body) {
           ? [
               {
                 id: "preview",
-                name: "DesignTaste · Preview",
-                image: "preview",
-                url: location.origin + "/sponsor/",
+                name: "DesignTaste",
+                template: true,
+                url: "https://designtaste.wtf/",
                 start: now - 1000,
                 end: now + 604800000,
               },
@@ -59,6 +58,22 @@ async function request(body) {
   const data = await result.json();
   if (!result.ok) throw Error(data.error || "Unable to reach sponsorships.");
   return data;
+}
+function paintCard(target, name, host) {
+  target.classList.add("sponsor-art");
+  target.replaceChildren();
+  for (const [kind, text] of [
+    ["label", "Sponsored"],
+    ["title", name],
+    ["host", host],
+  ]) {
+    const line = document.createElement("span");
+    line.className = "art-" + kind;
+    if (kind === "title" && name.length > 12)
+      line.classList.add(name.length > 19 ? "long" : "medium");
+    line.textContent = text;
+    target.append(line);
+  }
 }
 function placement() {
   let node,
@@ -130,14 +145,26 @@ function placement() {
       node.innerHTML =
         '<div class="preview-wrap"><a class="preview" target="_blank" rel="sponsored noopener noreferrer"><img width="640" height="400" alt=""></a></div><div class="card-caption"><a class="site-name" target="_blank" rel="sponsored noopener noreferrer"></a><a href="/sponsor/" class="sponsor-tag">Sponsored</a></div>';
       const img = node.querySelector("img");
-      img.src = asset(active.image);
-      img.alt = active.name + " sponsored website";
-      img.onerror = () => {
-        if (node?.contains(img)) {
-          clear();
-          active = null;
-        }
-      };
+      if (active.template) {
+        paintCard(
+          node.querySelector(".preview"),
+          active.name,
+          new URL(active.url).hostname,
+        );
+        watch.observe(node);
+      } else {
+        img.src = asset(active.image);
+        img.alt = active.name + " sponsored website";
+        img.onerror = () => {
+          if (node?.contains(img)) {
+            clear();
+            active = null;
+          }
+        };
+        img.onload = () => {
+          if (node?.contains(img)) watch.observe(node);
+        };
+      }
       node.querySelector(".site-name").textContent = active.name;
       for (const link of node.querySelectorAll("[rel]")) {
         link.href = active.url;
@@ -148,9 +175,6 @@ function placement() {
           }
         };
       }
-      img.onload = () => {
-        if (node?.contains(img)) watch.observe(node);
-      };
     }
     if (node.nextElementSibling !== fifth) gallery.insertBefore(node, fifth);
   }
@@ -161,7 +185,11 @@ function placement() {
       const { campaigns, open } = await request(),
         now = Date.now();
       const item = campaigns.find((c) => c.start <= now && now < c.end);
-      if (item && new URL(item.url).protocol === "https:" && item.image) {
+      if (
+        item &&
+        new URL(item.url).protocol === "https:" &&
+        (item.image || item.template)
+      ) {
         if (item.id !== active?.id) seen = clicked = false;
         active = item;
         clearTimeout(expiry);
@@ -213,7 +241,8 @@ function auction() {
     if (access) sessionStorage.setItem("dt.sponsor", access);
     access = sessionStorage.getItem("dt.sponsor");
   } catch {}
-  let timer,
+  let demo,
+    timer,
     round,
     offset = 0;
   const feedback = byId("feedback");
@@ -256,7 +285,7 @@ function auction() {
     byId("price").querySelector("small").textContent = bids.length
       ? "current bid"
       : "opening bid";
-    byId("apply").hidden = byId("cta").hidden = !open || !!account;
+    byId("apply").hidden = (!live && !checkoutId) || !!account;
     byId("bidder").hidden = !account;
     byId("log").hidden = !bids.length;
     byId("log").querySelector("summary").textContent =
@@ -296,7 +325,10 @@ function auction() {
               "s · Next bid $" +
               round.next
             : "Bidding has ended.";
-        if (seconds <= 0) byId("offer").hidden = true;
+        if (seconds <= 0) {
+          byId("offer").hidden = true;
+          if (!checkoutId) byId("apply").hidden = true;
+        }
       }
       countdown();
       timer = setInterval(countdown, 1000);
@@ -304,10 +336,15 @@ function auction() {
     if (account) {
       byId("buyer").textContent =
         account.name + (account.leading ? " · You lead this auction" : "");
-      const img = document.createElement("img");
-      img.src = asset(account.image);
-      img.alt = account.name;
-      byId("card").replaceChildren(img);
+      if (account.template) {
+        paintCard(byId("card"), account.name, new URL(account.url).hostname);
+      } else {
+        const img = document.createElement("img");
+        img.src = asset(account.image);
+        img.alt = account.name;
+        byId("card").replaceChildren(img);
+      }
+      byId("setup").hidden = preview;
       byId("setup").textContent = account.card
         ? "Update payment card"
         : "Add payment card";
@@ -343,13 +380,168 @@ function auction() {
         );
     }
   }
-  if (preview) {
-    byId("form").querySelector("button").disabled = true;
-    byId("result").textContent =
-      "Preview only. Applications and payments are disabled.";
-    byId("cta").textContent = "Preview application";
-    feedback.textContent = "Preview only. No live bids.";
+  const form = byId("form"),
+    verify = byId("confirm"),
+    result = byId("result"),
+    cta = byId("cta");
+  const title = form.elements.namedItem("name"),
+    website = form.elements.namedItem("url");
+  function destination() {
+    const raw = website.value.trim();
+    try {
+      const url = new URL(/^https?:/i.test(raw) ? raw : "https://" + raw);
+      if (
+        url.protocol === "https:" &&
+        !url.username &&
+        !url.password &&
+        !url.port &&
+        url.pathname === "/" &&
+        !url.search &&
+        !url.hash &&
+        url.hostname.length <= 52 &&
+        /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(
+          url.hostname,
+        ) &&
+        !/\.(local|localhost|internal|test|invalid|example|onion|lan)$/.test(
+          url.hostname,
+        )
+      )
+        return url;
+    } catch {}
   }
+  function compose() {
+    website.setCustomValidity("");
+    title.setCustomValidity("");
+    paintCard(
+      byId("card"),
+      title.value.trim() || "Your product",
+      destination()?.hostname || "yourdomain.com",
+    );
+  }
+  form.oninput = compose;
+  compose();
+  if (preview) {
+    cta.textContent = "Preview checkout";
+    form.elements.namedItem("email").required = false;
+    form.elements.namedItem("email").placeholder = "Optional in this demo";
+    byId("terms").textContent =
+      "Try the card and bid flow. This preview skips Stripe, email verification and review.";
+    feedback.textContent = "";
+  }
+  let checkoutId;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem("dt.checkout") || "null");
+    if (draft && !access && !preview) {
+      title.value = draft.name;
+      website.value = draft.url;
+      compose();
+      if (location.search === "?card=saved") checkoutId = draft.session;
+    }
+  } catch {}
+  async function finish(code) {
+    const button = verify.querySelector("button");
+    button.disabled = byId("resend").disabled = true;
+    form.hidden = true;
+    verify.hidden = false;
+    result.textContent = "Checking with Stripe…";
+    try {
+      const data = await request({
+        action: "finish",
+        session: checkoutId,
+        code,
+      });
+      if (data.verify) {
+        result.textContent =
+          "Card saved. Enter the code we emailed you within 15 minutes.";
+        return;
+      }
+      if (!data.pending && !data.returning && !data.access)
+        throw Error("Could not verify this checkout.");
+      sessionStorage.removeItem("dt.checkout");
+      history.replaceState(null, "", location.pathname);
+      verify.hidden = true;
+      if (data.returning) {
+        result.textContent =
+          "You already have a sponsor card. Check your email for a new private link to manage billing and bid. Your existing payment method is unchanged.";
+        return;
+      }
+      if (data.pending) {
+        result.textContent =
+          "Card saved. We'll check your title and homepage and email your bidding link. No bid or charge yet.";
+        return;
+      }
+      access = data.access;
+      sessionStorage.setItem("dt.sponsor", access);
+      feedback.textContent = "Card saved. Confirm your bid below.";
+      await refresh();
+    } catch (error) {
+      result.textContent = error.message;
+    } finally {
+      button.disabled = byId("resend").disabled = false;
+    }
+  }
+  verify.onsubmit = (event) => {
+    event.preventDefault();
+    finish(verify.elements.namedItem("code").value.trim());
+  };
+  byId("resend").onclick = () => finish();
+  byId("reset").onclick = () => {
+    sessionStorage.removeItem("dt.checkout");
+    location.replace("/sponsor/");
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const url = destination();
+    if (!url)
+      website.setCustomValidity(
+        "Use a public HTTPS homepage without a path or tracking parameters.",
+      );
+    if (title.value.trim().length < 2 || /[<>\p{C}]/u.test(title.value))
+      title.setCustomValidity("Enter a short product title.");
+    if (!form.reportValidity()) return;
+    const draft = { name: title.value.trim(), url: url.href };
+    if (preview) {
+      const data = await request();
+      demo = {
+        ...draft,
+        template: true,
+        card: true,
+        leading: false,
+        campaigns: [],
+      };
+      feedback.textContent = "Demo card saved. Stripe is skipped in preview.";
+      render({ ...data, account: demo });
+      return;
+    }
+    cta.disabled = true;
+    try {
+      sessionStorage.setItem("dt.checkout", JSON.stringify(draft));
+      const data = await request({
+        action: "checkout",
+        ...draft,
+        email: form.elements.namedItem("email").value,
+      });
+      if (
+        !data.session ||
+        new URL(data.url).origin !== "https://checkout.stripe.com"
+      )
+        throw Error("Checkout unavailable.");
+      sessionStorage.setItem(
+        "dt.checkout",
+        JSON.stringify({ ...draft, session: data.session }),
+      );
+      location.assign(data.url);
+    } catch (error) {
+      result.textContent = error.message;
+      cta.disabled = false;
+    }
+  };
+  if (checkoutId) finish();
+  else if (location.search === "?card=saved")
+    feedback.textContent =
+      "Return in the same tab you used to start checkout. No bid was placed.";
+  else if (location.search === "?card=cancelled")
+    feedback.textContent = "Checkout cancelled. No bid was placed.";
   async function refresh() {
     try {
       render(await request(access ? { action: "account", access } : undefined));
@@ -361,51 +553,6 @@ function auction() {
       byId("setup").hidden = true;
     }
   }
-  const application = byId("form");
-  const code = application.elements.namedItem("code");
-  const email = application.elements.namedItem("email");
-  function resetCode() {
-    byId("code").hidden = byId("resend").hidden = code.disabled = true;
-    code.value = "";
-    application.querySelector("button").textContent = "Email me a code";
-    byId("result").textContent = "";
-  }
-  email.oninput = resetCode;
-  byId("resend").onclick = () => {
-    resetCode();
-    application.requestSubmit();
-  };
-  byId("form").onsubmit = async (event) => {
-    event.preventDefault();
-    const form = event.target,
-      btn = form.querySelector("button");
-    btn.disabled = true;
-    try {
-      if (code.disabled) {
-        const mailbox = email.value;
-        await request({ action: "verify", email: mailbox });
-        if (email.value === mailbox) {
-          byId("code").hidden = byId("resend").hidden = code.disabled = false;
-          btn.textContent = "Request review";
-          byId("result").textContent =
-            "Check your inbox. Paste the code within 15 minutes to send your application.";
-          code.focus();
-        }
-        btn.disabled = false;
-        return;
-      }
-      await request({
-        action: "apply",
-        ...Object.fromEntries(new FormData(form)),
-      });
-      byId("result").textContent =
-        "Request received. We’ll email you if your site is approved.";
-      form.hidden = true;
-    } catch (e) {
-      byId("result").textContent = e.message;
-      btn.disabled = false;
-    }
-  };
   byId("leave").onclick = () => {
     sessionStorage.removeItem("dt.sponsor");
     location.replace("/sponsor/");
@@ -427,6 +574,21 @@ function auction() {
     const btn = e.target.querySelector("button");
     btn.disabled = true;
     try {
+      if (demo) {
+        const data = await request();
+        render({
+          ...data,
+          account: { ...demo, leading: true },
+          round: {
+            ...round,
+            bids: [{ amount: round.next, time: Date.now() }],
+            next: 30,
+          },
+        });
+        feedback.textContent =
+          "Demo bid confirmed. No payment or live bid was made.";
+        return;
+      }
       render(
         await request({
           action: "bid",

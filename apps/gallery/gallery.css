@@ -2990,3 +2990,7 @@ body:has(#studio) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.sponsor-card {min-width:0}
+.sponsor-card .preview img {width:100%;height:100%;object-fit:cover;object-position:top}
+.sponsor-tag {font-size:12px;color:var(--text-muted);border:1px solid var(--border-strong);padding:3px 9px;border-radius:99px}
+.sponsor-tag:hover {color:var(--text)}

@@ -169,7 +169,7 @@ export function shell(content, options) {
   const isGallery = Boolean(options.isGallery);
   return `<!doctype html>
 <html lang="en">
-<head>${head(options)}${options.guide && !options.color ? '<link rel="stylesheet" href="/guide-fonts.css">' : ""}${options.guide ? '<link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
+<head>${head(options)}${options.path === "/sponsor/" ? '<link rel="stylesheet" href="/sponsor.css">' : ""}${options.guide && !options.color ? '<link rel="stylesheet" href="/guide-fonts.css">' : ""}${options.guide ? '<link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
 <body>
 <div class="ambient-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -199,6 +199,7 @@ export function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
+      <a href="/sponsor/">Sponsor</a>
       <a href="/fonts/">Fonts</a>
       <a href="/colors/">Colors</a>
       <a href="/y-combinator/">Y Combinator</a>
@@ -228,6 +229,7 @@ export function shell(content, options) {
 </dialog>
 <script type="module" src="/gallery.js"></script>
 <script type="module" src="/share-studio.js"></script>
+${options.path === "/" || options.path === "/sponsor/" ? `<script type="module" src="/sponsor.js"${process.env.VERCEL_ENV === "preview" ? " data-sponsor-preview" : ""}></script>` : ""}
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
@@ -701,6 +703,8 @@ export function info(kind) {
     <p>Own a featured site and want it updated or removed? Email <a href="mailto:e@ethanplus.ai">e@ethanplus.ai</a> with the site URL and your connection to it.</p>
   </section>
   <section>
+    <h2>Sponsorships</h2>
+    <p>One labeled placement can appear on the default homepage. We count views and clicks without advertising cookies. Ethan’s personal site manages applications and aggregate reporting. Stripe handles payment details. <a href="/sponsor/">Sponsorship details</a></p>
     <h2>Lightweight & open source.</h2>
     <p>Pages, fonts, and screenshots are served statically with zero advertising cookies or tracking pixels. Original code is <a href="${REPO}" target="_blank" rel="noopener noreferrer">MIT open source on GitHub</a>.</p>
   </section>

@@ -1,3 +1,4 @@
+import { sponsorPage } from "../apps/gallery/sponsor.mjs";
 import {paletteDetails} from "../apps/gallery/palette-data.mjs";
 import { typefaces } from "../apps/gallery/typefaces.mjs";
 import { studies } from "../apps/gallery/color-data.mjs";
@@ -84,7 +85,7 @@ await page("", gallery(sites));
 await page("account", info("account"));
 await buildFonts(out);
 await buildTextures(out);
-for (const file of ["guides.css", "guides.js"])
+for (const file of ["guides.css", "guides.js", "sponsor.js", "sponsor.css"])
   await cp(join(root, file), join(out, file));
 await page("guides", guideIndex());
 await cp(join(root,"specimens"),join(out,"specimens"),{recursive:true});
@@ -96,6 +97,7 @@ await page("colors", colorIndex());
 await page("colors/nature", colorIndex(true));
 for (const study of studies) await page(study.path, colorStudy(study));
 for (const entry of guides) await page(entry.path, guide(entry));
+await page("sponsor", sponsorPage(sites));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));
@@ -169,6 +171,7 @@ const paths = [
   ...guides.map((entry) => entry.path),
   "/",
   "/about/",
+  "/sponsor/",
   "/submit/",
   "/mcp/",
   "/skill/",

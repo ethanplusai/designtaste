@@ -95,7 +95,7 @@ await cp(join(root,"nature"),join(out,"images/nature"),{recursive:true});
 await page("colors", colorIndex());
 await page("colors/nature", colorIndex(true));
 for (const study of studies) await page(study.path, colorStudy(study));
-for (const entry of guides) await page(entry.path, guide(entry, sites));
+for (const entry of guides) await page(entry.path, guide(entry));
 await page("about", info("about"));
 await page("submit", info("submit"));
 await page("mcp", info("mcp"));

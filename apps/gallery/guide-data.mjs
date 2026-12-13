@@ -348,8 +348,21 @@ export const guides = [
     name: "Minimal color palettes",
     path: "/palettes/minimal/",
     palette: true,
-    sample: "Selected works",
+    ids: [
+      "silver-gelatin",
+      "oat-milk",
+      "slate-workspace",
+      "gallery",
+      "pine-mist",
+      "carbon-copy",
+      "ink-paper",
+      "flint",
+      "dry-lake",
+      "aperture",
+      "cloud-cover",
+      "film-leader",
+    ],
     intro:
-      "Compare the same layout on three quiet backgrounds. Select a swatch to copy its hex value, or take all five CSS variables together.",
+      "Explore soft neutrals, deep inks and restrained accents. Tap a swatch to copy its hex code or open a palette for gradients and contrast ratios.",
   },
 ];

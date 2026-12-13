@@ -48,23 +48,55 @@ function naturePanel(study, scene) {
  <div class="nature-readout" aria-live="polite"></div>
  <button data-nature-copy data-clip="${study.samples[0].hex}">Copy palette color</button></div></div>`;
 }
-function card(study) {
-  return `<div class="palette-card" data-palette="${study.id}" data-colors="${study.samples.slice(1, 4).map(family).join(" ")}" data-search="${e(study.name.toLowerCase())} ${study.samples.map((s) => s.hex.toLowerCase()).join(" ")}"><a href="${study.path}">${art(recipes(study)[study.style][1])}<div class="study-title">${e(study.name)}<span class="study-dots">${study.samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span></div></a>${paletteHeart(study)}</div>`;
+function card(study, quickCopy) {
+  const { name, samples, path, style } = study;
+  const gradient = recipes(study)[style][1];
+  const dots = `<span class="study-dots">${samples.map((s) => `<i style="background:${s.hex}"></i>`).join("")}</span>`;
+  const controls = quickCopy
+    ? `
+    <div class="guide-swatches">${samples
+      .map(
+        ({ label, hex }) =>
+          `<button data-clip="${hex}" title="Copy ${label} ${hex}" aria-label="Copy ${label} ${hex}" style="--tone:${hex}">${hex}</button>`,
+      )
+      .join("")}</div>
+    <div class="guide-copy"><button data-clip="${e(paletteDetails(study).css)}">Copy palette CSS</button>
+    <button data-clip="background: ${gradient};">Copy gradient CSS</button></div>`
+    : "";
+  return `<div class="palette-card" data-palette="${study.id}" data-colors="${samples.slice(1, 4).map(family).join(" ")}" data-search="${e(name.toLowerCase())} ${samples.map((s) => s.hex.toLowerCase()).join(" ")}"><a href="${path}">${art(gradient)}<div class="study-title">${e(name)}${quickCopy ? "" : dots}</div></a>${paletteHeart(study)}${controls}</div>`;
 }
-export function colorIndex(nature = false) {
-  const list = nature
-    ? natureIds.map((id) => studies.find((s) => s.id === id))
+export function colorIndex(nature = false, collection = null) {
+  const ids = collection?.ids ?? (nature ? natureIds : null);
+  const list = ids
+    ? ids.map((id) => studies.find((s) => s.id === id))
     : studies;
-  const description = nature
-    ? "Find the five colors in each scene."
-    : "Explore five-color palettes, try different gradients and copy the CSS for your project.";
+  const available = new Set(
+    list.flatMap((s) => s.samples.slice(1, 4).map(family)),
+  );
+  const description =
+    collection?.intro ??
+    (nature
+      ? "Find the five colors in each scene."
+      : "Explore five-color palettes, try different gradients and copy the CSS for your project.");
+  const heading =
+    collection?.name ??
+    (nature ? "Colors inspired by nature" : "Color palettes");
+  const link = collection
+    ? '<a href="/colors/">All palettes</a>'
+    : '<a href="/palettes/minimal/">Minimal palettes</a>';
   return page(
-    `<div class="gd-label">DesignTaste / Reference library</div><h1>${nature ? "Colors inspired by nature" : "Color palettes"}</h1><p class="gd-intro">${description}</p>${tabs(nature)}
- <div class="color-tools"><div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button><a href="/palettes/minimal/">Minimal palettes</a></div>
- <div class="palette-find"><input type="search" placeholder="${nature ? "Scene, name or hex" : "Search by name or hex"}" aria-label="Search palettes" maxlength="60"><select aria-label="Filter by color"><option value="">All colors</option>${families.map((f) => `<option>${f}</option>`).join("")}</select><span role="status">${list.length} palettes</span></div></div>
- <div class="gd-grid" data-palette-grid>${list.map(nature ? natureCard : card).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p><aside><a class="gd-all" href="/colors.json">Palette catalog (JSON)</a></aside>`,
-    nature ? "/colors/nature/" : "/colors/",
-    nature ? "Colors inspired by nature" : "Color palettes and gradients",
+    `<div class="gd-label">DesignTaste / ${collection ? '<a href="/colors/">Colors</a>' : "Reference library"}</div><h1>${heading}</h1><p class="gd-intro">${description}</p>${collection ? "" : tabs(nature)}
+ <div class="color-tools"><div class="palette-filter"><button aria-pressed="true" data-view="popular">Most liked</button><button aria-pressed="false" data-view="liked">${heartIcon} Liked</button>${link}</div>
+ <div class="palette-find"><input type="search" placeholder="${nature ? "Scene, name or hex" : "Search by name or hex"}" aria-label="Search palettes" maxlength="60"><select aria-label="Filter by color"><option value="">All colors</option>${families
+   .filter((f) => available.has(f))
+   .map((f) => `<option>${f}</option>`)
+   .join(
+     "",
+   )}</select><span role="status">${list.length} palettes</span></div></div>
+ <div class="gd-grid" data-palette-grid>${list.map(nature ? natureCard : (study) => card(study, !!collection)).join("")}</div><p data-no-likes hidden>Tap the heart on a palette to keep it here on this browser.</p><aside><a class="gd-all" href="/colors.json">Palette catalog (JSON)</a></aside>`,
+    collection?.path ?? (nature ? "/colors/nature/" : "/colors/"),
+    collection?.name ??
+      (nature ? "Colors inspired by nature" : "Color palettes and gradients"),
     description,
   );
 }

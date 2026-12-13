@@ -114,7 +114,7 @@ function placement() {
       node = document.createElement("article");
       node.className = "sponsor-card";
       node.innerHTML =
-        '<div class="preview-wrap"><a class="preview" target="_blank" rel="sponsored noopener noreferrer"><img width="640" height="400" alt=""></a><a href="/sponsor/" class="sponsor-tag">Sponsored</a></div><div class="card-caption"><a class="site-name" target="_blank" rel="sponsored noopener noreferrer"></a><a class="sponsor-visit" target="_blank" rel="sponsored noopener noreferrer">Visit site</a></div>';
+        '<div class="preview-wrap"><a class="preview" target="_blank" rel="sponsored noopener noreferrer"><img width="640" height="400" alt=""></a></div><div class="card-caption"><a class="site-name" target="_blank" rel="sponsored noopener noreferrer"></a><a href="/sponsor/" class="sponsor-tag">Sponsored</a></div>';
       const img = node.querySelector("img");
       img.src = asset(active.image);
       img.alt = active.name + " sponsored website";
@@ -125,9 +125,6 @@ function placement() {
         }
       };
       node.querySelector(".site-name").textContent = active.name;
-      node
-        .querySelector(".sponsor-visit")
-        .setAttribute("aria-label", "Visit site for " + active.name);
       for (const link of node.querySelectorAll("[rel]")) {
         link.href = active.url;
         link.onclick = () => {
@@ -288,7 +285,7 @@ function auction() {
       const img = document.createElement("img");
       img.src = asset(account.image);
       img.alt = account.name;
-      byId("card").replaceChildren(img, byId("card").querySelector("small"));
+      byId("card").replaceChildren(img);
       byId("setup").textContent = account.card
         ? "Update payment card"
         : "Add payment card";

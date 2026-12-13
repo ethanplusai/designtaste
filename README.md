@@ -31,15 +31,15 @@ Ask an agent to design a page and it designs from memory: an average of every si
 
 Designers with taste don't work from a blank page. They collect work they admire, study exactly how it is built, get close to it, and then make it their own.
 
-The design-taste skill makes your agent work the same way. **Every design decision comes from a real reference.** That covers light or dark, fonts, colors, type sizes, spacing, radii, buttons, imagery and layout. If the agent can't point to the site a value came from, it doesn't use it. The result is a page built on a design that already works, not on the agent's guess about what good looks like.
+The design-taste skill starts by asking what a visitor should understand from the picture alone. A scheduling app, for example, could borrow the aligned tracks of an audio editor, the highlighted path of a map and the confirmation slip of a booking flow to show three people finding one shared half hour.
 
 ### How it works
 
-1. **Find the inspiration.** The agent searches the DesignTaste library for the best sites of your kind and follows what they do. If the strongest sites in your category are dark with a serif, yours probably should be too. It picks one site as the anchor for the whole system, names any pieces it borrows from others, and shows you the moodboard before it builds.
-2. **Pull the real design system.** A script opens the anchor in a browser and reads its actual fonts, type scale, colors, spacing, buttons and section layout. These are exact values, not impressions.
-3. **Clone it.** The agent rebuilds the anchor with your content, then measures its build against the original and fixes the gaps until the two match.
-4. **Make it yours.** Now it reshapes the page around what your product actually is: your story, your product as the imagery, and one moment that only your site has. Swap the names and nobody should mistake one for the other.
-5. **Write the brand standard.** A `BRAND.md` (served at `/brand.md`) and a `/brand` page record every rule and where it came from, so later changes stay on brand.
+1. **Choose what to show.** The agent studies real sites across categories and offers a moodboard with different ways of explaining your product.
+2. **Learn the techniques.** It measures type, spacing and color, studies relevant crops and works out how each reference guides the eye.
+3. **Build the product visual.** It recreates the strongest techniques with your content, combining them in one scene with a consistent visual system.
+4. **Check the first screen.** It hides the marketing copy and inspects desktop and phone renders. If the picture needs the headline to explain it, it revises the picture.
+5. **Write the brand standard.** A `BRAND.md` and visual `/brand` page record how to keep the system and product imagery consistent.
 
 ### What you can ask
 
@@ -119,6 +119,10 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | Tool | What it does |
 | --- | --- |
 | `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
+| `search_fonts` | Browse free typefaces by family or style, compare sample text and sort by likes. |
+| `get_font` | Get a font’s license, family page, preview weight, npm command and CSS import. |
+| `search_palettes` | Find palettes by name, hex or color family and sort by likes. |
+| `get_palette` | Inspect five swatches, contrast ratios, CSS variables and nine soft gradients. |
 | `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
 | `get_site` | Inspect editorial notes, similar references, tags and URL. Pass `include_image: true` to receive the thumbnail directly as an MCP image block. |
 | `find_similar_sites` | Match visually similar websites from a reference site ID (e.g. `linear`) or style tags and category. |
@@ -127,6 +131,19 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | `get_saved_list` | Render any shared `dt_...` moodboard in order, with optional inline thumbnail images for vision models. |
 | `create_saved_list` | Create a shareable `dt_...` moodboard from valid catalog site IDs and return a clickable `designtaste.wtf/?list=...` URL. |
 | `submit_site` | Get the GitHub sign-in link for submissions. |
+
+### Fonts and colors
+
+Ask “Find a teal palette, show its soft gradients and give me the CSS for one with a serif heading.”
+
+1. Call `search_palettes` with `{"color":"teal","sort":"popular"}` or use `query` for a name or hex. Color families match the accent, support or midtone. Call `get_palette` with a returned ID, e.g. `{"id":"lagoon"}`. Each contrast ratio describes text on a solid swatch. Check the final placement separately on a gradient.
+2. Call `search_fonts` with `{"category":"serif","limit":4}`. Call `get_font` with `{"id":"instrument-serif"}`. The import covers the displayed Latin weight. Check the included license and required scripts before choosing a font.
+3. Both searches support `offset`, `limit` (up to 24), and `sort` (`curated`, `az`, or `popular` for aggregate likes). Both libraries are read-only over MCP. Shared moodboards accept website IDs only.
+
+For [Nature](https://designtaste.wtf/colors/nature/), call `search_palettes` with `{"nature":true,"query":"turtle"}`. Use `get_palette` with a matching ID to access `nature.url`, the interactive color map. The optional `nature` object includes a thumbnail, a full image and five markers. Each marker gives pixel coordinates from the top left of the full image, the original palette hex and the sampled WebP hex. These AI-generated scenes illustrate existing palettes. Credit them as AI studies and use `paletteHex` for design tokens.
+
+MCP Apps can show specimens and gradient choices. Other clients receive structured data and text. Without MCP, use [fonts.json](https://designtaste.wtf/fonts.json) and [colors.json](https://designtaste.wtf/colors.json) for the static catalogs.
+
 
 The server also exposes the `ui://designtaste/app.html` MCP App resource, data resources (`designtaste://catalog/summary`, `designtaste://categories`), server icons (`icon-192.png` + `favicon.svg`), and the `apply_saved_list` prompt.
 
@@ -177,7 +194,7 @@ Other curator utilities:
 
 ## Self-hosting & environment variables
 
-The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). The account API uses the existing KV REST store. Configure the GitHub OAuth callback at `https://designtaste.wtf/api/auth/callback/github`. Keep the following account credentials production-only. Sign-in fails closed on previews.
+The static gallery builds cleanly anywhere (`npm run build` outputs `apps/gallery/out`). The account API uses the existing KV REST store. Configure the GitHub OAuth callback at `https://designtaste.wtf/api/auth/callback/github`. Keep production credentials production-only. To test one trusted preview branch, use a separate GitHub OAuth app with the same callback path on its stable VERCEL_BRANCH_URL and a fresh encryption key. Scope all three variables to that branch only. Preview accounts, sessions and MCP quotas use separate storage keys.
 
 Guest hearts stay in the browser. Signed-in hearts sync across devices and appear with outside inspiration when you make your profile public. Boards always stay private. Work requires an ownership confirmation and remains public until unpublished, even on private profiles. Public list IDs are separate snapshots. Submissions require GitHub sign-in and editorial review.
 

@@ -480,7 +480,7 @@ test("capture helper blocks localhost, direct IPs, and private network targets",
   await assert.rejects(() => assertPublicTargetUrl("file:///etc/passwd"));
 });
 
-test("favorites API deduplicates per visitor, ranks most-favorited first, and never leaks counts", async () => {
+test("favorites API deduplicates per visitor, ranks most-favorited first, and returns public totals", async () => {
   resetFavoritesState();
   // Invalid inputs rejected
   assert.equal((await recordFavoriteToggle({ id: "../evil", action: "add" })).status, 400);
@@ -506,7 +506,7 @@ test("favorites API deduplicates per visitor, ranks most-favorited first, and ne
   const res = await getFavoritesRanking({ env: {} });
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.ranking, ["anywr", "linear"]);
-  assert.equal("counts" in res.body, false, "raw favorite counts are never exposed");
+  assert.deepEqual(res.body.counts,{linear:1,anywr:2});
 
   // Removing a favorite updates ranking cleanly
   await recordFavoriteToggle(
@@ -546,22 +546,24 @@ test("favorites API deduplicates per visitor, ranks most-favorited first, and ne
   assert.deepEqual(calls[1].cmds[0], ["ZADD", "designtaste:favorites", "3", "cursor"]);
 });
 
-test("gallery defaults to favorite-weighted popular order without showing favorite counts", async () => {
+test("homepage sorts by displayed likes after scrolling, pagination and votes", async () => {
   const lastId = sites[sites.length - 1].id;
   const secondLastId = sites[sites.length - 2].id;
   const posted = [];
   const d = dom(gallery(sites), "https://designtaste.wtf/");
   d.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  d.window.scrollY = 450;
   d.window.fetch = async (url, init) => {
     if (init?.method === "POST") {
       posted.push({ url, body: JSON.parse(init.body) });
-      return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: true, json: async () => ({ ok: true, count: 1 }) };
     }
     return {
       ok: true,
-      json: async () => ({ ok: true, ranking: [lastId, secondLastId] }),
+      json: async () => ({ ok: true, ranking: [lastId, secondLastId, sites[0].id], counts: { [lastId]: 7, [secondLastId]: 2, [sites[0].id]: 2 } }),
     };
   };
+  d.window.localStorage.setItem("designtaste:saved", JSON.stringify([lastId]));
   d.window.eval(script);
   // Allow fetch microtask chain to resolve
   await new Promise((r) => setTimeout(r, 15));
@@ -570,17 +572,24 @@ test("gallery defaults to favorite-weighted popular order without showing favori
   assert.equal(doc.querySelector("#sort").value, "popular");
   const orderedIds = [...doc.querySelectorAll(".site-card")].map((c) => c.dataset.id);
   assert.equal(orderedIds[0], lastId);
-  assert.equal(orderedIds[1], secondLastId);
-  // Favorite counts are never displayed on cards
-  for (const btn of doc.querySelectorAll(".save-btn")) {
-    assert.equal(btn.textContent.trim(), "");
-  }
+  assert.equal(orderedIds[1], sites[0].id);
+  assert.equal(orderedIds[2], secondLastId);
+  doc.querySelector("#load-more").click();
+  const visibleCounts = () => [...doc.querySelectorAll(".site-card:not([hidden]) [data-site-count]")]
+    .map(el => Number(el.textContent));
+  assert.equal(visibleCounts().length, 72);
+  assert.deepEqual(visibleCounts().slice(0, 4), [7, 2, 2, 0]);
+  assert.equal(doc.querySelector(`.site-card[data-id="${lastId}"] [data-site-count]`).textContent,"7");
+  assert.equal(doc.querySelector(`.site-card[data-id="${secondLastId}"] [data-site-count]`).textContent,"2");
 
   // Clicking save syncs to /api/favorites/
   doc.querySelector(`.site-card[data-id="${lastId}"] .save-btn`).click();
   assert.equal(posted.length, 1);
   assert.equal(posted[0].url, "/api/favorites/");
-  assert.deepEqual(posted[0].body, { id: lastId, action: "add" });
+  assert.deepEqual(posted[0].body, { id: lastId, action: "remove" });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.deepEqual(visibleCounts().slice(0, 4), [2, 2, 1, 0]);
+  assert.equal(visibleCounts().length, 72);
   d.window.close();
 });
 
@@ -1017,4 +1026,12 @@ test("Y Combinator page lists directory-matched homepages and leaves unmatched h
   const home = dom(gallery(sites));
   assert.ok(home.window.document.querySelector('a[href="/y-combinator/"]'));
   home.window.close();
+});
+
+test("font search returns a usable family without gallery attribution", async()=>{
+ const response=await handleMcpMessage({jsonrpc:"2.0",id:48,method:"tools/call",params:{name:"search_fonts",arguments:{query:"Instrument Serif",category:"serif"}}});
+ const {fonts,total}=response.result.structuredContent;
+ assert.equal(total,1);
+ assert.equal(fonts[0].importPath,"@fontsource/instrument-serif/latin-400.css");
+ assert.equal(fonts[0].sites,undefined);
 });

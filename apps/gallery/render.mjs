@@ -45,7 +45,7 @@ const brandMark = `<svg class="brand-svg" viewBox="0 0 28 28" fill="none" aria-h
 
 const searchIcon = `<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-const heartIcon = `<svg class="heart-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.25s-7.25-4.35-9.2-8.75C1.35 8.2 3.15 4.75 6.8 4.75c2.1 0 3.7 1.15 5.2 2.9 1.5-1.75 3.1-2.9 5.2-2.9 3.65 0 5.45 3.45 4 6.75-1.95 4.4-9.2 8.75-9.2 8.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+export const heartIcon = `<svg class="heart-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.25s-7.25-4.35-9.2-8.75C1.35 8.2 3.15 4.75 6.8 4.75c2.1 0 3.7 1.15 5.2 2.9 1.5-1.75 3.1-2.9 5.2-2.9 3.65 0 5.45 3.45 4 6.75-1.95 4.4-9.2 8.75-9.2 8.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 
 const arrowUpRight = `<svg class="ext-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -106,7 +106,7 @@ export function card(site, index = 0) {
       <span class="preview-visit" aria-hidden="true">Visit ${arrowUpRight}</span>
       <span class="scroll-progress" aria-hidden="true"></span>
     </a>
-    <button class="save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false" aria-label="Save ${e(site.name)}" title="Save to favorites">${heartIcon}</button>
+    <button class="save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false" aria-label="Save ${e(site.name)}" title="Save to favorites">${heartIcon}<span data-site-count>–</span></button>
   </div>
   <div class="card-caption">
     <div class="card-meta">
@@ -165,11 +165,11 @@ function head({ title, description, path = "/", image = "/og.jpg", schema }) {
   return `<meta charset="utf-8">${verification}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="${process.env.VERCEL_ENV === "preview" || path === "/404.html" || path === "/account/" ? "noindex,nofollow" : "index,follow"}"><meta name="theme-color" content="#0b0b0b"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DesignTaste"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORIGIN + image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${ORIGIN + image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/gallery.css"><link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
 }
 
-function shell(content, options) {
+export function shell(content, options) {
   const isGallery = Boolean(options.isGallery);
   return `<!doctype html>
 <html lang="en">
-<head>${head(options)}</head>
+<head>${head(options)}${options.guide && !options.color ? '<link rel="stylesheet" href="/guide-fonts.css">' : ""}${options.guide ? '<link rel="stylesheet" href="/guides.css"><script type="module" src="/guides.js"></script>' : ""}</head>
 <body>
 <div class="ambient-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -178,6 +178,8 @@ function shell(content, options) {
     <a class="brand" href="/" aria-label="DesignTaste home">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/" ${options.path === "/" ? 'aria-current="page"' : ""}>Explore</a>
+      <a href="/colors/" ${options.color ? 'aria-current="page"' : ""}>Colors</a>
+      <a href="/fonts/" ${options.guide && !options.color ? 'aria-current="page"' : ""}>Fonts</a>
       <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
       <a href="/?saved=1" aria-label="Saved" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/mcp/" ${options.path === "/mcp/" ? 'aria-current="page"' : ""}>MCP</a>
@@ -197,6 +199,8 @@ function shell(content, options) {
   <div class="footer-inner">
     <a class="footer-brand" href="/">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
     <div class="footer-links">
+      <a href="/fonts/">Fonts</a>
+      <a href="/colors/">Colors</a>
       <a href="/y-combinator/">Y Combinator</a>
       <a href="/mcp/">DesignTaste MCP</a>
       <a href="/skill/">Get the skill</a>
@@ -250,7 +254,7 @@ export function gallery(sites, { category = null } = {}) {
       <div class="toolbar-controls js-only">
         <label for="sort" class="sr-only">Sort websites</label>
         <select id="sort" class="control-select">
-          <option value="popular" selected>Popular</option>
+          <option value="popular" selected>Most liked</option>
           <option value="curated">Curated</option>
           <option value="newest">Newest</option>
           <option value="az">Name, A–Z</option>
@@ -434,7 +438,7 @@ export function detail(site, sites) {
         <p class="lede">${e(site.description)}</p>
       </div>
       <div class="detail-actions">
-        <button class="btn btn-ghost detail-save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false">${heartIcon}<span data-save-label>Save</span></button>
+        <button class="btn btn-ghost detail-save-btn" type="button" data-save-id="${e(site.id)}" aria-pressed="false">${heartIcon}<span data-save-label>Save</span><span data-site-count>–</span></button>
         <button class="btn btn-ghost detail-share-btn" type="button" data-share-site data-site-id="${e(site.id)}" data-site-name="${e(site.name)}" data-site-url="${e(site.url)}" data-site-category="${e(site.category)}" data-site-image="/${e(site.image)}" data-site-note="${e(site.observation || site.description)}">${shareIcon}<span>Share card</span></button>
         <a class="btn btn-primary" href="${e(outboundUrl(site.url))}" target="_blank" rel="noopener">Visit website ${arrowUpRight}<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
@@ -575,10 +579,17 @@ export function info(kind) {
   </section>
 
   <section>
+    <h2>Try fonts and colors</h2>
+    <p>Ask your agent to “Show me the Lagoon palette, use its Mist gradient, and pair it with Instrument Serif. Give me the CSS and the font install command.”</p>
+    <p>Explore <a href="/colors/">Colors</a> and <a href="/fonts/">Fonts</a> or read the <a href="/colors.json">palette JSON</a> and <a href="/fonts.json">font JSON</a>. Likes are public totals. Shared lists contain websites only.</p>
     <h2>Available MCP tools (with in-chat UI)</h2>
     <p>In hosts that support <strong>MCP Apps</strong> (Claude Desktop, Claude.ai, Claude Code, ChatGPT, and Cursor), DesignTaste renders an interactive dark-studio website browser right inside your chat — with live category pills, search, hover cards, heart moodboarding, and one-click direction prompts.</p>
     <div class="mcp-tools-grid">
       <div class="mcp-tool-card"><code>browse_gallery</code><p>Open the interactive visual gallery inside chat — search, filter categories, paginate, and heart sites into a moodboard.</p></div>
+      <div class="mcp-tool-card"><code>search_fonts</code><p>Browse free typefaces by family or style, compare sample text and sort by likes.</p></div>
+      <div class="mcp-tool-card"><code>get_font</code><p>Get a font’s license, family page, preview weight, npm command and CSS import.</p></div>
+      <div class="mcp-tool-card"><code>search_palettes</code><p>Find palettes by name, hex or color family and sort by likes. Set <code>nature</code> to true for <a href="/colors/nature/">AI nature scenes</a> and color maps.</p></div>
+      <div class="mcp-tool-card"><code>get_palette</code><p>Inspect five swatches, contrast ratios, CSS variables and nine soft gradients.</p></div>
       <div class="mcp-tool-card"><code>search_sites</code><p>Filter all curated websites by keyword, category, visual tag, or popular/curated/newest/A–Z order.</p></div>
       <div class="mcp-tool-card"><code>get_site</code><p>Inspect full editorial notes, similar references, and optionally receive the screenshot thumbnail directly as an image.</p></div>
       <div class="mcp-tool-card"><code>find_similar_sites</code><p>Find websites matching the aesthetic of any reference site ID or set of visual tags.</p></div>

@@ -20,6 +20,7 @@ export default async function handler(req, res) {
     const [state, verifier, dest] = read(req, "oauth").split(".");
     if (
       req.method !== "GET" ||
+      req.headers.host !== new URL(callback).host ||
       !state ||
       !verifier ||
       q.get("state") !== state ||

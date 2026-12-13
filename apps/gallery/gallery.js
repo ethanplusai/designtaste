@@ -129,6 +129,54 @@ function persistSaved() {
   } catch {}
 }
 
+const siteCounts = new Map();
+let onCountsChanged = null;
+// A write can be newer than the CDN ranking for 15+60 seconds.
+const changedSites = new Set();
+const recentKey = "designtaste:recent-counts";
+function restoreCounts() {
+  try {
+    const recent = JSON.parse(sessionStorage.getItem(recentKey) || "{}");
+    for (const [id, { count, until }] of Object.entries(recent)) {
+      if (until > Date.now() && Number.isSafeInteger(count)) {
+        changedSites.add(id);
+        siteCounts.set(id, count);
+      }
+    }
+  } catch {}
+}
+restoreCounts();
+addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    restoreCounts();
+    savedSet = readSaved();
+    syncSavedUI();
+    onCountsChanged?.();
+  }
+});
+
+function displaySiteCount(btn) {
+  const counter = btn.querySelector("[data-site-count]");
+  const count = siteCounts.get(btn.dataset.saveId);
+  if (!counter || count === undefined) return;
+  counter.textContent = count.toLocaleString("en-US");
+  btn.setAttribute(
+    "aria-label",
+    btn.getAttribute("aria-label").replace(/, [0-9,]+ likes?$/, "") +
+      ", " +
+      counter.textContent +
+      (count === 1 ? " like" : " likes"),
+  );
+}
+function applySiteCounts(counts) {
+  if (!counts) return;
+  for (const btn of document.querySelectorAll("[data-save-id]")) {
+    const id = btn.dataset.saveId;
+    if (!changedSites.has(id)) siteCounts.set(id, counts[id] ?? 0);
+    displaySiteCount(btn);
+  }
+}
+
 function syncSavedUI(animatedId = null) {
   const total = savedSet.size;
   for (const badge of document.querySelectorAll("[data-saved-count]")) {
@@ -147,6 +195,7 @@ function syncSavedUI(animatedId = null) {
       "aria-label",
       isSaved ? `Remove ${cardName} from saved` : `Save ${cardName}`,
     );
+    displaySiteCount(btn);
     const label = btn.querySelector("[data-save-label]");
     if (label) label.textContent = isSaved ? "Saved" : "Save";
     if (animatedId && id === animatedId && isSaved) {
@@ -180,16 +229,41 @@ function setGlobalRanking(list) {
   } catch {}
 }
 
+const pendingVotes = new Map();
 function syncFavoriteToServer(id, action) {
   if (typeof fetch !== "function") return;
-  try {
-    fetch("/api/favorites/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, action }),
-      keepalive: true,
-    }).catch(() => {});
-  } catch {}
+  const send = async () => {
+    try {
+      const res = await fetch("/api/favorites/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action }),
+        keepalive: true,
+      });
+      const data = await res.json();
+      if (res.ok && Number.isSafeInteger(data.count)) {
+        changedSites.add(id);
+        siteCounts.set(id, data.count);
+        try {
+          const recent = JSON.parse(sessionStorage.getItem(recentKey) || "{}");
+          recent[id] = { count: data.count, until: Date.now() + 75000 };
+          sessionStorage.setItem(recentKey, JSON.stringify(recent));
+        } catch {}
+
+        for (const btn of document.querySelectorAll("[data-save-id]"))
+          if (btn.dataset.saveId === id) displaySiteCount(btn);
+        onCountsChanged?.();
+      }
+    } catch {
+      /* The visitor's saved list remains available offline. */
+    }
+  };
+  const prior = pendingVotes.get(id);
+  const task = prior ? prior.then(send) : send();
+  pendingVotes.set(id, task);
+  task.finally(() => {
+    if (pendingVotes.get(id) === task) pendingVotes.delete(id);
+  });
 }
 
 document.addEventListener("click", (e) => {
@@ -619,14 +693,21 @@ if (searchInputs.length && sort) {
     }
   }
 
-  function popularScore(card) {
-    const id = card.dataset.id;
-    if (activeList && activeList.order.has(id)) {
-      return activeList.order.get(id);
+  function compareLikes(a, b) {
+    const left = a.dataset.id;
+    const right = b.dataset.id;
+    if (activeList) {
+      return (activeList.order.get(left) ?? Infinity) -
+        (activeList.order.get(right) ?? Infinity);
     }
-    if (globalRank.has(id)) return globalRank.get(id);
-    if (savedSet.has(id)) return 1000000 + initialOrder.get(card);
-    return 2000000 + initialOrder.get(card);
+    // Cached rankings are only a first-paint fallback. Recent votes can
+    // supersede the counts in a cached API response.
+    if (!siteCounts.size) {
+      return (globalRank.get(left) ?? Infinity) - (globalRank.get(right) ?? Infinity)
+        || initialOrder.get(a) - initialOrder.get(b);
+    }
+    return (siteCounts.get(right) ?? 0) - (siteCounts.get(left) ?? 0)
+      || initialOrder.get(a) - initialOrder.get(b);
   }
 
   function order() {
@@ -642,10 +723,16 @@ if (searchInputs.length && sort) {
             initialOrder.get(a) - initialOrder.get(b)
           : sort.value === "curated"
             ? initialOrder.get(a) - initialOrder.get(b)
-            : popularScore(a) - popularScore(b),
+            : compareLikes(a, b),
     );
     const parent = document.querySelector(".gallery");
-    sorted.forEach((c) => parent.append(c));
+    // Keep unchanged cards mounted when the ranking updates.
+    sorted.forEach((card, index) => {
+      const current = parent.children[index];
+      if (card === current) return;
+      if (parent.moveBefore) parent.moveBefore(card, current);
+      else parent.insertBefore(card, current);
+    });
   }
 
   async function loadSharedList(listId) {
@@ -888,6 +975,12 @@ if (searchInputs.length && sort) {
     }
   });
 
+  onCountsChanged = () => {
+    if (sort.value !== "popular" || activeList) return;
+    order();
+    apply(false);
+  };
+
   restore();
 
   if (typeof fetch === "function") {
@@ -895,18 +988,22 @@ if (searchInputs.length && sort) {
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!json || !Array.isArray(json.ranking)) return;
+        applySiteCounts(json.counts);
         setGlobalRanking(json.ranking);
-        if (
-          sort.value === "popular" &&
-          (window.scrollY || 0) < 160 &&
-          !document.querySelector(".preview.scrolling")
-        ) {
-          order();
-          apply(false);
-        }
+        onCountsChanged();
       })
       .catch(() => {});
   }
+}
+
+else if (
+  document.querySelector("[data-save-id]") &&
+  typeof fetch === "function"
+) {
+  fetch("/api/favorites/", { headers: { Accept: "application/json" } })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json) => applySiteCounts(json?.counts))
+    .catch(() => {});
 }
 
 /* ---------- Clipboard Copy Helper ---------- */

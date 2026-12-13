@@ -45,7 +45,7 @@ function response() {
 }
 const headers = {
   origin,
-  host: "designtaste.wtf",
+  host: new URL(origin).host,
   "content-type": "application/json",
 };
 test("private means only explicitly published work escapes, boards never do", () => {
@@ -121,6 +121,7 @@ test("GitHub state, PKCE, encrypted storage, session and sign out", async (t) =>
   const login = response();
   await api({ method: "GET", url: "/?login&submit", headers }, login);
   const params = new URL(login.url).searchParams;
+  assert.equal(params.get("redirect_uri"), origin + "/api/auth/callback/github");
   const cookie = login.headers["Set-Cookie"].split(";")[0];
   let exchanged = false;
   t.mock.method(globalThis, "fetch", async (url, opts) => {
@@ -148,15 +149,16 @@ test("GitHub state, PKCE, encrypted storage, session and sign out", async (t) =>
     }
     return Response.json({ result });
   });
-  const auth = async (state) => {
+  const auth = async (state, host = headers.host) => {
     const res = response();
     await callback(
-      { url: "/?code=abc&state=" + state, headers: { cookie }, method: "GET" },
+      { url: "/?code=abc&state=" + state, headers: { ...headers, host, cookie }, method: "GET" },
       res,
     );
     return res;
   };
   assert.match((await auth("wrong")).url, /error/);
+  assert.match((await auth(params.get("state"), "unrelated.vercel.app")).url, /error/);
   assert.equal(exchanged, false);
   const result = await auth(params.get("state"));
   assert.equal(result.url, "/submit/");
@@ -214,4 +216,19 @@ test("profile UI escapes text and separates public and private views", async () 
     assert.equal(doc.querySelector("[data-submit-form]").hidden, !owner);
     d.window.close();
   }
+});
+
+test("Vercel preview uses a fixed branch callback and separate account storage", async (t) => {
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env, VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "studio.vercel.app" };
+  const preview = await import("../lib/accounts.js?branch");
+  assert.equal(preview.callback, "https://studio.vercel.app/api/auth/callback/github");
+  assert.throws(() => preview.checkWrite({ headers: { ...headers, origin: "https://designtaste.wtf" } }));
+  process.env.VERCEL_ENV = "production";
+  const production = await import("../lib/accounts.js?production");
+  assert.equal(production.origin, "https://designtaste.wtf");
+  assert.equal(production.accountKey("24"), "dt:user:24");
+  assert.notEqual(preview.accountKey("24"), production.accountKey("24"));
+  assert.notEqual(preview.sessionKey("same"), production.sessionKey("same"));
 });

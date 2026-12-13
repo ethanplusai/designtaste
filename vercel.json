@@ -21,6 +21,14 @@
       ]
     },
     {
+      "source": "/specimens/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },

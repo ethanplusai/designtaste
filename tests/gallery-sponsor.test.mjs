@@ -140,3 +140,36 @@ test("PR previews show a sample without opening bidding or contacting payment se
     d.window.close();
   }
 });
+
+test("request a code before applying and reset verification when the email changes", async () => {
+  const { d, doc, posts } = setup(
+    sponsorPage(sites),
+    { open: true, now: Date.now() },
+    "/sponsor/",
+  );
+  try {
+    await tick();
+    const form = doc.querySelector("#sp-form");
+    const field = (name) => form.elements.namedItem(name);
+    field("name").value = "Test studio";
+    field("url").value = "https://ethanplus.ai/";
+    field("email").value = "e@ethanplus.ai";
+    form.requestSubmit();
+    await tick();
+    assert.deepEqual(posts, [{ action: "verify", email: "e@ethanplus.ai" }]);
+    assert.equal(form.checkValidity(), false);
+    field("code").value = "a".repeat(24);
+    assert.equal(form.checkValidity(), true);
+    field("email").dispatchEvent(new d.window.Event("input"));
+    assert.equal(field("code").disabled, true);
+    form.requestSubmit();
+    await tick();
+    field("code").value = "b".repeat(24);
+    form.requestSubmit();
+    await tick();
+    assert.equal(posts.at(-1).action, "apply");
+    assert.equal(posts.at(-1).code, "b".repeat(24));
+  } finally {
+    d.window.close();
+  }
+});

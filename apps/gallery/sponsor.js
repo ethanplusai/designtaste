@@ -339,12 +339,39 @@ function auction() {
       byId("setup").hidden = true;
     }
   }
+  const application = byId("form");
+  const code = application.elements.namedItem("code");
+  const email = application.elements.namedItem("email");
+  function resetCode() {
+    byId("code").hidden = byId("resend").hidden = code.disabled = true;
+    code.value = "";
+    application.querySelector("button").textContent = "Email me a code";
+    byId("result").textContent = "";
+  }
+  email.oninput = resetCode;
+  byId("resend").onclick = () => {
+    resetCode();
+    application.requestSubmit();
+  };
   byId("form").onsubmit = async (event) => {
     event.preventDefault();
     const form = event.target,
       btn = form.querySelector("button");
     btn.disabled = true;
     try {
+      if (code.disabled) {
+        const mailbox = email.value;
+        await request({ action: "verify", email: mailbox });
+        if (email.value === mailbox) {
+          byId("code").hidden = byId("resend").hidden = code.disabled = false;
+          btn.textContent = "Request review";
+          byId("result").textContent =
+            "Check your inbox. Paste the code within 15 minutes to send your application.";
+          code.focus();
+        }
+        btn.disabled = false;
+        return;
+      }
       await request({
         action: "apply",
         ...Object.fromEntries(new FormData(form)),

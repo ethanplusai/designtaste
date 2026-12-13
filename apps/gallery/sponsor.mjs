@@ -46,7 +46,9 @@ export function sponsorPage(sites) {
  <label>Product name<input name="name" required minlength="2" maxlength="60" autocomplete="organization"></label>
  <label>Website<input name="url" type="url" pattern="https://.*" placeholder="https://" required maxlength="350"></label>
  <label>Work email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
- <button class="btn btn-primary" type="submit">Request review</button>
+ <button class="btn btn-primary" type="submit">Email me a code</button>
+ <label id="sp-code" hidden>Verification code<input name="code" required disabled autocomplete="one-time-code" spellcheck="false" maxlength="24" minlength="24"></label>
+ <button id="sp-resend" type="button" class="btn btn-ghost" hidden>Resend code</button>
  </form><p role="status" id="sp-result"></p>
  <p>We use this information to review your site and send sponsorship updates. Applying is free.</p>
  </section>

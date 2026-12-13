@@ -140,6 +140,14 @@
   gap: 16px;
   align-items: end;
 }
+#sp-code {
+  grid-column: 1 / -2;
+}
+@media (max-width: 800px) {
+  #sp-code {
+    grid-column: 1;
+  }
+}
 #sp-form input {
   width: 100%;
   background: var(--plate);

@@ -354,6 +354,92 @@ function openShortcut(action) {
   history.replaceState(null, "", "/account/");
 }
 
+function boardPicker() {
+  const hearts = document.querySelectorAll("[data-save-id]");
+  if (!hearts.length) return;
+  const panel = document.createElement("dialog");
+  panel.id = "dt-picker";
+  panel.setAttribute("aria-label", "Private boards");
+  document.body.append(panel);
+  let trigger, site;
+  function position() {
+    const rect = trigger.getBoundingClientRect();
+    const top = rect.bottom + 6;
+    const height = panel.offsetHeight;
+    panel.style.left = Math.max(10, Math.min(innerWidth - panel.offsetWidth - 10, rect.right - panel.offsetWidth)) + "px";
+    panel.style.top = Math.max(10, top + height < innerHeight ? top : rect.top - height - 6) + "px";
+  }
+  function close() {
+    if (!panel.open) return;
+    trigger.setAttribute("aria-expanded","false");
+    panel.close();
+    trigger.focus({preventScroll:true});
+  }
+  function draw() {
+    panel.innerHTML = `<header>Private boards<button type="button" aria-label="Close" data-close>×</button></header>
+    <div class="dt-choices">${me.boards.map(b => `<button type="button" aria-pressed="${b.ids.includes(site)}" data-board="${esc(b.key)}"><span>${esc(b.name)}</span><small>${b.ids.length}</small></button>`).join("")}</div>
+    <form><input required maxlength="60" aria-label="New board name" placeholder="New board name"><button>Create</button></form>
+    <p role="status">Private saves don’t change your likes.</p>`;
+    panel.querySelector("[data-close]").onclick = close;
+    for (const choice of panel.querySelectorAll("[data-board]")) {
+      choice.onclick = () => save({action:"pin",key:choice.dataset.board,site});
+    }
+    panel.querySelector("form").onsubmit = (event) => {
+      event.preventDefault();
+      const name = panel.querySelector("input").value.trim();
+      if (name) save({action:"board",name,site});
+    };
+  }
+  async function save(data) {
+    if (panel.inert) return;
+    panel.inert = true;
+    const anchor = trigger;
+    const ok = await change(data);
+    panel.inert = false;
+    if (!panel.open || anchor !== trigger) return;
+    if (!ok) {
+      panel.querySelector("p").textContent = document.querySelector("#dt-flash")?.textContent || "Try again.";
+      return;
+    }
+    const board = data.key ? me.boards.find(b=>b.key===data.key) : me.boards[0];
+    draw();
+    position();
+    panel.querySelector("p").textContent = (board.ids.includes(site) ? "Saved to " : "Removed from ") + board.name;
+    [...panel.querySelectorAll("[data-board]")].find(b=>b.dataset.board===board.key)?.focus();
+  }
+  panel.oncancel = e => { e.preventDefault(); close(); };
+  panel.onclick = e => {
+    if (e.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
+  };
+  addEventListener("resize",()=>{ if(panel.open) position(); });
+  addEventListener("scroll",()=>{ if(panel.open) position(); },{passive:true});
+  for (const heart of hearts) {
+    const group = document.createElement("span");
+    group.className = "dt-save" + (heart.classList.contains("save-btn") ? " dt-overlay" : "");
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.title = "Save to private boards";
+    toggle.setAttribute("aria-label", toggle.title + " · " + heart.dataset.saveId);
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-haspopup","dialog");
+    toggle.setAttribute("aria-controls",panel.id);
+    toggle.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
+    heart.replaceWith(group);
+    group.append(heart,toggle);
+    toggle.onclick = () => {
+      trigger = toggle;
+      site = heart.dataset.saveId;
+      draw();
+      toggle.setAttribute("aria-expanded","true");
+      panel.showModal();
+      position();
+      panel.querySelector("[data-board],input").focus({preventScroll:true});
+    };
+  }
+}
+
 async function start() {
   if (root && profile === null && !member)
     welcome(
@@ -364,16 +450,7 @@ async function start() {
   if (member) {
     try {
       me = await api();
-      for (const heart of document.querySelectorAll("[data-save-id]")) {
-        const add = document.createElement("a");
-        add.href = "/account/?pin=" + encodeURIComponent(heart.dataset.saveId);
-        add.textContent = "+ Board";
-        add.className = heart.classList.contains("save-btn")
-          ? "dt-pin"
-          : "btn btn-ghost btn-sm";
-        add.title = "Save privately to a board";
-        heart.after(add);
-      }
+      boardPicker();
       memberMenu();
       document
         .querySelectorAll("[data-login]")

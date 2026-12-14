@@ -2672,8 +2672,7 @@ body:has(#studio) {
 }
 #studio summary:hover,
 #studio a:hover,
-.dt-member:not(.dt-avatar):hover,
-.dt-pin:hover {
+.dt-member:not(.dt-avatar):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -2826,18 +2825,6 @@ body:has(#studio) {
     font-size: 11px;
   }
 }
-.dt-pin {
-  position: absolute;
-  top: 12px;
-  right: 58px;
-  z-index: 5;
-  background: rgba(12,12,16,.86);
-  color: white;
-  border-radius: 20px;
-  font: 500 13px/36px Geist, sans-serif;
-  padding: 0 14px;
-}
-
 .dt-account {
   display: flex;
   align-items: center;
@@ -2990,3 +2977,70 @@ body:has(#studio) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.dt-save {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 12px;
+  color: white;
+  background: #19191b;
+  border: 1px solid #ffffff36;
+}
+.dt-overlay {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 5;
+  border-radius: 999px;
+  background: rgba(12,12,16,.88);
+  box-shadow: 0 3px 12px #0004;
+}
+.dt-save > button {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: inherit;
+}
+.dt-save > button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dt-save > button:last-child {
+  min-width: 34px;
+  padding: 0 9px 0 7px;
+  border-radius: 0 999px 999px 0;
+  border-left: 1px solid #ffffff40;
+}
+.dt-save > button:last-child:hover, .dt-save > [aria-expanded="true"] { background: #ffffff20; }
+.dt-save > .save-btn[aria-pressed="true"] { color: #ff7084; }
+#dt-picker {
+  position: fixed;
+  margin: 0;
+  width: min(288px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  padding: 12px;
+  color: var(--text);
+  background: #161617;
+  border: 1px solid #ffffff26;
+  border-radius: 18px;
+  box-shadow: 0 12px 44px #0008;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#dt-picker::backdrop {background: #0002}
+#dt-picker header, #dt-picker form, #dt-picker button {display:flex; align-items:center;gap:8px}
+#dt-picker header {justify-content:space-between;font-weight:600;padding-left:9px}
+#dt-picker button {padding:8px;border-radius:9px;color:inherit;font:inherit;min-height:38px}
+#dt-picker button:hover {background:#ffffff12}
+#dt-picker [data-close] {font-size:20px;line-height:1}
+.dt-choices {max-height: min(35dvh, 260px); overflow:auto; margin:5px 0;overscroll-behavior:contain}
+.dt-choices button {width:100%;text-align:left}
+.dt-choices button::before {content:"";flex:none;width:17px;height:17px;border:1px solid #ffffff55;border-radius:5px;text-align:center;line-height:16px}
+.dt-choices [aria-pressed="true"]::before {content:"✓";color:black;background:white}
+.dt-choices small {margin-left:auto;color:var(--text-muted)}
+#dt-picker input {min-width:0;width:100%;border:1px solid #ffffff26;padding:9px;border-radius:9px;background:#0c0c0c;color:white;font:inherit}
+#dt-picker form button {flex:none;white-space:nowrap;background:white;color:black;font-weight:550}
+#dt-picker p {margin:10px 4px 0;font-size:12px;color:var(--text-muted)}
+@media(pointer:coarse){.dt-save > button:last-child {min-width:40px} #dt-picker input{font-size:16px}}

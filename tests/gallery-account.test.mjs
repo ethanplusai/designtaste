@@ -330,3 +330,38 @@ test("browser saves require review and merge once without voting or clearing loc
     }
   }
 });
+
+test("board picker creates and toggles private pins without changing likes or leaving the gallery", async () => {
+  const d = new JSDOM('<button class="save-btn" data-save-id="subframe">999</button>', {
+    runScripts:"outside-only", url:origin + "/"
+  });
+  const w=d.window, doc=w.document, a=initial(github);
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  try {
+    doc.cookie="__Host-member=1; Secure; Path=/";
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false};
+    w.fetch=async (_,options)=>{
+      if(options?.body)update(a,JSON.parse(options.body));
+      return Response.json(a);
+    };
+    w.eval(readFileSync(new URL("../apps/gallery/account.js",import.meta.url),"utf8"));
+    await tick();
+    const picker=doc.querySelector('[aria-controls="dt-picker"]');
+    assert.equal(picker.previousElementSibling.textContent,"999");
+    picker.click();
+    const panel=doc.querySelector("#dt-picker");
+    panel.querySelector("input").value="Client <sample>";
+    panel.querySelector("form").requestSubmit();
+    await tick();
+    assert.deepEqual(a.boards[0].ids,["subframe"]);
+    assert.equal(panel.querySelector("[data-board]").getAttribute("aria-pressed"),"true");
+    panel.querySelector("[data-board]").click();
+    await tick();
+    assert.deepEqual(a.boards[0].ids,[]);
+    assert.deepEqual(a.likes,[]);
+    panel.querySelector("[data-close]").click();
+    assert.equal(doc.activeElement,picker);
+    assert.equal(w.location.pathname,"/");
+  } finally {w.close()}
+});

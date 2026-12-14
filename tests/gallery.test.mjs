@@ -1035,3 +1035,41 @@ test("font search returns a usable family without gallery attribution", async()=
  assert.equal(fonts[0].importPath,"@fontsource/instrument-serif/latin-400.css");
  assert.equal(fonts[0].sites,undefined);
 });
+
+test("MCP is the primary header action and Submit keeps its modal and fallback link", () => {
+  for (const [page, active] of [[gallery(sites.slice(0, 2)), false], [info("mcp"), true]]) {
+    const d = dom(page);
+    const header = d.window.document.querySelector(".site-header");
+    const action = header.querySelector(".nav-actions .btn-primary");
+    assert.equal(header.querySelectorAll('a[href="/mcp/"]').length, 1);
+    assert.equal(action.getAttribute("href"), "/mcp/");
+    assert.equal(action.textContent.trim(), "Connect MCP");
+    assert.equal(action.getAttribute("aria-current"), active ? "page" : null);
+    assert.ok(header.querySelector('.nav-links a[href="/submit/"][data-open-submit]'));
+    d.window.close();
+  }
+});
+
+test("the compact menu exposes all destinations and dismisses on Escape, selection or outside click", () => {
+  const d = interactive();
+  const { document } = d.window;
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = document.getElementById(toggle.getAttribute("aria-controls"));
+  const expanded = () => toggle.getAttribute("aria-expanded");
+  assert.deepEqual([...nav.querySelectorAll("a")].map(a => a.getAttribute("href")),
+    ["/", "/colors/", "/fonts/", "/y-combinator/", "/?saved=1", "/submit/", "/skill/", "/about/",
+      document.querySelector(".nav-github").getAttribute("href")]);
+  toggle.click();
+  assert.equal(expanded(), "true");
+  nav.querySelector("a").focus();
+  document.dispatchEvent(new d.window.KeyboardEvent("keydown", { key: "Escape" }));
+  assert.equal(expanded(), "false");
+  assert.equal(document.activeElement, toggle);
+  toggle.click();
+  document.body.click();
+  assert.equal(expanded(), "false");
+  toggle.click();
+  nav.querySelector("[data-nav-saved]").click();
+  assert.equal(expanded(), "false");
+  d.window.close();
+});

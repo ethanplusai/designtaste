@@ -1,5 +1,32 @@
 document.documentElement.classList.add("js");
 
+const menuToggle = document.querySelector(".nav-toggle");
+if (menuToggle) {
+  const nav = document.getElementById(menuToggle.getAttribute("aria-controls"));
+  const expanded = () => menuToggle.getAttribute("aria-expanded") === "true";
+  function closeMenu() {
+    if (!expanded()) return;
+    if (nav.contains(document.activeElement)) menuToggle.focus();
+    menuToggle.setAttribute("aria-expanded", "false");
+  }
+  menuToggle.addEventListener("click", () => {
+    menuToggle.setAttribute("aria-expanded", String(!expanded()));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && expanded()) {
+      closeMenu();
+      menuToggle.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!menuToggle.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!nav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+  });
+  window.matchMedia("(max-width: 1280px)").addEventListener("change", closeMenu);
+}
+
 // Same thresholds as formatRepoStars in render.mjs. The baked count is the first paint.
 function formatLiveStars(count) {
   if (!Number.isInteger(count) || count < 0) return "";

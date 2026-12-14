@@ -489,6 +489,150 @@ function auction() {
     sessionStorage.removeItem("dt.checkout");
     location.replace("/sponsor/");
   };
+  const billing = byId("billing"),
+    saveCard = byId("save-card"),
+    back = byId("back"),
+    mount = byId("payment");
+  let payment, actions, stripeLoad;
+  function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    if (!stripeLoad)
+      stripeLoad = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://js.stripe.com/endive/stripe.js";
+        script.onload = resolve;
+        script.onerror = () => {
+          stripeLoad = null;
+          script.remove();
+          reject(
+            Error(
+              "Stripe could not load. Check your connection and try again.",
+            ),
+          );
+        };
+        document.head.append(script);
+      });
+    return stripeLoad;
+  }
+  function closeBilling() {
+    payment?.destroy();
+    payment = actions = null;
+    mount.replaceChildren();
+    billing.hidden = true;
+    byId("apply").hidden = !!access;
+    byId("bidder").hidden = !access;
+    cta.disabled = byId("setup").disabled = false;
+    feedback.textContent = "";
+  }
+  back.onclick = () => {
+    closeBilling();
+    (access ? byId("setup") : cta).focus();
+  };
+  async function showBilling(data, draft) {
+    feedback.textContent = "";
+    saveCard.disabled = true;
+    back.disabled = true;
+    byId("apply").hidden = byId("bidder").hidden = true;
+    billing.hidden = false;
+    byId("billing-name").textContent = draft?.name || byId("buyer").textContent;
+    if (preview) {
+      demo = {
+        ...draft,
+        template: true,
+        card: true,
+        leading: false,
+        campaigns: [],
+      };
+      mount.innerHTML =
+        '<div class="sp-test-card"><strong>Test Visa</strong><span>•••• 4242</span></div>';
+      saveCard.textContent = "Save demo card";
+      feedback.textContent = "Preview only. No payment details are collected.";
+      back.disabled = saveCard.disabled = false;
+      return;
+    }
+    try {
+      if (!data.session || !data.clientSecret || !data.publishableKey)
+        throw Error("Card setup unavailable.");
+      if (draft)
+        sessionStorage.setItem(
+          "dt.checkout",
+          JSON.stringify({ ...draft, session: data.session }),
+        );
+      await loadStripe();
+      const sdk = window.Stripe(data.publishableKey).initCheckoutElementsSdk({
+        clientSecret: data.clientSecret,
+        elementsOptions: {
+          appearance: {
+            theme: "night",
+            variables: {
+              colorPrimary: "#ffffff",
+              colorBackground: "#18181a",
+              colorText: "#f5f5f5",
+              colorTextSecondary: "#aaaab0",
+              colorDanger: "#ff9090",
+              fontFamily: "Arial, sans-serif",
+              borderRadius: "10px",
+              spacingUnit: "4px",
+            },
+            rules: {
+              ".Input": { boxShadow: "none", border: "1px solid #39393c" },
+              ".Input:focus": { borderColor: "#fff", boxShadow: "none" },
+            },
+          },
+        },
+      });
+      const loaded = await sdk.loadActions();
+      if (loaded.type === "error") throw Error(loaded.error.message);
+      actions = loaded.actions;
+      payment = sdk.createPaymentElement({
+        layout: { type: "accordion", defaultCollapsed: false },
+        wallets: { link: "never" },
+      });
+      payment.on("ready", () => {
+        saveCard.disabled = false;
+      });
+      payment.on("loaderror", () => {
+        feedback.textContent =
+          "Unable to load card fields. Go back and try again.";
+      });
+      payment.mount(mount);
+      billing.dataset.session = data.session;
+    } catch (err) {
+      closeBilling();
+      throw err;
+    } finally {
+      back.disabled = false;
+    }
+  }
+  billing.onsubmit = async (e) => {
+    e.preventDefault();
+    if (saveCard.disabled) return;
+    if (preview) {
+      closeBilling();
+      render({ ...(await request()), account: demo });
+      feedback.textContent = "Demo card saved. Confirm your test bid below.";
+      return;
+    }
+    saveCard.disabled = back.disabled = true;
+    feedback.textContent = "Saving your card…";
+    try {
+      const response = await actions.confirm({ redirect: "if_required" });
+      if (response.type === "error") throw Error(response.error.message);
+      const session = billing.dataset.session;
+      closeBilling();
+      if (access) {
+        location.replace("/sponsor/?card=added");
+      } else {
+        checkoutId = session;
+        history.replaceState(null, "", "/sponsor/?card=saved");
+        await finish();
+      }
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      saveCard.disabled = back.disabled = false;
+    }
+  };
   form.onsubmit = async (event) => {
     event.preventDefault();
     const url = destination();
@@ -500,19 +644,8 @@ function auction() {
       title.setCustomValidity("Enter a short product title.");
     if (!form.reportValidity()) return;
     const draft = { name: title.value.trim(), url: url.href };
-    if (preview) {
-      const data = await request();
-      demo = {
-        ...draft,
-        template: true,
-        card: true,
-        leading: false,
-        campaigns: [],
-      };
-      feedback.textContent = "Demo card saved. Stripe is skipped in preview.";
-      render({ ...data, account: demo });
-      return;
-    }
+    if (preview) return showBilling(null, draft);
+    result.textContent = "";
     cta.disabled = true;
     try {
       sessionStorage.setItem("dt.checkout", JSON.stringify(draft));
@@ -521,16 +654,7 @@ function auction() {
         ...draft,
         email: form.elements.namedItem("email").value,
       });
-      if (
-        !data.session ||
-        new URL(data.url).origin !== "https://checkout.stripe.com"
-      )
-        throw Error("Checkout unavailable.");
-      sessionStorage.setItem(
-        "dt.checkout",
-        JSON.stringify({ ...draft, session: data.session }),
-      );
-      location.assign(data.url);
+      await showBilling(data, draft);
     } catch (error) {
       result.textContent = error.message;
       cta.disabled = false;
@@ -560,10 +684,7 @@ function auction() {
   byId("setup").onclick = async (e) => {
     e.target.disabled = true;
     try {
-      const { url } = await request({ action: "setup", access });
-      if (new URL(url).origin !== "https://checkout.stripe.com")
-        throw Error("Checkout unavailable.");
-      location.assign(url);
+      await showBilling(await request({ action: "setup", access }));
     } catch (err) {
       feedback.textContent = err.message;
       e.target.disabled = false;
@@ -617,6 +738,7 @@ function auction() {
   // Do not reset consent while a bidder is reviewing the amount.
   setInterval(() => {
     if (
+      billing.hidden &&
       !document.hidden &&
       !byId("offer").querySelector("input").checked &&
       !preview &&

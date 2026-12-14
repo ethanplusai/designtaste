@@ -145,6 +145,10 @@ test("PR previews show a sample without opening bidding or contacting payment se
     assert.equal(doc.querySelector(".art-host").textContent, "studio.co");
     form.requestSubmit();
     await tick();
+    assert.equal(doc.querySelector("#sp-billing").hidden, false);
+    assert.equal(doc.querySelector("#sp-payment input"), null);
+    doc.querySelector("#sp-billing").requestSubmit();
+    await tick();
     const offer = doc.querySelector("#sp-offer");
     assert.equal(offer.hidden, false);
     assert.equal(offer.checkValidity(), false);
@@ -295,6 +299,92 @@ test("Stripe return verifies email, then waits for approval without bidding", as
     );
     assert.equal(doc.querySelector("#sp-bidder").hidden, true);
     assert.equal(d.window.sessionStorage.getItem("dt.checkout"), null);
+  } finally {
+    d.window.close();
+  }
+});
+
+test("inline Stripe setup retries without redirect, verifies server-side and never submits a bid", async () => {
+  const now = Date.now();
+  const { d, doc, posts } = setup(
+    sponsorPage(),
+    (post, body) =>
+      !body
+        ? {
+            open: true,
+            now,
+            round: {
+              id: "r",
+              start: now + 600000,
+              close: now + 500000,
+              next: 20,
+              bids: [],
+            },
+          }
+        : post.action === "checkout"
+          ? {
+              session: "cs_test_demo",
+              clientSecret: "test_secret_value",
+              publishableKey: "pk_test_example",
+            }
+          : { verify: true },
+    "/sponsor/",
+  );
+  let confirms = 0,
+    destroyed = false;
+  try {
+    await tick();
+    d.window.Stripe = () => ({
+      initCheckoutElementsSdk: () => ({
+        loadActions: async () => ({
+          type: "success",
+          actions: {
+            confirm: async (opts) => {
+              assert.equal(opts.redirect, "if_required");
+              return ++confirms === 1
+                ? { type: "error", error: { message: "Try another card" } }
+                : { type: "success" };
+            },
+          },
+        }),
+        createPaymentElement: () => ({
+          on(event, cb) {
+            if (event === "ready") cb();
+          },
+          mount() {},
+          destroy() {
+            destroyed = true;
+          },
+        }),
+      }),
+    });
+    const form = doc.querySelector("#sp-form");
+    form.elements.namedItem("name").value = "Studio";
+    form.elements.namedItem("url").value = "studio.co";
+    form.elements.namedItem("email").value = "e@ethanplus.ai";
+    form.requestSubmit();
+    await tick();
+    assert.ok(
+      !JSON.stringify(d.window.sessionStorage).includes("test_secret_value"),
+    );
+    const billing = doc.querySelector("#sp-billing");
+    assert.equal(billing.hidden, false);
+    billing.requestSubmit();
+    await tick();
+    assert.equal(
+      doc.querySelector("#sp-feedback").textContent,
+      "Try another card",
+    );
+    assert.equal(posts.length, 1);
+    billing.requestSubmit();
+    await tick();
+    assert.equal(destroyed, true);
+    assert.equal(d.window.location.pathname, "/sponsor/");
+    assert.equal(doc.querySelector("#sp-confirm").hidden, false);
+    assert.deepEqual(
+      posts.map((x) => x.action),
+      ["checkout", "finish"],
+    );
   } finally {
     d.window.close();
   }

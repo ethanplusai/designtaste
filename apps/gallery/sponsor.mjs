@@ -20,7 +20,7 @@ export function sponsorPage() {
  <label>Website<input name="url" type="text" inputmode="url" required placeholder="yourdomain.com" maxlength="180" autocomplete="url" autocapitalize="none" spellcheck="false"></label>
  <label>Card title<input name="name" required minlength="2" maxlength="28" placeholder="Your product" autocomplete="organization"></label>
  <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com"></label>
- <button id="sp-cta" class="btn btn-primary" type="submit">Continue to Stripe</button>
+ <button id="sp-cta" class="btn btn-primary" type="submit">Continue to billing</button>
  <p id="sp-terms">Save your card now. Confirm your bid separately. We review new sites, custom titles and unmatched email domains before bidding.</p>
  </form>
  <form id="sp-confirm" hidden>
@@ -36,6 +36,13 @@ export function sponsorPage() {
  <button class="btn btn-primary" type="submit">Confirm bid</button></form>
  <button type="button" id="sp-leave">Exit sponsor session</button>
  </div>
+ <form id="sp-billing" hidden>
+ <div class="sp-billing-head"><h3>Billing details</h3><button type="button" id="sp-back">Back</button></div>
+ <div class="sp-billing-summary"><span id="sp-billing-name"></span><strong>$0 today</strong></div>
+ <div id="sp-payment"></div>
+ <p>Stripe securely saves your card for DesignTaste. You’ll confirm your bid separately. We charge only if you win, including if a higher bidder fails to pay.</p>
+ <button class="btn btn-primary" type="submit" id="sp-save-card" disabled>Save card</button>
+ </form>
  <p id="sp-feedback" role="status"></p>
  </div>
  </div>

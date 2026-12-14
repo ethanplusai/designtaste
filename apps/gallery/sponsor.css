@@ -49,6 +49,7 @@
   margin-top: 10px !important;
 }
 .sp-auction {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
   justify-items: start;
@@ -170,4 +171,54 @@
   .sp-shell h1 {
     font-size: clamp(36px, 10vw, 68px);
   }
+}
+#sp-billing {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  gap: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.sp-billing-head,
+.sp-billing-summary,
+.sp-test-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sp-billing-head h3 {
+  font-size: 21px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+#sp-back {
+  font-size: 14px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sp-billing-summary,
+#sp-billing p {
+  font-size: 14px;
+}
+.sp-billing-summary strong {
+  white-space: nowrap;
+  font-weight: 550;
+}
+.sp-test-card {
+  padding: 18px;
+  background: var(--plate);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+#sp-billing .btn {
+  margin: 0;
+  justify-content: center;
+}
+#sp-payment {
+  min-height: 58px;
 }

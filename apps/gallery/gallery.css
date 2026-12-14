@@ -421,7 +421,10 @@ textarea:focus-visible {
   border: 1px solid rgba(255, 77, 109, 0.3);
 }
 
+.nav-actions .nav-cta { flex-shrink: 0; }
+
 .nav-actions {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -493,6 +496,7 @@ textarea:focus-visible {
 }
 
 .js .nav-search {
+  min-width: 164px;
   display: flex;
   width: 240px;
 }
@@ -2095,7 +2099,7 @@ dd a:hover {
   }
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1360px) {
   .nav-pill { gap: 8px; }
   .nav-links { margin-left: 0; }
   .nav-links a { padding-inline: 7px; }
@@ -2105,7 +2109,6 @@ dd a:hover {
   .nav-pill .brand > span { display: none; }
 }
 @media (max-width: 850px) {
-  .nav-links a[href="/mcp/"],
   .nav-links a[href="/skill/"],
   .nav-links a[href="/about/"] {
     display: none;
@@ -2125,19 +2128,15 @@ dd a:hover {
   .nav-pill .nav-links a { padding-inline: 5px; }
 }
 @media (max-width: 450px) {
-  .nav-cta span, .nav-saved-link span:first-of-type {
+  .nav-saved-link span:first-of-type {
     position: absolute;
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
     overflow: hidden;
   }
-  .nav-pill .nav-cta { padding: 0; width: 36px; }
+  .nav-pill .nav-cta { padding-inline: 10px; }
   .nav-pill .nav-saved-link { min-width: 32px; justify-content: center; }
-}
-@media (max-width: 365px) {
-  .nav-links .saved-badge { display: none; }
-  .nav-pill .nav-actions { gap: 2px; }
 }
 @media (max-width: 1024px) {
   :root {
@@ -2773,7 +2772,7 @@ body:has(#studio) {
 [data-login][hidden] {
   display: none;
 }
-@media (max-width: 1250px) {
+@media (max-width: 1280px) {
   .nav-links a[href="/about/"] {
     display: none;
   }
@@ -2785,7 +2784,7 @@ body:has(#studio) {
 }
 @media (max-width: 880px) {
   .nav-actions .nav-github,
-  .nav-links a[href="/mcp/"] {
+  .nav-links a[href="/submit/"] {
     display: none;
   }
 }
@@ -2796,7 +2795,6 @@ body:has(#studio) {
   }
 }
 @media (max-width: 480px) {
-  .nav-cta span,
   .nav-saved-link span:not(.saved-badge) {
     display: none;
   }
@@ -2824,6 +2822,18 @@ body:has(#studio) {
   .dt-tabs small {
     font-size: 11px;
   }
+}
+@media (max-width: 1180px) {
+  .nav-connect { display: none; }
+}
+@media (max-width: 385px) {
+  .nav-cta svg { display: none; }
+}
+@media (max-width: 365px) {
+  .nav-pill { gap: 3px; padding-left: 7px; }
+  .nav-pill .nav-links { margin-left: 0; gap: 0; }
+  .nav-links .saved-badge { display: none; }
+  .nav-pill .nav-actions { gap: 2px; }
 }
 .dt-account {
   display: flex;

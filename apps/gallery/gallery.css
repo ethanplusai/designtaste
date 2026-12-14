@@ -2105,39 +2105,6 @@ dd a:hover {
   .nav-links a { padding-inline: 7px; }
   .js .nav-search { width: 204px; }
 }
-@media (max-width: 1150px) {
-  .nav-pill .brand > span { display: none; }
-}
-@media (max-width: 850px) {
-  .nav-links a[href="/skill/"],
-  .nav-links a[href="/about/"] {
-    display: none;
-  }
-}
-@media (max-width: 640px) {
-  .nav-links a[href="/"],
-  .nav-links a[href="/y-combinator/"] { display: none; }
-  .nav-pill .brand > span { display: inline; }
-}
-@media (max-width: 600px) {
-  .nav-pill .brand > span { display: none; }
-}
-@media (max-width: 495px) {
-  .nav-github-count { display: none; }
-  .nav-pill .nav-github { padding: 0; width: 36px; }
-  .nav-pill .nav-links a { padding-inline: 5px; }
-}
-@media (max-width: 450px) {
-  .nav-saved-link span:first-of-type {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-  .nav-pill .nav-cta { padding-inline: 10px; }
-  .nav-pill .nav-saved-link { min-width: 32px; justify-content: center; }
-}
 @media (max-width: 1024px) {
   :root {
     --gutter: 20px;
@@ -2772,35 +2739,8 @@ body:has(#studio) {
 [data-login][hidden] {
   display: none;
 }
-@media (max-width: 1280px) {
-  .nav-links a[href="/about/"] {
-    display: none;
-  }
-}
-@media (max-width: 1140px) {
-  .nav-links a[href="/skill/"] {
-    display: none;
-  }
-}
-@media (max-width: 880px) {
-  .nav-actions .nav-github,
-  .nav-links a[href="/submit/"] {
-    display: none;
-  }
-}
-@media (max-width: 760px) {
-  .nav-links a[href="/"],
-  .nav-links a[href="/y-combinator/"] {
-    display: none;
-  }
-}
 @media (max-width: 480px) {
-  .nav-saved-link span:not(.saved-badge) {
-    display: none;
-  }
-  .nav-actions {
-    gap: 5px;
-  }
+  .nav-actions { gap: 5px; }
   .dt-head {
     align-items: flex-start;
     gap: 14px;
@@ -2823,17 +2763,86 @@ body:has(#studio) {
     font-size: 11px;
   }
 }
-@media (max-width: 1180px) {
+.nav-toggle, .nav-links .nav-repo, .nav-long { display: none; }
+
+@media (max-width: 1280px) {
+  .nav-actions .nav-github, .nav-short { display: none; }
+  .nav-long { display: inline; }
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .nav-toggle:hover, .nav-toggle[aria-expanded="true"] { background: var(--plate-sunken); }
+  .nav-toggle path { transform-origin: center; }
+  .nav-toggle[aria-expanded="true"] path:first-child { transform: rotate(45deg) translateY(3px); }
+  .nav-toggle[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-3px); }
+  .nav-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--bg-raised);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 32%);
+  }
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(100%, 390px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1;
+  }
+  .nav-toggle[aria-expanded="false"] + .nav-links { display: none; }
+  .nav-links a {
+    min-height: 46px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .nav-links .nav-repo {
+    display: flex;
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+}
+@media (max-width: 1280px) and (scripting: none) {
+  .nav-toggle { display: none; }
+  .nav-pill { flex-wrap: wrap; height: auto; }
+  .nav-toggle[aria-expanded="false"] + .nav-links {
+    display: grid;
+    position: static;
+    order: 1;
+    width: 100%;
+  }
+  .site-header { position: relative; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-toggle path { transition: transform 160ms var(--ease); }
+  .nav-toggle[aria-expanded="true"] + .nav-links { animation: reveal-nav 160ms var(--ease); }
+}
+@keyframes reveal-nav {
+  from { opacity: 0; transform: translateY(-5px); }
+}
+@media (max-width: 520px) {
+  .nav-pill .brand > span { display: none; }
   .nav-connect { display: none; }
 }
 @media (max-width: 385px) {
-  .nav-cta svg { display: none; }
-}
-@media (max-width: 365px) {
-  .nav-pill { gap: 3px; padding-left: 7px; }
-  .nav-pill .nav-links { margin-left: 0; gap: 0; }
-  .nav-links .saved-badge { display: none; }
-  .nav-pill .nav-actions { gap: 2px; }
+  .nav-toggle span, .nav-cta svg { display: none; }
 }
 .dt-account {
   display: flex;

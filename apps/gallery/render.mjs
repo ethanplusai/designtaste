@@ -176,15 +176,20 @@ export function shell(content, options) {
 <header class="site-header">
   <div class="nav-pill">
     <a class="brand" href="/" aria-label="DesignTaste home">${brandMark}<span>designtaste<span class="brand-dot">.wtf</span></span></a>
-    <nav class="nav-links" aria-label="Main navigation">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="nav-links" id="main-nav" aria-label="Main navigation">
       <a href="/" ${options.path === "/" ? 'aria-current="page"' : ""}>Explore</a>
       <a href="/colors/" ${options.color ? 'aria-current="page"' : ""}>Colors</a>
       <a href="/fonts/" ${options.guide && !options.color ? 'aria-current="page"' : ""}>Fonts</a>
-      <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}>YC</a>
+      <a href="/y-combinator/" ${options.path === "/y-combinator/" ? 'aria-current="page"' : ""}><span class="nav-short">YC</span><span class="nav-long">Y Combinator</span></a>
       <a href="/?saved=1" aria-label="Saved" class="nav-saved-link" data-nav-saved>${heartIcon}<span>Saved</span><span class="saved-badge" data-saved-count hidden>0</span></a>
       <a href="/submit/" ${options.path === "/submit/" ? 'aria-current="page"' : ""} data-open-submit>Submit</a>
       <a href="/skill/" ${options.path === "/skill/" ? 'aria-current="page"' : ""}>Get the skill</a>
       <a href="/about/" ${options.path === "/about/" ? 'aria-current="page"' : ""}>About</a>
+      <a class="nav-repo" href="${REPO}" target="_blank" rel="noopener noreferrer">${githubIcon}GitHub</a>
     </nav>
     <div class="nav-actions">
       ${isGallery ? `<form class="search nav-search" role="search"><label for="search" class="sr-only">Search websites</label>${searchIcon}<input id="search" name="q" type="search" placeholder="Search websites…" autocomplete="off" maxlength="120"><kbd aria-hidden="true">/</kbd></form>` : ""}

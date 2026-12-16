@@ -175,8 +175,8 @@ test("MCP app renders palette controls, font previews and installation details",
 test("Nature is a subset of existing palette IDs with verifiable image samples", async () => {
   const doc = new JSDOM(colorIndex(true)).window.document;
   const cards = [...doc.querySelectorAll("[data-palette]")];
-  assert.equal(cards.length, 40);
-  assert.equal(new Set(cards.map((c) => c.dataset.palette)).size, 40);
+  assert.equal(cards.length, 80);
+  assert.equal(new Set(cards.map((c) => c.dataset.palette)).size, cards.length);
   assert.equal(
     doc.querySelector("link[rel=canonical]").href,
     "https://designtaste.wtf/colors/nature/",
@@ -235,22 +235,21 @@ test("Nature is a subset of existing palette IDs with verifiable image samples",
 
 test("MCP filters and paginates Nature with image references and a usable color map", async () => {
   const first = await call("search_palettes", { nature: true, limit: 24 });
-  const rest = await call("search_palettes", {
-    nature: true,
-    limit: 24,
-    offset: 24,
-  });
+  assert.equal(first.total, 80);
+  const results = [...first.palettes];
+  for (let offset = 24; offset < first.total; offset += 24) {
+    const page = await call("search_palettes", { nature: true, limit: 24, offset });
+    assert.equal(page.palettes.length, Math.min(24, first.total - offset));
+    results.push(...page.palettes);
+  }
+  assert.equal(new Set(results.map((p) => p.id)).size, first.total);
+  const macaw = await call("search_palettes", { nature: true, query: "scarlet macaw" });
+  assert.deepEqual(macaw.palettes.map((p) => p.id), ["match-day"]);
   const ibis = await call("search_palettes", {
     nature: true,
     query: "scarlet ibis",
   });
   assert.deepEqual(ibis.palettes.map((p) => p.id), ["after-hours"]);
-  assert.equal(first.total, 40);
-  assert.equal(rest.palettes.length, 16);
-  assert.equal(
-    new Set([...first.palettes, ...rest.palettes].map((p) => p.id)).size,
-    40,
-  );
   const search = await call("search_palettes", {
     nature: true,
     query: "turtle",

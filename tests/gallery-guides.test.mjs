@@ -124,9 +124,9 @@ test("posters cover every face and use distinct slots for every shuffle", () => 
     ),
     expected,
   );
-  for (let offset = 0; offset < 288; offset++)
+  for (let offset = 0; offset < 360; offset++)
     assert.equal(
-      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 288)).size,
+      new Set(panels.map((el) => (Number(el.dataset.art) + offset) % 360)).size,
       panels.length,
     );
   for (const g of guides.filter((g) => g.pair)) {
@@ -153,6 +153,15 @@ test("font and color directories have separate main menu links", () => {
     assert.ok(entry.querySelector("[data-like-count]"));
     assert.ok(entry.querySelector('a[href="' + face.url + '"]'));
     assert.equal(entry.querySelector('a[href^="/sites/"]'), null);
+    if (face.preview) {
+      assert.ok(!entry.querySelector("[data-preview]"));
+      assert.ok(!face.package && !face.importPath);
+      if (face.preview === "fixed") {
+        assert.equal(entry.querySelector("img").src, new URL(face.imageUrl).pathname);
+        assert.equal(readFileSync("apps/gallery/specimens/" + face.id + ".webp").toString("ascii", 8, 12), "WEBP");
+      } else assert.ok(entry.querySelector(".foundry-link"));
+      continue;
+    }
     assert.equal(
       readFileSync("apps/gallery/specimens/" + face.id + ".woff2").toString(
         "ascii",
@@ -170,10 +179,10 @@ test("font and color directories have separate main menu links", () => {
   assert.equal(
     new Set(
       [...tester.querySelectorAll("[data-art]")].map(
-        (el) => Number(el.dataset.art) % 288,
+        (el) => Number(el.dataset.art) % 360,
       ),
     ).size,
-    typefaces.length,
+    typefaces.filter(face => face.preview !== "foundry").length,
   );
 });
 import {

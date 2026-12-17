@@ -1,10 +1,10 @@
 const root = document.querySelector(".gd");
 // A cyclic offset keeps every slot unique, even when the grid reflows.
-const offset = Math.floor(Math.random() * 288);
+const offset = Math.floor(Math.random() * 360);
 for (const el of root.querySelectorAll("[data-art]")) {
-  const slot = (Number(el.dataset.art) + offset) % 288;
+  const slot = (Number(el.dataset.art) + offset) % 360;
   el.style.setProperty("--x", ((slot % 18) * 100) / 17 + "%");
-  el.style.setProperty("--y", (Math.floor(slot / 18) * 100) / 15 + "%");
+  el.style.setProperty("--y", (Math.floor(slot / 18) * 100) / 19 + "%");
 }
 // Fit the actual glyph advances once. Container units handle later resizes.
 const measure = document.createElement("canvas").getContext("2d");
@@ -101,6 +101,7 @@ if (hearts.length) {
   }
   const search = root.querySelector(".palette-find input");
   const family = root.querySelector(".palette-find select");
+  const access = root.querySelector("[data-access-filter]");
   function filterCards(onlyLiked) {
     const query = search.value.trim().toLowerCase();
     let total = 0;
@@ -108,6 +109,7 @@ if (hearts.length) {
       card.hidden =
         (onlyLiked && !liked.has(card.dataset.palette)) ||
         !card.dataset.search.includes(query) ||
+        (access?.value && card.dataset.access !== access.value) ||
         (family &&
           family.value !== "" &&
           !card.dataset.colors.split(" ").includes(family.value));
@@ -129,6 +131,7 @@ if (hearts.length) {
     search.oninput = () =>
       filterCards(new URLSearchParams(location.search).get("liked") === "1");
     if (family) family.onchange = search.oninput;
+    if (access) access.onchange = search.oninput;
   }
   function render() {
     const onlyLiked = new URLSearchParams(location.search).get("liked") === "1";

@@ -84,7 +84,7 @@
   z-index: -1;
 }
 .gd-poster::before {
-  background: url(/guide-light.webp) var(--x) var(--y) / 1800% 1600% no-repeat;
+  background: url(/guide-light.webp) var(--x) var(--y) / 1800% 2000% no-repeat;
 }
 .gd-poster::after {
   background: url(/guide-grain.webp);
@@ -611,6 +611,10 @@
 .palette-card.type-card .gd-poster {
   aspect-ratio: 5 / 4;
 }
+.type-card .fixed-name { width: 74%; height: 32%; object-fit: contain; }
+.type-card[data-access="foundry"] { border-top: var(--line); padding: 8px 0; }
+.type-card .foundry-link { color: var(--text); }
+.type-card .foundry-link:hover { text-decoration: underline; }
 .type-card .gd-face {
   letter-spacing: normal;
 }

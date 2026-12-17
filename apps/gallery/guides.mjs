@@ -133,8 +133,12 @@ const examples = {
 };
 function fontSource(face, role) {
   const label = e(face.name);
+  if (face.preview === "foundry") {
+    return `<div class="type-caption"><h2><a class="foundry-link" href="${e(face.url)}" target="_blank" rel="noopener noreferrer">${label}</a></h2>${paletteHeart(face)}</div>
+    <div class="type-sources"><span>${role} · Commercial</span><a href="${e(face.url)}" target="_blank" rel="noopener noreferrer">View family</a></div>`;
+  }
   return `<div class="type-caption"><h2>${label}</h2>${paletteHeart(face)}</div>
-    <div class="type-sources"><span>${role ? role + " · " : ""}<a href="/specimens/${face.id}.txt">${face.license}</a></span>
+    <div class="type-sources"><span>${role ? role + " · " : ""}<a href="${face.preview ? e(face.licenseUrl) : `/specimens/${face.id}.txt`}">${face.license}</a></span>
     <a href="${e(face.url)}" target="_blank" rel="noopener noreferrer" aria-label="Get font – ${label}">Get font</a></div>`;
 }
 function typeRow(g, [a, b, note], i) {
@@ -196,8 +200,12 @@ export function fontDirectory() {
   const items = typefaces
     .map((face, index) => {
       const label = e(face.name);
-      return `<div class="palette-card type-card" data-palette="${face.id}" data-search="${e(face.name.toLowerCase())} ${face.id}" data-colors="${face.category}">
- <div class="gd-poster" data-art="${index}" aria-hidden="true"><span class="gd-face" data-preview="${face.id}" data-original="${label}">${label}</span></div>
+      return `<div class="palette-card type-card" data-palette="${face.id}" data-access="${face.preview || "open"}" data-search="${e(face.name.toLowerCase())} ${face.id}" data-colors="${face.category}">
+ ${face.preview === "foundry"
+    ? ""
+    : `<div class="gd-poster" data-art="${index}" aria-hidden="true">${face.preview === "fixed"
+        ? `<img class="fixed-name" loading="lazy" src="/specimens/${face.id}.webp" alt="">`
+        : `<span class="gd-face" data-preview="${face.id}" data-original="${label}">${label}</span>`}</div>`}
  ${fontSource(face, styles[face.category])}</div>`;
     })
     .join("");
@@ -209,13 +217,14 @@ export function fontDirectory() {
  )
    .map(([id, label]) => `<option value="${id}">${label}</option>`)
    .join("")}</select>
- <input data-sample maxlength="36" aria-label="Preview text" placeholder="Type to preview all fonts"><span role="status">${typefaces.length} fonts</span></div>
+ <select data-access-filter aria-label="Font access"><option value="">All sources</option><option value="open">Open source</option><option value="fixed">Fontshare</option><option value="foundry">Commercial</option></select>
+ <input data-sample maxlength="36" aria-label="Preview text" placeholder="Try open-source fonts"><span role="status">${typefaces.length} fonts</span></div>
  <div class="gd-grid" data-palette-grid>${items}</div><p data-no-likes hidden></p><div role="status" class="gd-status"></div>
  <aside><a class="gd-all" href="/guides/">Alternatives and pairings</a> <a class="gd-all" href="/fonts.json">Font catalog (JSON)</a></aside></div>`,
     "/fonts/",
     "Font library",
-    "Try your own text in " +
+    "Explore " +
       typefaces.length +
-      " free fonts. Browse by style, save favorites and get the files.",
+      " typefaces. Browse by style, save favorites and find official sources.",
   );
 }

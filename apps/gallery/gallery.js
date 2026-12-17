@@ -622,6 +622,10 @@ if (searchInputs.length && sort) {
     }
 
     totalMatched = matched;
+    if (galleryEl) {
+      galleryEl.dataset.sponsor = !activeList && !savedOnly && !category && !theme && !words.length && sort.value === "popular" ? "on" : "off";
+      document.dispatchEvent(new Event("dt-grid"));
+    }
 
     if (loadMoreWrap && loadMoreBtn) {
       const remaining = Math.max(0, matched - visibleLimit);

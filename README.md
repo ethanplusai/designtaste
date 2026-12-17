@@ -121,8 +121,8 @@ In hosts that support **[MCP Apps](https://modelcontextprotocol.io/docs/extensio
 | Tool | What it does |
 | --- | --- |
 | `browse_gallery` | Open the interactive DesignTaste browser inside chat with search, category pills, sorting, pagination, and heart moodboarding. |
-| `search_fonts` | Browse free typefaces by family or style, compare sample text and sort by likes. |
-| `get_font` | Get a font’s license, family page, preview weight, npm command and CSS import. |
+| `search_fonts` | Browse typefaces by family or style, compare open font samples and sort by likes. |
+| `get_font` | Get official family and license links. Open fonts include npm and CSS. Fontshare includes a fixed image. Commercial entries link out for preview and licensing. |
 | `search_palettes` | Find palettes by name, hex or color family and sort by likes. |
 | `get_palette` | Inspect five swatches, contrast ratios, CSS variables and nine soft gradients. |
 | `search_sites` | Filter all 274+ curated websites by keyword, category, visual tag, or `popular` / `curated` / `newest` / `az` order. |
@@ -212,3 +212,9 @@ Guest hearts stay in the browser. Signed-in hearts sync across devices and appea
 - **Safe by design.** The MCP server only reads public catalog metadata and validated public list IDs. `include_image` only fetches catalog thumbnails from `designtaste.wtf/images/<validated-id>-thumb.jpg` (zero SSRF surface). Writes are validated against catalog IDs or public HTTPS URLs and rate-limited per IP. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 - **Content & attribution.** Website designs, screenshots, names, logos and trademarks remain the property of their respective creators. See [CONTENT_POLICY.md](CONTENT_POLICY.md) or email **e@ethanplus.ai** for corrections or removal requests.
 - **License.** Original DesignTaste code and documentation are **[MIT licensed](LICENSE)**. Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Review typefaces from the gallery
+
+Run `node scripts/audit-typefaces.mjs linear figma > /tmp/design-type.jsonl` locally, or omit IDs to sample the full catalog. The script uses the existing guarded browser to query rendered glyphs on public pages. It samples up to 120 text elements with Latin letters in the first 6,000 pixels. It cannot identify every face in video, canvas, frames or other views. Review ambiguous names and system fallbacks manually. Keep this working file outside the repository.
+
+Verify the family, license and official source before adding a specimen or referral. Keep site attribution out of the font catalog. Never copy webfonts from reference sites.

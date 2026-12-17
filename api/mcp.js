@@ -68,12 +68,12 @@ const libraryTools = [
   [
     "search_fonts",
     "Search fonts",
-    "Search free fonts by name or category. Returns Fontsource links, licenses and CSS imports. Use get_font for installation details.",
+    "Search typefaces by name or category. Includes open fonts, fixed Fontshare specimens and commercial foundry links.",
   ],
   [
     "get_font",
     "Get a font",
-    "Get a family by ID or name with its preview weight, license, installation and CSS. The specimen uses the Latin subset.",
+    "Get a family by ID or name. Open fonts include Latin CSS and installation. Other families link to their official source.",
   ],
   [
     "search_palettes",
@@ -752,6 +752,12 @@ async function queryLibrary(name, args, ctx) {
           },
         ],
       };
+    if (font && item.preview) {
+      const instructions = item.preview === "fixed"
+        ? "Obtain this family directly from Fontshare under the ITF Free Font License."
+        : "Preview this commercial family and obtain a license directly from the foundry.";
+      return libraryResult({ kind: single, font: { ...item, instructions } });
+    }
     const detail = font
       ? {
           ...item,

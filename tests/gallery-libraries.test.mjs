@@ -276,3 +276,15 @@ test("MCP filters and paginates Nature with image references and a usable color 
     d.window.close();
   }
 });
+
+test("font sources distinguish open specimens, fixed images and commercial referrals", async () => {
+  for (const id of ["satoshi", "switzer", "pp-neue-montreal", "gt-america"]) {
+    const { font } = await call("get_font", { id });
+    assert.ok(font.instructions);
+    assert.ok(!font.install && !font.css && !font.specimenUrl && !font.package);
+    assert.equal(Boolean(font.imageUrl), font.preview === "fixed");
+    assert.ok((await call("search_fonts", { query: font.name })).fonts.some(f => f.id === id));
+  }
+  const { font } = await call("get_font", { id: "commit-mono" });
+  assert.equal(font.install, "npm install @fontsource/commit-mono");
+});

@@ -1196,14 +1196,14 @@ const SCRIPT = `
     }
     if (d.notice) controls.appendChild(el("small","",d.notice));
     if (!items.length) grid.appendChild(el("p","","No matches. Try another search."));
-    if (font && items.length) {
+    if (font && items.some(function(item){return !item.preview;})) {
       var input = el("input");
       input.placeholder = "Try your own text";
       input.setAttribute("aria-label",input.placeholder);
       input.maxLength = 36;
       controls.appendChild(input);
       input.oninput = function(){
-        grid.querySelectorAll(".library-art").forEach(function(node,i){node.textContent = input.value.trim() || items[i].name;});
+        grid.querySelectorAll(".library-art").forEach(function(node,i){if (!items[i].preview) node.textContent = input.value.trim() || items[i].name;});
       };
     }
     items.forEach(function(item){
@@ -1217,16 +1217,26 @@ const SCRIPT = `
       card.appendChild(title);
       var code = el("pre");
       if (font) {
-        var label = el("small","",item.category + " · " + item.weight + " · " + item.license);
+        var label = el("small","",item.category + (item.weight ? " · " + item.weight : "") + " · " + item.license);
         card.appendChild(label);
-        if (window.FontFace && /^[a-z0-9-]+$/.test(item.id)) {
+        if (item.preview === "fixed") {
+          var image = el("img");
+          image.alt = item.name;
+          image.src = safeHref(item.imageUrl);
+          image.style.cssText = "width:80%;max-height:74px;object-fit:contain";
+          art.textContent = "";
+          art.style.background = "#171717";
+          art.appendChild(image);
+        } else if (item.preview === "foundry") {
+          art.textContent = "Preview at foundry";
+        } else if (window.FontFace && /^[a-z0-9-]+$/.test(item.id)) {
           var face = new FontFace("dt-" + item.id,"url(https://designtaste.wtf/specimens/" + item.id + ".woff2)");
           face.load().then(function(f){
             document.fonts.add(f);
             art.style.fontFamily = f.family;
           }).catch(function(){label.textContent += " · Preview unavailable";});
         }
-        if (detail) code.textContent = item.install + "\\n\\n" + item.css;
+        if (detail) code.textContent = item.instructions || item.install + "\\n\\n" + item.css;
       } else {
         art.style.backgroundImage = item.background;
         if (d.nature && item.nature) {

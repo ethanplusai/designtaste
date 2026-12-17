@@ -1,0 +1,15 @@
+services:
+  web:
+    ports: !reset []
+    environment:
+      DT_HOST: http://:80
+    volumes: !reset []
+  api:
+    environment:
+      GITHUB_CLIENT_ID: ""
+      GITHUB_CLIENT_SECRET: ""
+      DESIGN_TASTE_CURATOR_TOKEN: ""
+      DT_ACCOUNT_KEY: "smoke-test-only-do-not-use-in-production"
+  store:
+    volumes: !reset []
+    tmpfs: ["/data"]

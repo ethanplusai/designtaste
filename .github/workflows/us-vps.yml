@@ -1,0 +1,57 @@
+name: Deploy approved main to US VPS
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Approved, merged PR number at the tip of main
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: designtaste-us-vps
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'ethanplusai/designtaste' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify the selected PR is merged at this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pull_request }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -e --arg sha "$GITHUB_SHA" '.merged and .base.ref == "main" and .merge_commit_sha == $sha'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run verify
+      - run: sh hosting/check.sh
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: us-vps
+    steps:
+      - name: Request only this SHA from the restricted deploy account
+        env:
+          DEPLOY_KEY: ${{ secrets.DT_VPS_KEY }}
+          HOST_KEY: ${{ vars.DT_VPS_KNOWN_HOSTS }}
+          HOST: ${{ vars.DT_VPS_HOST }}
+        run: |
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]+$ ]]
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy.key"
+          printf '%s\n' "$HOST_KEY" > "$RUNNER_TEMP/known_hosts"
+          ssh -T -i "$RUNNER_TEMP/deploy.key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "dtdeploy@$HOST" "$GITHUB_SHA"

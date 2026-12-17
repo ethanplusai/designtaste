@@ -1073,3 +1073,23 @@ test("the compact menu exposes all destinations and dismisses on Escape, selecti
   assert.equal(expanded(), "false");
   d.window.close();
 });
+
+test("industry restores from a link, combines with category and clears", () => {
+  const d = interactive("https://designtaste.wtf/?industry=Architecture");
+  const doc = d.window.document;
+  const select = doc.querySelector("#industry");
+  const visible = () => [...doc.querySelectorAll(".site-card:not([hidden])")];
+  assert.equal(select.value, "Architecture");
+  assert.ok(visible().length >= 3);
+  assert.ok(visible().every(c => c.dataset.industry === "Architecture"));
+  select.value = "Health";
+  select.dispatchEvent(new d.window.Event("change"));
+  doc.querySelector('[data-filter="Product"]').click();
+  assert.match(d.window.location.search, /industry=Health/);
+  assert.ok(visible().some(c => c.dataset.id === "oura"));
+  assert.ok(visible().every(c => c.dataset.industry === "Health" && c.dataset.category === "Product"));
+  select.value = "";
+  select.dispatchEvent(new d.window.Event("change"));
+  assert.equal(d.window.location.search, "");
+  d.window.close();
+});

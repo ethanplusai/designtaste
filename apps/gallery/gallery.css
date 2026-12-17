@@ -733,7 +733,19 @@ textarea:focus-visible {
   margin: 0 2px;
 }
 
+#industry {
+  display: none;
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.js #industry { display: block; }
 .theme-row {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 10px;

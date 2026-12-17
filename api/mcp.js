@@ -170,7 +170,7 @@ const TOOLS = [
         tag: {
           type: "string",
           description:
-            "Optional visual style tag (e.g. Dark, Minimal, Typography, Motion, Editorial).",
+            "Optional industry or style tag (e.g. Architecture, Interiors, Dark, Minimal, Editorial).",
         },
         sort: {
           type: "string",
@@ -227,7 +227,7 @@ const TOOLS = [
         tag: {
           type: "string",
           description:
-            "Optional visual style tag (e.g. Dark, Minimal, Typography, Motion, Editorial).",
+            "Optional industry or style tag (e.g. Architecture, Interiors, Dark, Minimal, Editorial).",
         },
         sort: {
           type: "string",

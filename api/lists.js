@@ -45,6 +45,7 @@ export function formatPublicSite(site) {
     url: site.url,
     visitUrl: outboundUrl(site.url),
     category: site.category,
+    ...(site.industry ? { industry: site.industry } : {}),
     tags: site.tags,
     description: site.description,
     observation: site.observation || site.description,

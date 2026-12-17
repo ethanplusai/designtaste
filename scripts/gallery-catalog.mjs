@@ -115,6 +115,8 @@ export async function validateSites(sites, root) {
     urls.add(normalized);
     if (!CATEGORIES.includes(s.category))
       throw Error(`${s.id}: unknown category`);
+    if (s.industry !== undefined && (typeof s.industry !== "string" || !s.industry.trim() || !s.tags?.includes(s.industry)))
+      throw Error(`${s.id}: industry must also be a searchable tag`);
     if (!THEMES.includes(s.theme))
       throw Error(`${s.id}: theme must be light or dark`);
     if (

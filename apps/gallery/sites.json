@@ -900,7 +900,8 @@
       "Light",
       "Colorful",
       "Product-led",
-      "YC"
+      "YC",
+      "Finance"
     ],
     "description": "Financial infrastructure with a recognizable color field.",
     "observation": "A sweeping multicolor gradient frames the headline and primary actions, followed by a row of customer marks.",
@@ -924,7 +925,8 @@
     "captureSha256": "aad202780374da0010055a800ef6bede67b904ca3b5778d8b1709a2122f17ceb",
     "rank": 26,
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "theme": "light"
+    "theme": "light",
+    "industry": "Finance"
   },
   {
     "id": "aren",
@@ -1722,7 +1724,8 @@
     "tags": [
       "Photographic",
       "Editorial",
-      "Product-led"
+      "Product-led",
+      "Finance"
     ],
     "description": "Business banking with a cinematic sense of place.",
     "observation": "A desk in a mountain landscape fills the hero behind restrained centered copy and a blue action.",
@@ -1746,7 +1749,8 @@
     "captureSha256": "1ea1b76a05fa0863a88a043d3f2c5e13b679e8a6fffc1d2ac1a6b905cb527aea",
     "rank": 50,
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Finance"
   },
   {
     "id": "ramp",
@@ -1756,7 +1760,8 @@
     "tags": [
       "Light",
       "Minimal",
-      "Product-led"
+      "Product-led",
+      "Finance"
     ],
     "description": "Financial software with a direct view of its interface.",
     "observation": "A short black headline and acid-yellow action sit above a large reporting interface on an off-white canvas.",
@@ -1780,7 +1785,8 @@
     "captureSha256": "7e04f50b763343a9f154b41d5506dd9f45322ead7f47318e003c2cee27a2ce0f",
     "rank": 51,
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "theme": "light"
+    "theme": "light",
+    "industry": "Finance"
   },
   {
     "id": "spline",
@@ -2204,7 +2210,8 @@
     "tags": [
       "Photographic",
       "Editorial",
-      "Product-led"
+      "Product-led",
+      "Transportation"
     ],
     "description": "Autonomous technology explained through its physical context.",
     "observation": "A truck scene fills the page behind a large lower-left serif headline and compact floating navigation.",
@@ -2230,7 +2237,8 @@
     "captureMethod": "Recorded smooth-scroll video preview at 1440×900 with 1280×800 hero poster.",
     "video": "assets/waabi.mp4",
     "videoSha256": "2b90026c773f0fdbe51ad92b74d2a91d63d7b48f6b477945e81f851fb357f68a",
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Transportation"
   },
   {
     "id": "dropshot",
@@ -3723,7 +3731,8 @@
     "tags": [
       "Minimal",
       "Swiss",
-      "Hardware"
+      "Hardware",
+      "Electronics"
     ],
     "description": "Industrial hardware brand translating precision electronics into Swiss-grid web design.",
     "observation": "Utilitarian lowercase labels, technical photography, and unmistakable restraint.",
@@ -3741,7 +3750,8 @@
     "captureSha256": "c5d3116a40e0f917f8892c3a2f2cfeb2d66fb9d34701b4ae76ebe64518bd4ac9",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 111,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Electronics"
   },
   {
     "id": "daylight",
@@ -3779,7 +3789,8 @@
     "tags": [
       "Monochrome",
       "Hardware",
-      "Bold"
+      "Bold",
+      "Electronics"
     ],
     "description": "Consumer hardware showcase anchored by dot-matrix branding and stark product framing.",
     "observation": "Signature typographic identity and macro hardware photography carry every section.",
@@ -3797,7 +3808,8 @@
     "captureSha256": "700cb7f1f501ca740cac53fda50b49f93020f2f1685913947d65a461101a1a7f",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 113,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Electronics"
   },
   {
     "id": "family",
@@ -6174,7 +6186,8 @@
       "Clean",
       "Product-led",
       "Grid",
-      "YC"
+      "YC",
+      "Recruiting"
     ],
     "description": "All-in-one recruiting, scheduling, and analytics platform for high-growth teams.",
     "observation": "Refined purple-accented light surfaces showcasing dense, legible analytics UI.",
@@ -6192,7 +6205,8 @@
     "captureSha256": "d721a4de0876bdf52c7d6c96c511075cd80c4a9d9b9e9709f7caf95dc090611c",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 198,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Recruiting"
   },
   {
     "id": "fathom-analytics",
@@ -6258,7 +6272,8 @@
     "tags": [
       "Dark",
       "Minimal",
-      "Product-led"
+      "Product-led",
+      "Finance"
     ],
     "description": "Developer-first merchant of record for SaaS billing, subscriptions, and digital products.",
     "observation": "Clean obsidian-and-white minimalism tailored for indie builders and startups.",
@@ -6276,7 +6291,8 @@
     "captureSha256": "9607c7f219ba30e812415cbca634ba2cde9b4464f88d7b02aa6891da30a2d540",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 201,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Finance"
   },
   {
     "id": "lemon-squeezy",
@@ -6286,7 +6302,8 @@
     "tags": [
       "Playful",
       "Clean",
-      "Product-led"
+      "Product-led",
+      "Finance"
     ],
     "description": "All-in-one merchant of record platform for selling SaaS and digital downloads.",
     "observation": "Vibrant editorial accents and crisp product UI cards make payments approachable.",
@@ -6304,7 +6321,8 @@
     "captureSha256": "cd1dc44751079064d5e8c58c73e7623039c3d0c00898cafe608a4afc527c70e1",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 202,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Finance"
   },
   {
     "id": "revenuecat",
@@ -6428,7 +6446,8 @@
       "Clean",
       "Editorial",
       "Product-led",
-      "YC"
+      "YC",
+      "Finance"
     ],
     "description": "Modern corporate spend management, cards, and treasury platform.",
     "observation": "Architectural spacing and crisp card hardware renders elevate fintech clarity.",
@@ -6446,7 +6465,8 @@
     "captureSha256": "c516b19c63e5ca86e7ee1f62b3a3019199202b758c783811b254a556ba21e052",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 207,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Finance"
   },
   {
     "id": "deel",
@@ -6457,7 +6477,8 @@
       "Clean",
       "Editorial",
       "Grid",
-      "YC"
+      "YC",
+      "HR"
     ],
     "description": "Global payroll, HR, and compliance platform for distributed teams.",
     "observation": "Structured grid modules with warm editorial color shifts and clear iconography.",
@@ -6475,7 +6496,8 @@
     "captureSha256": "f27cf812e4ef19d82502947635a458367bf165b55526d258aed4a00ab36f5b97",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 208,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "HR"
   },
   {
     "id": "dovetail",
@@ -6906,7 +6928,8 @@
     "tags": [
       "Dark",
       "Editorial",
-      "Minimal"
+      "Minimal",
+      "Legal"
     ],
     "description": "Domain-specific AI workspace crafted for elite legal and professional services firms.",
     "observation": "Quiet luxury serif typography and restrained obsidian surfaces convey authority.",
@@ -6924,7 +6947,8 @@
     "captureSha256": "4c0b15da24329605bfcc732827210544e245ae71e82f2fe057a5f752bfcfdef6",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 224,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Legal"
   },
   {
     "id": "dust",
@@ -6991,7 +7015,8 @@
     "tags": [
       "Minimal",
       "Hardware",
-      "Monochrome"
+      "Monochrome",
+      "Electronics"
     ],
     "description": "Precision FPGA retro gaming consoles built to museum-grade industrial standards.",
     "observation": "Pure minimalist product showcase where stark lighting elevates hardware into sculpture.",
@@ -7009,7 +7034,8 @@
     "captureSha256": "aab693049b9d66402f3c450cf1ef8f06a550a9490250d889e0419ecb29b17f22",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 227,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Electronics"
   },
   {
     "id": "tracksmith",
@@ -7019,7 +7045,8 @@
     "tags": [
       "Editorial",
       "Typography",
-      "Visual"
+      "Visual",
+      "Fashion"
     ],
     "description": "Independent running apparel brand steeped in classic collegiate athletic heritage.",
     "observation": "Magazine-grade serif typography and filmic photography bring timeless warmth.",
@@ -7037,7 +7064,8 @@
     "captureSha256": "7008912bd04f7d05d7fc7e9b32962ac97645a9715dcecc417fa832a173c3d941",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 228,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Fashion"
   },
   {
     "id": "work-louder",
@@ -7047,7 +7075,8 @@
     "tags": [
       "Dark",
       "Hardware",
-      "Playful"
+      "Playful",
+      "Electronics"
     ],
     "description": "Modular low-profile mechanical keyboards and rotary dials built for creatives.",
     "observation": "Bold industrial graphic design and tactile macro photography channel Teenage Engineering energy.",
@@ -7065,7 +7094,8 @@
     "captureSha256": "f63781371ac9cc756f8627429de5988b805a6259d3d0f4dceb41b454e5c8fe8a",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 229,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Electronics"
   },
   {
     "id": "oura",
@@ -7075,7 +7105,8 @@
     "tags": [
       "Dark",
       "Editorial",
-      "Hardware"
+      "Hardware",
+      "Health"
     ],
     "description": "Minimalist smart ring tracking sleep, recovery, and daily readiness.",
     "observation": "Calm editorial warmth and sculptural macro ring imagery elevate health tech.",
@@ -7093,7 +7124,8 @@
     "captureSha256": "61172d45e39877bf773a4dfe20be0e10c551d2f4af554e4d57d978ff666be9dc",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 230,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Health"
   },
   {
     "id": "eight-sleep",
@@ -7104,7 +7136,8 @@
       "Dark",
       "Hardware",
       "Product-led",
-      "YC"
+      "YC",
+      "Health"
     ],
     "description": "Temperature-regulated smart mattress cover engineered for deep sleep recovery.",
     "observation": "High-contrast dark performance aesthetic pairing biometric UI with moody hardware shots.",
@@ -7122,7 +7155,8 @@
     "captureSha256": "68fd6e6f55aefa97b25b57a005cfed39c8369c8a1058d98d9d73d5a227fd614f",
     "captureMethod": "Single-viewport capture at 1440×900.",
     "rank": 231,
-    "theme": "dark"
+    "theme": "dark",
+    "industry": "Health"
   },
   {
     "id": "bellroy",
@@ -7132,7 +7166,8 @@
     "tags": [
       "Clean",
       "Editorial",
-      "Product-led"
+      "Product-led",
+      "Fashion"
     ],
     "description": "Slim wallets, tech organizers, and carry goods engineered for thoughtful everyday use.",
     "observation": "Warm tactile storytelling with interactive comparison details and clear visual hierarchy.",
@@ -7150,7 +7185,8 @@
     "captureSha256": "64bc2153077f99c26646a91d53bee1ab4149b6f5906ea4006df1c2fbfc402e44",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
     "rank": 232,
-    "theme": "light"
+    "theme": "light",
+    "industry": "Fashion"
   },
   {
     "id": "leerob",
@@ -9556,7 +9592,8 @@
     "url": "https://www.clarkanddarcey.com/",
     "category": "Product",
     "tags": [
-      "Curated"
+      "Curated",
+      "Interiors"
     ],
     "description": "Independent UK online shop for archival giclée art prints, printed to order. Quiet editorial design: Cormorant Garamond serif headings, warm off-white palette and large artwork images.",
     "observation": "Independent UK online shop for archival giclée art prints, printed to order. Quiet editorial design: Cormorant Garamond serif headings, warm off-white palette and large artwork images.",
@@ -9574,7 +9611,8 @@
     },
     "captureSha256": "6eb0bda5f748faf0ddd74fefe20de776099e3f9b8be0203ab0bfeb3fcfd101f4",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 319
+    "rank": 319,
+    "industry": "Interiors"
   },
   {
     "id": "london-leak-specialist",
@@ -9582,7 +9620,8 @@
     "url": "https://londonleakspecialist.co.uk/",
     "category": "Product",
     "tags": [
-      "Curated"
+      "Curated",
+      "Local services"
     ],
     "description": "A service website that explains how acoustic detection, thermal imaging and tracer gas are used to find hidden water leaks. The homepage pairs its no find, no fee offer with original job photography, published case studi",
     "observation": "A service website that explains how acoustic detection, thermal imaging and tracer gas are used to find hidden water leaks. The homepage pairs its no find, no fee offer with original job photography, published case studies and practical guides for London property owners.",
@@ -9600,7 +9639,8 @@
     },
     "captureSha256": "3bd83173ddc8079df20bd1061e47cd8a42c316e728d97f3526699adfcef74ec4",
     "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
-    "rank": 320
+    "rank": 320,
+    "industry": "Local services"
   },
   {
     "id": "activetheory-net",
@@ -9627,5 +9667,155 @@
     "captureSha256": "d6af9698c2c52118b8d4c8506d3f92080cd2da52a87e89cc9404a8d72f09f407",
     "captureMethod": "Single-viewport capture at 1440×900.",
     "rank": 320
+  },
+  {
+    "id": "david-chipperfield",
+    "name": "David Chipperfield Architects",
+    "url": "https://davidchipperfield.com/",
+    "category": "Portfolio",
+    "industry": "Architecture",
+    "tags": [
+      "Architecture",
+      "Editorial",
+      "Minimal"
+    ],
+    "description": "An architecture practice presents buildings, exhibitions and studio news in a spare archive.",
+    "observation": "A centered lead photograph gives way to staggered pairs. The changes of scale create a reading order even though the captions stay small.",
+    "lesson": "Vary image widths before adding more type sizes.",
+    "image": "assets/david-chipperfield.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "David Chipperfield Architects",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "e763335cb588854609df89868f675441131500832eb555666adf5cdd8e9707bd",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 321
+  },
+  {
+    "id": "norm-architects",
+    "name": "Norm Architects",
+    "url": "https://normcph.com/",
+    "category": "Portfolio",
+    "industry": "Architecture",
+    "tags": [
+      "Architecture",
+      "Photography",
+      "Editorial"
+    ],
+    "description": "Architecture and interior projects unfold through landscape photographs and warm material studies.",
+    "observation": "The lead landscape fills the frame before three narrow interior studies pull attention toward details. The paper tone carries through both scales.",
+    "lesson": "Pair a wide establishing view with a close study of materials.",
+    "image": "assets/norm-architects.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Norm Architects",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "f0fa59e33e8923262b972cd2a42bff30aabf3522a5b7df1d1469f8974dd31156",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 322
+  },
+  {
+    "id": "snohetta",
+    "name": "Snøhetta",
+    "url": "https://www.snohetta.com/",
+    "category": "Portfolio",
+    "industry": "Architecture",
+    "tags": [
+      "Architecture",
+      "Typography",
+      "Grid"
+    ],
+    "description": "A multidisciplinary practice connects architecture, landscape and design through a loose project index.",
+    "observation": "An uneven strip of thumbnails interrupts a large introductory sentence. Discipline names then become the next block of navigation.",
+    "lesson": "Use a small set of project images to ground an abstract positioning statement.",
+    "image": "assets/snohetta.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Snøhetta",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "478dae9d99915561e2b1e326b4ab2bd5b796c0c79f8e2bd9bafd19149b62f400",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 323
+  },
+  {
+    "id": "dinesen",
+    "name": "Dinesen",
+    "url": "https://www.dinesen.com/",
+    "category": "Product",
+    "industry": "Interiors",
+    "tags": [
+      "Interiors",
+      "Photography",
+      "Editorial"
+    ],
+    "description": "A Danish flooring maker connects woodland landscapes to finished rooms and wood details.",
+    "observation": "A forest panorama leads into a timber doorway on a tan field. The sequence explains the material before it asks visitors to choose a finish.",
+    "lesson": "Show a material at its source and in use.",
+    "image": "assets/dinesen.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Dinesen",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "fab031ffa258794bd47ced7068c2bf1350fb5051791708150ecd31a53a3258e4",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 324
+  },
+  {
+    "id": "kinfolk",
+    "name": "Kinfolk",
+    "url": "https://www.kinfolk.com/",
+    "category": "Product",
+    "industry": "Publishing",
+    "tags": [
+      "Publishing",
+      "Editorial",
+      "Typography"
+    ],
+    "description": "A magazine storefront pairs the current print issue with stories and previews.",
+    "observation": "A small cover floating in white space gives way to edge-to-edge photography. The jump in scale distinguishes the issue from the stories within it.",
+    "lesson": "Give the publication and its contents different rhythms.",
+    "image": "assets/kinfolk.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Kinfolk",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 3733
+    },
+    "captureSha256": "b09fe7e47c7b09693918106e8836f040bf28af1e36baf2f6b327c6bcbce8a119",
+    "captureMethod": "Stitched full-page capture at 1440px viewport with repeated sticky chrome hidden.",
+    "rank": 325
   }
 ]

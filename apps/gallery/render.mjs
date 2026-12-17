@@ -95,7 +95,7 @@ export function card(site, index = 0) {
   const visitUrl = outboundUrl(site.url);
   const hasVideo = Boolean(site.video);
 
-  return `<article class="site-card" data-id="${e(site.id)}" data-name="${e(site.name)}" data-url="${e(site.url)}" data-image="/${e(site.image)}" data-note="${e(site.observation || site.description)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-theme="${e(site.theme || "")}" data-search="${e([site.name, host, site.category, site.theme, ...site.tags, site.description].join(" ").toLowerCase())}">
+  return `<article class="site-card" data-id="${e(site.id)}" data-name="${e(site.name)}" data-url="${e(site.url)}" data-image="/${e(site.image)}" data-note="${e(site.observation || site.description)}" data-date="${e(site.capturedAt)}" data-category="${e(site.category)}" data-industry="${e(site.industry || "")}" data-theme="${e(site.theme || "")}" data-search="${e([site.name, host, site.category, site.theme, ...site.tags, site.description].join(" ").toLowerCase())}">
   <div class="preview-wrap">
     <a class="preview${hasVideo ? " has-video" : ""}"${hasVideo ? ` data-video="/${e(site.video)}"` : ""} href="${e(visitUrl)}" target="_blank" rel="noopener" aria-label="Visit ${e(site.name)} (opens in a new tab)">
       <picture>
@@ -284,6 +284,11 @@ export function gallery(sites, { category = null } = {}) {
       </form>
     </div>
     <div class="theme-row">
+      <select id="industry" aria-label="Industry">
+        <option value="">All industries</option>
+        ${[...new Set(sites.map(s => s.industry).filter(Boolean))].sort().map(industry =>
+          `<option value="${e(industry)}">${e(industry)}</option>`).join("")}
+      </select>
       <span class="theme-label" id="theme-label">Appearance</span>
       <div class="theme-filters" role="group" aria-labelledby="theme-label">
         <button class="theme-pill" type="button" data-theme-filter="" aria-pressed="true">All</button>

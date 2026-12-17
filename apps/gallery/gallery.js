@@ -571,6 +571,7 @@ if (searchInputs.length && sort) {
   let totalMatched = cards.length;
   let category =
     filters.find((x) => x.hasAttribute("aria-current"))?.dataset.filter || "";
+  const industry = document.querySelector("#industry");
   let theme = "";
   let savedOnly = false;
   let activeList = null; // { id, title, ids: string[], set: Set, order: Map }
@@ -606,6 +607,7 @@ if (searchInputs.length && sort) {
         hiddenBySaved ||
         hiddenByCat ||
         hiddenByTheme ||
+        (industry?.value && c.dataset.industry !== industry.value) ||
         hiddenByQuery
       );
       if (matches) {
@@ -715,6 +717,7 @@ if (searchInputs.length && sort) {
       if (activeList) url.searchParams.set("list", activeList.id);
       else if (savedOnly) url.searchParams.set("saved", "1");
       if (query.trim()) url.searchParams.set("q", query.trim());
+      if (industry?.value) url.searchParams.set("industry", industry.value);
       if (theme) url.searchParams.set("theme", theme);
       if (sort.value !== "popular") url.searchParams.set("sort", sort.value);
       history.replaceState(null, "", url.pathname + url.search);
@@ -805,6 +808,10 @@ if (searchInputs.length && sort) {
     activeList = null;
     activeListError = "";
     savedOnly = !listParam && params.get("saved") === "1";
+    if (industry) {
+      industry.value = params.get("industry") || "";
+      if (industry.selectedIndex < 0) industry.value = "";
+    }
     theme = ["light", "dark"].includes(params.get("theme"))
       ? params.get("theme")
       : "";
@@ -954,6 +961,8 @@ if (searchInputs.length && sort) {
     });
   }
 
+  industry?.addEventListener("change", () => apply(true, true));
+
   for (const btn of themeButtons) {
     btn.addEventListener("click", () => {
       theme = btn.dataset.themeFilter;
@@ -980,6 +989,7 @@ if (searchInputs.length && sort) {
     savedOnly = false;
     category = "";
     theme = "";
+    if (industry) industry.value = "";
     syncSearchValues("");
     sort.value = "popular";
     order();

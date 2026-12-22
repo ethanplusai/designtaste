@@ -9627,5 +9627,28 @@
     "captureSha256": "d6af9698c2c52118b8d4c8506d3f92080cd2da52a87e89cc9404a8d72f09f407",
     "captureMethod": "Single-viewport capture at 1440×900.",
     "rank": 320
+  },
+  {
+    "id": "anriku",
+    "name": "Anriku",
+    "url": "https://anriku.com",
+    "category": "Portfolio",
+    "tags": [
+      "Light",
+      "Typography",
+      "Motion"
+    ],
+    "description": "Anriku builds systems on Google Cloud. On its homepage, the clouds move and the words Keep Moving stay put.",
+    "observation": "\"What's holding you up?\" sits beside a down arrow at the bottom of the sky. It's an invitation to scroll and a fair question to ask a prospective client.",
+    "image": "assets/anriku.jpg",
+    "theme": "light",
+    "capturedAt": "2026-12-22",
+    "credit": "Anriku",
+    "imageDimensions": {
+      "width": 1240,
+      "height": 4204
+    },
+    "captureSha256": "dd2ab5b13e942c46d7aa5c01d5a3e24f36b3d7b4b483996cbfb29fc82b22e493",
+    "rank": 321
   }
 ]

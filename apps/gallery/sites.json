@@ -9627,5 +9627,33 @@
     "captureSha256": "d6af9698c2c52118b8d4c8506d3f92080cd2da52a87e89cc9404a8d72f09f407",
     "captureMethod": "Single-viewport capture at 1440×900.",
     "rank": 320
+  },
+  {
+    "id": "free-custom-domain-email",
+    "name": "Free Custom Domain Email",
+    "url": "https://freecustomdomain.email/",
+    "category": "SaaS",
+    "tags": [
+      "Minimal",
+      "Product-led",
+      "Typography"
+    ],
+    "description": "Hosted mailboxes for a domain you already own, with a free public beta from Auralion Labs.",
+    "observation": "An oversized split headline frames an angled inbox preview. Muted olive panels below show composing, mailbox management, and mail-client setup.",
+    "image": "assets/free-custom-domain-email.jpg",
+    "theme": "dark",
+    "capturedAt": "2026-12-30",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "credit": "Auralion Labs",
+    "imageDimensions": {
+      "width": 1280,
+      "height": 2400
+    },
+    "captureSha256": "a98fd2affd0ba6ebb967b1fad646e7451dd7bf15bcbc22987a935463a2c2865d",
+    "captureMethod": "Stitched capture of the homepage hero and product overview at a 1440px viewport.",
+    "rank": 321
   }
 ]

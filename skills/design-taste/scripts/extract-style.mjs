@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url'
 import http from 'node:http'
 import net, { isIP } from 'node:net'
 import { lookup } from 'node:dns/promises'
+import { withoutPageText } from './page-text.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name, def) => {
@@ -87,7 +88,8 @@ if (scope && !(await page.$(scope))) {
   await closeBrowser()
   process.exit(1)
 }
-const style = await page.evaluate(readStyle, scope)
+const measured = await page.evaluate(readStyle, scope)
+const style = remote ? withoutPageText(measured) : measured
 if (scope) {
   style.scope = scope
   style.sections = style.sections.filter((x) => x.index === Number(flag('--section')) || !flag('--section'))
@@ -426,15 +428,15 @@ function summary(s) {
     L.push(`- **${f.family}**${f.name && f.name !== f.family ? ' (' + f.name + ')' : ''} weights ${f.weights.join(', ')}${f.italic ? ', italic' : ''}, ${f.chars} characters, ${where}.${f.files.length ? ' Files: ' + f.files.slice(0, 2).join(', ') : ''}`)
   }
   L.push('', '## Type scale (largest first)', '', '| Size | Weight | Line height | Tracking | Case | Font | Color | Example |', '|---|---|---|---|---|---|---|---|')
-  for (const t of s.typeScale) L.push(`| ${t.size}px | ${t.weight} | ${t.lineHeight} | ${t.tracking} | ${t.transform === 'none' ? '' : t.transform}${t.style === 'italic' ? ' italic' : ''} | ${t.family} | ${t.color} | ${t.sample.replace(/\|/g, '/')} |`)
+  for (const t of s.typeScale) L.push(`| ${t.size}px | ${t.weight} | ${t.lineHeight} | ${t.tracking} | ${t.transform === 'none' ? '' : t.transform}${t.style === 'italic' ? ' italic' : ''} | ${t.family} | ${t.color} | ${(t.sample ?? t.tag).replace(/\|/g, '/')} |`)
   L.push('', '## Colors', '', 'Backgrounds, by share of what you see (image = photos and video): ' + s.colors.backgrounds.map((c) => `${c.hex} (${c.share}%)`).join(', '))
   L.push('', 'Text, by amount: ' + s.colors.text.map((c) => `${c.hex} (${c.share}%)`).join(', '))
   if (s.colors.borders.length) L.push('', 'Borders: ' + s.colors.borders.map((b) => b.value).join(', '))
   L.push('', '## Buttons', '')
-  for (const b of s.buttons) L.push(`- "${b.label}": ${b.style}`)
+  for (const b of s.buttons) L.push(`- ${b.label === undefined ? 'Button' : `"${b.label}"`}: ${b.style}`)
   L.push('', `Radii: ${s.radii.map((r) => r.value).join(', ') || 'none'}. Shadows: ${s.shadows.map((r) => r.value).join(' ; ') || 'none'}.`)
   L.push('', '## Sections, top to bottom', '', '| # | Top | Height | Background | Columns | Image % | Heading |', '|---|---|---|---|---|---|---|')
-  s.sections.forEach((x, i) => L.push(`| ${x.index ?? i + 1} | ${x.top} | ${x.height} | ${x.background} | ${x.columns} | ${x.imageShare} | ${x.heading}${x.headingSize ? ' (' + x.headingSize + ')' : ''} |`))
+  s.sections.forEach((x, i) => L.push(`| ${x.index ?? i + 1} | ${x.top} | ${x.height} | ${x.background} | ${x.columns} | ${x.imageShare} | ${x.heading ?? ''}${x.headingSize ? ' (' + x.headingSize + ')' : ''} |`))
   const tk = Object.entries(s.tokens)
   if (tk.length) L.push('', '## CSS variables', '', ...tk.slice(0, 40).map(([k, v]) => `- \`${k}: ${v}\``))
   return L.join('\n') + '\n'

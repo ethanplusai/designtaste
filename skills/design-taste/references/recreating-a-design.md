@@ -16,6 +16,8 @@ How to get a reference site's real design system out of it, rebuild it, and chec
 
 If Playwright isn't installed, run `npm i playwright` in a scratch folder (and `npx playwright install chromium` if no browser is present). Ask first if that would change the person's project.
 
+For a remote URL, the output leaves out the page title, headings, button labels and text samples, since they are third-party content. Use the screenshots to see what each row refers to. Local files keep them.
+
 Reading the output:
 
 - **Fonts** marked "not on Google Fonts" are commercial or custom. See font matching below.

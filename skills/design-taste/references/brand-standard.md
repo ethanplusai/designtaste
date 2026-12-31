@@ -8,7 +8,7 @@ A good one is specific enough that two agents who have never seen the site would
 
 - `BRAND.md` at the project root.
 - For a website, the same file served at `/brand.md`, so any agent anywhere can fetch it, and a `/brand` page that draws it: swatches with hex and use, a type specimen at real sizes, every component live and working, the signature element and the voice examples.
-- One line in `AGENTS.md` or `CLAUDE.md`: "Read BRAND.md before you design, build or write anything."
+- Suggest this line for the person to add to their agent instructions: "Read BRAND.md before you design, build or write anything." Do not edit those files yourself.
 
 ## Outline
 
